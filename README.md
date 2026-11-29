@@ -48,4 +48,6 @@ Pertimbangkan visibilitas **private** untuk repo ini, dan jangan redistribusikan
 secara komersial.
 
 Hasil build (`out/`, `*.class`, `build/`) sengaja tidak di-commit — lihat `.gitignore`.
+
+**File biner:** 263 file biner (APK, DA `*.bin`, `*.auth`, gambar, audio; ±52 MB) tidak dapat di-push lewat API teks GitHub, jadi di repo ini baru terindeks di [`BINARI.md`](BINARI.md) lengkap dengan ukuran & SHA-256 masing-masing. File aslinya disertakan sebagai aset Release **v1.3.10-archive** (`arsip-biner-p661n.zip`) bila release itu sudah dibuat, atau ada di arsip ZIP asli di bawah.
 Arsip asli: `HASIL-AIO-P661N-ARSIP-FINAL` (29 Nov 2026), 1.813 file sebelum pembersihan hasil build.
