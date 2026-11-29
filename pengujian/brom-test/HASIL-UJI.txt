@@ -1,0 +1,57 @@
+Uji offline v0.26 — Uji BROM Baca-Saja (gaya Penumbra) + Inspektur DA/Auth — 27 Nov 2026
+Harness: TestMain.kt (di folder ini) dikompilasi bersama BromReadOnlyLogic.kt
++ DaInspectorLogic.kt PRODUKSI yang sama (bukan tiruan) dengan
+kotlin-compiler-embeddable 2.0.20 (JVM, tanpa Android), lalu dijalankan
+sebagai TestMainKt.
+Hasil: 57/57 PASS, "SEMUA UJI LULUS".
+
+Bagian A — BromReadOnlyLogic (vektor byte sintetis):
+- detectStage: (0x0E8D,0x0003)=BROM, (0x0E8D,0x2000)=PRELOADER,
+  (0x0E8D,0x2001)=DA_MODE, (0x0E8D,0x201C)=MTK_OTHER, (0x18D1,0xD00D)=NOT_MTK
+- parseHwCodeResponse: "09 89 00 00" -> hw 0x0989 status 0 OK dan
+  describeHwCode menyebut MT6833; status 0x1D0D terbaca big-endian;
+  respons <4 byte -> null
+- parseTargetConfigResponse (u32 BE + status u16 BE): 0x07 -> SBC+SLA+DAA
+  semua aktif; 0x00 -> semua nonaktif; 0x02 -> hanya SLA; 0x04 -> hanya DAA;
+  bit8 tercatat sebagai bit ekstra; respons pendek -> null
+- parseIdResponse (u32 BE panjang + data + status u16 LE): SOC ID 32 byte
+  status 0 OK (hex utuh); ME ID dengan status LE 0x7024 terbaca sebagai
+  0x7024 (bukan 0x2470); panjang 1000 (>64) ditolak value=null;
+  respons <4 byte -> null
+- Tabel status: 0x0000=OK; 0x1D0D menyebut SLA; 0x7024 =
+  DAA_SIG_VERIFY_FAILED; kode tak dikenal -> null; tahap DA
+  0xC0070004 = DA_HASH_MISMATCH
+- buildReport: config SLA+DAA -> baris "SLA: AKTIF", "DAA: AKTIF", vonis
+  "tertutup", SOC ID hex tampil, baris terakhir = catatan berhenti
+  ("Tidak ada SEND_AUTH, tidak ada SEND_DA"); config 0 -> vonis "semua
+  nonaktif"; semua argumen null -> "vonis keamanan tidak bisa diberikan"
+  dan TIDAK ada baris "Vonis terbaca:"
+
+Bagian B — DaInspectorLogic (fixture BERKAS SUNGGUHAN, bukan sintetis):
+Fixture: references/da-auth-zip/ (ekstrak zip DA grup) +
+~/workspace/user/files/ (unggahan user 22 Nov).
+- MT6833_DA_File/MTK_AllInOne_DA.bin (zip): DA_CONTAINER, versi 4, nama
+  "MTK_AllInOne_DA_v3.3001.2021/02/04.13:36_536568", entri HW
+  [0x6833, 0x6853]; entri 0x6833 = 3 region, region DA1 @0x200000
+  panjang 330088 sig 256 (persis ukuran MT6833_DA1.bin lepas);
+  vonis GENERIC_INDICATED; tanggal terbaca "2021/02/04" + "Nov  3 2020"
+- user/files/MTK_AllInOne_DA_1_33jr.bin: hasil identik (kontainer sama)
+- auth_sv5.auth (zip) + auth_sv5_0_m4wa.auth (user): AUTH_SV5; blok GFH
+  = [FILE_INFO @0 ukuran 56 tipe 0, TOOL_AUTH @56 ukuran 1944 tipe 5];
+  ukuran yang dinyatakan FILE_INFO = 2256 (= ukuran berkas nyata);
+  vonis INFO (kunci publik SLA, bukan privat)
+- MT6833_DA1.bin: DA_RAW_IMAGE; tanggal "Nov  3 2020"; MT6833 disebut;
+  vonis NO_EVIDENCE (inspektur tidak mengarang asal-usul)
+- MT6833_DA1 (2).bin: DA_RAW_IMAGE; penanda "[oplus]" + "oppo_custom"
+  terbaca; vonis GENERIC_INDICATED (asal Oppo, bukan P661N)
+- MT6833_15_2025_DA1.bin: tanggal "May  9 2021" (nama berkas menipu:
+  "2025" tetapi build 2021); penanda [OPPO]; vonis GENERIC_INDICATED
+- MT6833_2025_DA1.bin: tanggal "Dec 19 2023"; string penting
+  "DA SLA Customer Disabled." tercatat di notableStrings
+- Berkas acak sintetis 4 KB: UNKNOWN + NO_EVIDENCE
+- Sampel tidak lengkap (complete=false): keterbatasan "hanya sebagian
+  yang dipindai" dinyatakan di daftar bukti
+
+Batas: uji ini membuktikan parser & inspektur terhadap byte/berkas
+nyata di JVM. Protokol BROM fisik (handshake di kabel USB ke P661N)
+BELUM teruji di perangkat — lihat laporan rilis v0.26.

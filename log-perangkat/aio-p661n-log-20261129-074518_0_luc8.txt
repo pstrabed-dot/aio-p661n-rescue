@@ -1,0 +1,427 @@
+AIO P661N — Ekspor Log Sesi
+Waktu ekspor: 2026-11-29 07:45:25
+Identitas perangkat (IMEI/MEID/SOC ID) sudah di-mask otomatis.
+
+=== SESI FLASH (flash-session.jsonl) ===
+STEP|*********1900|Tahap 3a sinkron + info storage|tidak terbaca|0
+STEP|*********9592|Tahap 3a sinkron + info storage|tidak terbaca|0
+STEP|*********1178|Tahap 3a sinkron + info storage (otomatis)|tidak terbaca|0
+STEP|*********0948|Tahap 3a sinkron + info storage|tidak terbaca|0
+STEP|*********1798|Tahap 3a sinkron + info storage (otomatis)|tidak terbaca|0
+STEP|*********8669|Tahap 3a sinkron + info storage|tidak terbaca|0
+STEP|*********7016|Tahap 3a sinkron + info storage (otomatis)|tidak terbaca|0
+STEP|*********2948|Tahap 3a sinkron + info storage|tidak terbaca|0
+STEP|*********7153|Tahap 3a sinkron + info storage (otomatis)|tidak terbaca|0
+STEP|*********0597|Tahap 3a sinkron + info storage|tidak terbaca|0
+STEP|*********6034|Tahap 3a sinkron + info storage (otomatis)|tidak terbaca|0
+STEP|*********2917|Tahap 3a sinkron + info storage|tidak terbaca|0
+STEP|*********0442|Tahap 3a sinkron + info storage (otomatis)|tidak terbaca|0
+STEP|*********1417|Tahap 3a sinkron + info storage|tidak terbaca|0
+STEP|*********7436|Tahap 3a sinkron + info storage (otomatis)|tidak terbaca|0
+STEP|*********0445|Tahap 3a sinkron + info storage|tidak terbaca|0
+STEP|*********4732|Tahap 3a sinkron + info storage (otomatis)|tidak terbaca|0
+STEP|*********9732|Tahap 3a sinkron + info storage|tidak terbaca|0
+STEP|*********2913|Tahap 3a sinkron + info storage (otomatis)|tidak terbaca|0
+STEP|*********9663|Tahap 3a sinkron + info storage|tidak terbaca|0
+
+=== LOG PANEL ===
+07:43:32  BROM: tersambung ke VID 0x0E8D / PID 0x2000 — tahap PRELOADER, handshake varian PRELOADER.
+07:43:32  Handshake varian PRELOADER (PID non-BROM): byte 0xA0 dikirim terpisah dulu, mengikuti mtkclient Port.py.
+07:43:33  Handshake: membuang 1 byte basi dari penerima: A0.
+07:43:33  Handshake percobaan 1/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:33  Handshake percobaan 2/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:33  Handshake percobaan 3/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:33  Handshake percobaan 4/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:33  Handshake percobaan 5/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:33  Handshake gagal sesudah 5 percobaan — lihat alasan per percobaan di atas.
+07:43:33  Tangkapan: handshake percobaan 1 gagal tapi perangkat masih terhubung — mengulang sambung+handshake di jendela yang sama, tanpa cabut-colok (model loop connect mtkclient).
+07:43:33  BROM: tersambung ke VID 0x0E8D / PID 0x2000 — tahap PRELOADER, handshake varian PRELOADER.
+07:43:33  Handshake varian PRELOADER (PID non-BROM): byte 0xA0 dikirim terpisah dulu, mengikuti mtkclient Port.py.
+07:43:33  Handshake: membuang 1 byte basi dari penerima: A0.
+07:43:33  Handshake percobaan 1/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:33  Handshake percobaan 2/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:33  Handshake percobaan 3/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:33  Handshake percobaan 4/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:33  Handshake percobaan 5/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:33  Handshake gagal sesudah 5 percobaan — lihat alasan per percobaan di atas.
+07:43:33  Tangkapan: handshake percobaan 2 gagal tapi perangkat masih terhubung — mengulang sambung+handshake di jendela yang sama, tanpa cabut-colok (model loop connect mtkclient).
+07:43:33  BROM: tersambung ke VID 0x0E8D / PID 0x2000 — tahap PRELOADER, handshake varian PRELOADER.
+07:43:33  Handshake varian PRELOADER (PID non-BROM): byte 0xA0 dikirim terpisah dulu, mengikuti mtkclient Port.py.
+07:43:33  Handshake: membuang 1 byte basi dari penerima: A0.
+07:43:33  Handshake percobaan 1/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:33  Handshake percobaan 2/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:33  Handshake percobaan 3/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:33  Handshake percobaan 4/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:34  Handshake percobaan 5/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:34  Handshake gagal sesudah 5 percobaan — lihat alasan per percobaan di atas.
+07:43:34  Tangkapan: handshake percobaan 3 gagal tapi perangkat masih terhubung — mengulang sambung+handshake di jendela yang sama, tanpa cabut-colok (model loop connect mtkclient).
+07:43:34  BROM: tersambung ke VID 0x0E8D / PID 0x2000 — tahap PRELOADER, handshake varian PRELOADER.
+07:43:34  Handshake varian PRELOADER (PID non-BROM): byte 0xA0 dikirim terpisah dulu, mengikuti mtkclient Port.py.
+07:43:34  Handshake: membuang 1 byte basi dari penerima: A0.
+07:43:34  Handshake percobaan 1/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:34  Handshake percobaan 2/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:34  Handshake percobaan 3/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:34  Handshake percobaan 4/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:34  Handshake percobaan 5/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:34  Handshake gagal sesudah 5 percobaan — lihat alasan per percobaan di atas.
+07:43:34  Tangkapan: handshake percobaan 4 gagal tapi perangkat masih terhubung — mengulang sambung+handshake di jendela yang sama, tanpa cabut-colok (model loop connect mtkclient).
+07:43:34  BROM: tersambung ke VID 0x0E8D / PID 0x2000 — tahap PRELOADER, handshake varian PRELOADER.
+07:43:34  Handshake varian PRELOADER (PID non-BROM): byte 0xA0 dikirim terpisah dulu, mengikuti mtkclient Port.py.
+07:43:34  Handshake: membuang 1 byte basi dari penerima: A0.
+07:43:34  Handshake percobaan 1/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:34  Handshake percobaan 2/5: gagal menulis byte 0xA0.
+07:43:34  USB terputus: VID 0x0E8D / PID 0x2000
+07:43:34  Handshake percobaan 3/5: gagal menulis byte 0xA0.
+07:43:34  Auto-Detect: lepas VID 0x0E8D / PID 0x2000 (+22,8 dtk)
+07:43:34  Handshake percobaan 4/5: gagal menulis byte 0xA0.
+07:43:34  Handshake percobaan 5/5: gagal menulis byte 0xA0.
+07:43:34  Handshake gagal sesudah 5 percobaan — lihat alasan per percobaan di atas.
+07:43:34  Tangkapan: 5 percobaan dalam satu jendela, semua gagal.
+07:43:34  BROM: handshake gagal — lihat log. Coba cabut-colok dan ulangi dengan cepat.
+07:43:34  Auto-Detect: sesi gagal-handshake dilepas otomatis supaya tangkapan berikutnya tidak terhalang sesi mayat.
+07:43:43  File DA terakhir dipakai lagi: MT6833_2.bin (753,1 KB)
+07:43:45  Sesi DA (fallback): tidak ada sinkron DA di koneksi BROM sesi ini — memindai perangkat DA mode (0x0E8D:0x2001).
+07:43:45  Sesi DA: tidak ada perangkat DA mode (0x0E8D:0x2001). DA harus sudah melompat & re-enumerasi dulu.
+07:43:47  USB terhubung: VID 0x0E8D / PID 0x2000 (PRELOADER)
+07:43:47  Auto-Detect: terlihat VID 0x0E8D / PID 0x2000 (+35,7 dtk)
+07:43:47  Auto-Detect: PRELOADER tertangkap — menyambung untuk menahan sesinya; Tes BROM Read-Only bisa jalan dari sesi preloader ini.
+07:43:47  BROM: tersambung ke VID 0x0E8D / PID 0x2000 — tahap PRELOADER, handshake varian PRELOADER.
+07:43:47  Handshake varian PRELOADER (PID non-BROM): byte 0xA0 dikirim terpisah dulu, mengikuti mtkclient Port.py.
+07:43:47  Handshake: membuang 1 byte basi dari penerima: A0.
+07:43:47  Handshake percobaan 1/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:47  Handshake percobaan 2/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:47  Handshake percobaan 3/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:47  Handshake percobaan 4/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:47  Handshake percobaan 5/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:47  Handshake gagal sesudah 5 percobaan — lihat alasan per percobaan di atas.
+07:43:47  Tangkapan: handshake percobaan 1 gagal tapi perangkat masih terhubung — mengulang sambung+handshake di jendela yang sama, tanpa cabut-colok (model loop connect mtkclient).
+07:43:47  BROM: tersambung ke VID 0x0E8D / PID 0x2000 — tahap PRELOADER, handshake varian PRELOADER.
+07:43:47  Handshake varian PRELOADER (PID non-BROM): byte 0xA0 dikirim terpisah dulu, mengikuti mtkclient Port.py.
+07:43:47  Handshake: membuang 1 byte basi dari penerima: A0.
+07:43:47  Handshake percobaan 1/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:47  Handshake percobaan 2/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:48  Handshake percobaan 3/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:48  Handshake percobaan 4/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:48  Handshake percobaan 5/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:48  Handshake gagal sesudah 5 percobaan — lihat alasan per percobaan di atas.
+07:43:48  Tangkapan: handshake percobaan 2 gagal tapi perangkat masih terhubung — mengulang sambung+handshake di jendela yang sama, tanpa cabut-colok (model loop connect mtkclient).
+07:43:48  BROM: tersambung ke VID 0x0E8D / PID 0x2000 — tahap PRELOADER, handshake varian PRELOADER.
+07:43:48  Handshake varian PRELOADER (PID non-BROM): byte 0xA0 dikirim terpisah dulu, mengikuti mtkclient Port.py.
+07:43:48  Handshake: membuang 1 byte basi dari penerima: A0.
+07:43:48  Handshake percobaan 1/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:48  Handshake percobaan 2/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:48  Handshake percobaan 3/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:48  Handshake percobaan 4/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:48  Handshake percobaan 5/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:48  Handshake gagal sesudah 5 percobaan — lihat alasan per percobaan di atas.
+07:43:48  Tangkapan: handshake percobaan 3 gagal tapi perangkat masih terhubung — mengulang sambung+handshake di jendela yang sama, tanpa cabut-colok (model loop connect mtkclient).
+07:43:48  BROM: tersambung ke VID 0x0E8D / PID 0x2000 — tahap PRELOADER, handshake varian PRELOADER.
+07:43:48  Handshake varian PRELOADER (PID non-BROM): byte 0xA0 dikirim terpisah dulu, mengikuti mtkclient Port.py.
+07:43:48  Handshake: membuang 1 byte basi dari penerima: A0.
+07:43:48  Handshake percobaan 1/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:48  Handshake percobaan 2/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:48  Handshake percobaan 3/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:48  Handshake percobaan 4/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:48  Handshake percobaan 5/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:48  Handshake gagal sesudah 5 percobaan — lihat alasan per percobaan di atas.
+07:43:48  Tangkapan: handshake percobaan 4 gagal tapi perangkat masih terhubung — mengulang sambung+handshake di jendela yang sama, tanpa cabut-colok (model loop connect mtkclient).
+07:43:48  BROM: tersambung ke VID 0x0E8D / PID 0x2000 — tahap PRELOADER, handshake varian PRELOADER.
+07:43:48  Handshake varian PRELOADER (PID non-BROM): byte 0xA0 dikirim terpisah dulu, mengikuti mtkclient Port.py.
+07:43:49  Handshake: membuang 1 byte basi dari penerima: A0.
+07:43:49  Handshake percobaan 1/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:49  Handshake percobaan 2/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:49  Handshake percobaan 3/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:49  Handshake percobaan 4/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:49  Handshake percobaan 5/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:49  Handshake gagal sesudah 5 percobaan — lihat alasan per percobaan di atas.
+07:43:49  Tangkapan: 5 percobaan dalam satu jendela, semua gagal.
+07:43:49  BROM: handshake gagal — lihat log. Coba cabut-colok dan ulangi dengan cepat.
+07:43:49  Auto-Detect: sesi gagal-handshake dilepas otomatis supaya tangkapan berikutnya tidak terhalang sesi mayat.
+07:43:49  BROM: tersambung ke VID 0x0E8D / PID 0x2000 — tahap PRELOADER, handshake varian PRELOADER.
+07:43:49  Handshake varian PRELOADER (PID non-BROM): byte 0xA0 dikirim terpisah dulu, mengikuti mtkclient Port.py.
+07:43:49  Handshake: membuang 1 byte basi dari penerima: A0.
+07:43:49  Handshake percobaan 1/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:49  Handshake percobaan 2/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:49  Handshake percobaan 3/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:49  Handshake percobaan 4/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:49  Handshake percobaan 5/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:49  Handshake gagal sesudah 5 percobaan — lihat alasan per percobaan di atas.
+07:43:49  Tangkapan: handshake percobaan 1 gagal tapi perangkat masih terhubung — mengulang sambung+handshake di jendela yang sama, tanpa cabut-colok (model loop connect mtkclient).
+07:43:49  BROM: tersambung ke VID 0x0E8D / PID 0x2000 — tahap PRELOADER, handshake varian PRELOADER.
+07:43:49  Handshake varian PRELOADER (PID non-BROM): byte 0xA0 dikirim terpisah dulu, mengikuti mtkclient Port.py.
+07:43:49  Handshake: membuang 1 byte basi dari penerima: A0.
+07:43:49  Handshake percobaan 1/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:49  Handshake percobaan 2/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:49  Handshake percobaan 3/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:50  Handshake percobaan 4/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:50  Handshake percobaan 5/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:50  Handshake gagal sesudah 5 percobaan — lihat alasan per percobaan di atas.
+07:43:50  Tangkapan: handshake percobaan 2 gagal tapi perangkat masih terhubung — mengulang sambung+handshake di jendela yang sama, tanpa cabut-colok (model loop connect mtkclient).
+07:43:50  BROM: tersambung ke VID 0x0E8D / PID 0x2000 — tahap PRELOADER, handshake varian PRELOADER.
+07:43:50  Handshake varian PRELOADER (PID non-BROM): byte 0xA0 dikirim terpisah dulu, mengikuti mtkclient Port.py.
+07:43:50  Handshake: membuang 1 byte basi dari penerima: A0.
+07:43:50  Handshake percobaan 1/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:50  Handshake percobaan 2/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:50  Handshake percobaan 3/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:50  Handshake percobaan 4/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:50  Handshake percobaan 5/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:50  Handshake gagal sesudah 5 percobaan — lihat alasan per percobaan di atas.
+07:43:50  Tangkapan: handshake percobaan 3 gagal tapi perangkat masih terhubung — mengulang sambung+handshake di jendela yang sama, tanpa cabut-colok (model loop connect mtkclient).
+07:43:50  BROM: tersambung ke VID 0x0E8D / PID 0x2000 — tahap PRELOADER, handshake varian PRELOADER.
+07:43:50  Handshake varian PRELOADER (PID non-BROM): byte 0xA0 dikirim terpisah dulu, mengikuti mtkclient Port.py.
+07:43:50  Handshake: membuang 1 byte basi dari penerima: A0.
+07:43:50  Handshake percobaan 1/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:50  Handshake percobaan 2/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:50  Handshake percobaan 3/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:50  Handshake percobaan 4/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:50  Handshake percobaan 5/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:50  Handshake gagal sesudah 5 percobaan — lihat alasan per percobaan di atas.
+07:43:50  Tangkapan: handshake percobaan 4 gagal tapi perangkat masih terhubung — mengulang sambung+handshake di jendela yang sama, tanpa cabut-colok (model loop connect mtkclient).
+07:43:50  BROM: tersambung ke VID 0x0E8D / PID 0x2000 — tahap PRELOADER, handshake varian PRELOADER.
+07:43:50  Handshake varian PRELOADER (PID non-BROM): byte 0xA0 dikirim terpisah dulu, mengikuti mtkclient Port.py.
+07:43:50  Handshake: membuang 1 byte basi dari penerima: A0.
+07:43:50  Handshake percobaan 1/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:50  Handshake percobaan 2/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:51  Handshake percobaan 3/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:51  Handshake percobaan 4/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:51  Handshake percobaan 5/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:51  Handshake gagal sesudah 5 percobaan — lihat alasan per percobaan di atas.
+07:43:51  Tangkapan: 5 percobaan dalam satu jendela, semua gagal.
+07:43:51  BROM: handshake gagal — lihat log. Coba cabut-colok dan ulangi dengan cepat.
+07:43:51  Auto-Detect: sesi gagal-handshake dilepas otomatis supaya tangkapan berikutnya tidak terhalang sesi mayat.
+07:43:51  BROM: tersambung ke VID 0x0E8D / PID 0x2000 — tahap PRELOADER, handshake varian PRELOADER.
+07:43:51  Handshake varian PRELOADER (PID non-BROM): byte 0xA0 dikirim terpisah dulu, mengikuti mtkclient Port.py.
+07:43:51  Handshake: membuang 1 byte basi dari penerima: A0.
+07:43:51  Handshake percobaan 1/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:51  Handshake percobaan 2/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:51  Handshake percobaan 3/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:51  Handshake percobaan 4/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:51  Handshake percobaan 5/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:51  Handshake gagal sesudah 5 percobaan — lihat alasan per percobaan di atas.
+07:43:51  Tangkapan: handshake percobaan 1 gagal tapi perangkat masih terhubung — mengulang sambung+handshake di jendela yang sama, tanpa cabut-colok (model loop connect mtkclient).
+07:43:51  BROM: tersambung ke VID 0x0E8D / PID 0x2000 — tahap PRELOADER, handshake varian PRELOADER.
+07:43:51  SET_CONTROL_LINE_STATE ditolak perangkat (kode -1) — lanjut handshake.
+07:43:51  Handshake varian PRELOADER (PID non-BROM): byte 0xA0 dikirim terpisah dulu, mengikuti mtkclient Port.py.
+07:43:51  Handshake: gagal menulis byte persiapan 0xA0.
+07:43:51  Tangkapan: 2 percobaan dalam satu jendela, semua gagal.
+07:43:51  BROM: handshake gagal — lihat log. Coba cabut-colok dan ulangi dengan cepat.
+07:43:51  Auto-Detect: sesi gagal-handshake dilepas otomatis supaya tangkapan berikutnya tidak terhalang sesi mayat.
+07:43:51  USB terputus: VID 0x0E8D / PID 0x2000
+07:43:51  Auto-Detect: lepas VID 0x0E8D / PID 0x2000 (+39,9 dtk)
+07:43:57  USB terhubung: VID 0x0E8D / PID 0x2000 (PRELOADER)
+07:43:57  Auto-Detect: terlihat VID 0x0E8D / PID 0x2000 (+45,8 dtk)
+07:43:57  Auto-Detect: PRELOADER tertangkap — menyambung untuk menahan sesinya; Tes BROM Read-Only bisa jalan dari sesi preloader ini.
+07:43:57  BROM: tersambung ke VID 0x0E8D / PID 0x2000 — tahap PRELOADER, handshake varian PRELOADER.
+07:43:57  Handshake varian PRELOADER (PID non-BROM): byte 0xA0 dikirim terpisah dulu, mengikuti mtkclient Port.py.
+07:43:57  Handshake: membuang 1 byte basi dari penerima: A0.
+07:43:57  Handshake percobaan 1/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:57  Handshake percobaan 2/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:57  Handshake percobaan 3/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:57  Handshake percobaan 4/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:58  Handshake percobaan 5/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:58  Handshake gagal sesudah 5 percobaan — lihat alasan per percobaan di atas.
+07:43:58  Tangkapan: handshake percobaan 1 gagal tapi perangkat masih terhubung — mengulang sambung+handshake di jendela yang sama, tanpa cabut-colok (model loop connect mtkclient).
+07:43:58  BROM: tersambung ke VID 0x0E8D / PID 0x2000 — tahap PRELOADER, handshake varian PRELOADER.
+07:43:58  Handshake varian PRELOADER (PID non-BROM): byte 0xA0 dikirim terpisah dulu, mengikuti mtkclient Port.py.
+07:43:58  Handshake: membuang 1 byte basi dari penerima: A0.
+07:43:58  Handshake percobaan 1/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:58  Handshake percobaan 2/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:58  Handshake percobaan 3/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:58  Handshake percobaan 4/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:58  Handshake percobaan 5/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:58  Handshake gagal sesudah 5 percobaan — lihat alasan per percobaan di atas.
+07:43:58  Tangkapan: handshake percobaan 2 gagal tapi perangkat masih terhubung — mengulang sambung+handshake di jendela yang sama, tanpa cabut-colok (model loop connect mtkclient).
+07:43:58  BROM: tersambung ke VID 0x0E8D / PID 0x2000 — tahap PRELOADER, handshake varian PRELOADER.
+07:43:58  Handshake varian PRELOADER (PID non-BROM): byte 0xA0 dikirim terpisah dulu, mengikuti mtkclient Port.py.
+07:43:58  Handshake: membuang 1 byte basi dari penerima: A0.
+07:43:58  Handshake percobaan 1/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:58  Handshake percobaan 2/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:58  Handshake percobaan 3/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:58  Handshake percobaan 4/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:58  Handshake percobaan 5/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:58  Handshake gagal sesudah 5 percobaan — lihat alasan per percobaan di atas.
+07:43:58  Tangkapan: handshake percobaan 3 gagal tapi perangkat masih terhubung — mengulang sambung+handshake di jendela yang sama, tanpa cabut-colok (model loop connect mtkclient).
+07:43:58  BROM: tersambung ke VID 0x0E8D / PID 0x2000 — tahap PRELOADER, handshake varian PRELOADER.
+07:43:58  Handshake varian PRELOADER (PID non-BROM): byte 0xA0 dikirim terpisah dulu, mengikuti mtkclient Port.py.
+07:43:58  Handshake: membuang 1 byte basi dari penerima: A0.
+07:43:58  Handshake percobaan 1/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:58  Handshake percobaan 2/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:58  Handshake percobaan 3/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:58  Handshake percobaan 4/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:59  Handshake percobaan 5/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:59  Handshake gagal sesudah 5 percobaan — lihat alasan per percobaan di atas.
+07:43:59  Tangkapan: handshake percobaan 4 gagal tapi perangkat masih terhubung — mengulang sambung+handshake di jendela yang sama, tanpa cabut-colok (model loop connect mtkclient).
+07:43:59  BROM: tersambung ke VID 0x0E8D / PID 0x2000 — tahap PRELOADER, handshake varian PRELOADER.
+07:43:59  Handshake varian PRELOADER (PID non-BROM): byte 0xA0 dikirim terpisah dulu, mengikuti mtkclient Port.py.
+07:43:59  Handshake: membuang 1 byte basi dari penerima: A0.
+07:43:59  Handshake percobaan 1/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:59  Handshake percobaan 2/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:59  Handshake percobaan 3/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:59  Handshake percobaan 4/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:59  Handshake percobaan 5/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:59  Handshake gagal sesudah 5 percobaan — lihat alasan per percobaan di atas.
+07:43:59  Tangkapan: 5 percobaan dalam satu jendela, semua gagal.
+07:43:59  BROM: handshake gagal — lihat log. Coba cabut-colok dan ulangi dengan cepat.
+07:43:59  Auto-Detect: sesi gagal-handshake dilepas otomatis supaya tangkapan berikutnya tidak terhalang sesi mayat.
+07:43:59  BROM: tersambung ke VID 0x0E8D / PID 0x2000 — tahap PRELOADER, handshake varian PRELOADER.
+07:43:59  Handshake varian PRELOADER (PID non-BROM): byte 0xA0 dikirim terpisah dulu, mengikuti mtkclient Port.py.
+07:43:59  Handshake: membuang 1 byte basi dari penerima: A0.
+07:43:59  Handshake percobaan 1/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:59  Handshake percobaan 2/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:59  Handshake percobaan 3/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:59  Handshake percobaan 4/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:59  Handshake percobaan 5/5: gema salah untuk 0xA0 — diterima 0xA0, diharapkan 0x5F (gema terbalik MediaTek).
+07:43:59  Handshake gagal sesudah 5 percobaan — lihat alasan per percobaan di atas.
+07:43:59  Tangkapan: handshake percobaan 1 gagal tapi perangkat masih terhubung — mengulang sambung+handshake di jendela yang sama, tanpa cabut-colok (model loop connect mtkclient).
+07:43:59  BROM: tersambung ke VID 0x0E8D / PID 0x2000 — tahap PRELOADER, handshake varian PRELOADER.
+07:43:59  SET_LINE_CODING 921600 8N1 ditolak perangkat (kode -1) — lanjut handshake.
+07:43:59  SET_CONTROL_LINE_STATE ditolak perangkat (kode -1) — lanjut handshake.
+07:43:59  Handshake varian PRELOADER (PID non-BROM): byte 0xA0 dikirim terpisah dulu, mengikuti mtkclient Port.py.
+07:43:59  Handshake: gagal menulis byte persiapan 0xA0.
+07:43:59  Tangkapan: 2 percobaan dalam satu jendela, semua gagal.
+07:43:59  BROM: handshake gagal — lihat log. Coba cabut-colok dan ulangi dengan cepat.
+07:43:59  Auto-Detect: sesi gagal-handshake dilepas otomatis supaya tangkapan berikutnya tidak terhalang sesi mayat.
+07:43:59  USB terputus: VID 0x0E8D / PID 0x2000
+07:43:59  Auto-Detect: lepas VID 0x0E8D / PID 0x2000 (+48,1 dtk)
+07:44:02  USB terhubung: VID 0x0E8D / PID 0x2000 (PRELOADER)
+07:44:02  Auto-Detect: terlihat VID 0x0E8D / PID 0x2000 (+50,8 dtk)
+07:44:02  Auto-Detect: PRELOADER tertangkap — menyambung untuk menahan sesinya; Tes BROM Read-Only bisa jalan dari sesi preloader ini.
+07:44:02  BROM: tersambung ke VID 0x0E8D / PID 0x2000 — tahap PRELOADER, handshake varian PRELOADER.
+07:44:02  Handshake varian PRELOADER (PID non-BROM): byte 0xA0 dikirim terpisah dulu, mengikuti mtkclient Port.py.
+07:44:02  Handshake: membuang 10 byte basi dari penerima: *************************4 59.
+07:44:02  Handshake PRELOADER berhasil (percobaan 1/5) — sesi preloader tertahan, perangkat siap menerima perintah read-only.
+07:44:02  Sesi PRELOADER tertahan. Linecode tetap terkunci (butuh sesi BROM 0x0003); Kirim DA klasik bisa dari sesi ini hanya dengan MT6833_2.bin terverifikasi (hash terpin).
+07:44:02  Tes BROM Read-Only OTOMATIS — dijalankan segera sesudah handshake berhasil, tanpa menunggu tombol.
+07:44:02  GET_HW_CODE mentah: 09 89 00 00 (hw=0x0989, status=0x0000 — OK)
+07:44:02  GET_TARGET_CONFIG mentah: 00 00 00 05 00 00 (config=0x00000005, status=0x0000)
+07:44:02  GET_SOC_ID mentah: *************************************************************************************************************0 00 (status=0x0000)
+07:44:02  GET_ME_ID mentah: *************************************************************0 00 (status=0x0000)
+07:44:02  Tes BROM: HW code 0x0989 terbaca dari sesi PRELOADER — TIDAK membuka Linecode T1 (T1 hanya dari sesi BROM 0x0003).
+07:44:02  Tes BROM: Tahap USB: Preloader (PID 0x2000) — BROM sudah menyerahkan ke preloader. Bukan BROM, dan laporan tes tidak akan menyebutnya BROM. Bila sesi preloader ini ditahan aplikasi (Auto-Detect / Hubungkan), Tes Read-Only tetap bisa jalan dari sesi ini; Linecode tetap khusus BROM murni, dan Kirim DA klasik dari sesi ini hanya dengan DA terpin hash (MT6833_2.bin).
+07:44:02  Tes BROM: HW code: 0x0989 = MT6833 (Dimensity 6080 — SoC Itel P55 5G / P661N) [mentah: 09 89 00 00, status 0x0000 (OK)]
+07:44:02  Tes BROM: SOC ID: *******************************************************************************************7 A3 [status 0x0000]
+07:44:02  Tes BROM: ME ID: *******************************************F E9 [status 0x0000]
+07:44:02  Tes BROM: Target config mentah: 0x00000005 [00 00 00 05 00 00, status 0x0000]
+07:44:02  Tes BROM: SBC: AKTIF — Secure Boot Control menyala; tanda tangan DA diverifikasi perangkat.
+07:44:02  Tes BROM: SLA: nonaktif — kirim DA tidak menuntut tantangan SLA dari bit ini.
+07:44:02  Tes BROM: DAA: AKTIF — Download Agent Authentication menyala; BROM hanya menerima DA1 yang lolos verifikasi tanda tangan DAA.
+07:44:02  Tes BROM: Vonis terbaca: DAA aktif — DA generik tanpa tanda tangan yang diterima BROM akan ditolak.
+07:44:02  Tes BROM: Catatan: tes ini cuma membaca identitas & konfigurasi. Tidak ada SEND_AUTH, tidak ada SEND_DA, tidak ada tantangan auth yang dijawab.
+07:44:09  SEND_DA: kontainer AllInOne terdeteksi — region DA1 entri HW 0x6833 diekstrak: 334360 byte @0x00200000 (sig 256 byte) dari file 771152 byte.
+07:44:09  SEND_DA: parameter terkirim, status=0x0000 — OK
+07:44:09  SEND_DA: jawaban akhir BROM: checksum=0xBD76, status=0x0000 — OK
+07:44:09  SEND_DA: status akhir BROM OK — DA diterima di SRAM.
+07:44:09  JUMP_DA ke 0x00200000: byte balasan mentah: 00 20 00 00
+07:44:09  JUMP_DA ke 0x00200000: gema alamat (BE) = 0x00200000 — sama dengan alamat tujuan.
+07:44:09  JUMP_DA ke 0x00200000: status ekor (BE) = 0x0000 — OK.
+07:44:09  JUMP_DA ke 0x00200000: gema cocok & status ekor 0 — lompatan terbukti.
+07:44:09  DA sync: byte 0xC0 terbaca di koneksi yang sama sesudah JUMP_DA.
+07:44:09  Sesi DA: CLEAR_FEATURE(ENDPOINT_HALT) OUT 0x1 -> 0.
+07:44:09  Sesi DA: CLEAR_FEATURE(ENDPOINT_HALT) IN 0x81 -> 0.
+07:44:09  Sesi DA: SET_INTERFACE alt=0 -> 0.
+07:44:09  Sesi DA: menempel ke koneksi BROM yang sama (handoff transport); byte sinkron 0xC0 sudah terbaca di koneksi ini.
+07:44:09  Sesi DA: byte sinkron 0xC0 sudah terbaca di koneksi BROM (attach) — lanjut SYNC_SIGNAL.
+07:44:09  Sesi DA: TX paket panjang=4 awalan=0x434E5953.
+07:44:09  Sesi DA: TX paket panjang=4 awalan=0x00010100.
+07:44:09  Sesi DA: TX paket panjang=20 awalan=0x00000002.
+07:44:11  Sesi DA: tulisan USB gagal di byte 0/20 — membersihkan halt endpoint OUT dan mencoba sekali lagi.
+07:44:12  Sesi DA: CLEAR_FEATURE(ENDPOINT_HALT) OUT (pemulihan) 0x1 -> -1.
+07:44:14  Sesi DA: gagal menulis paket.
+07:44:14  Sesi DA: SETUP_ENVIRONMENT gagal.
+07:44:14  Kirim DA klasik: DA melompat — Tahap 3a (Sinkron + Info Storage) terbuka dari lompatan klasik ini. Tahap 3b tetap khusus tangga Linecode.
+07:44:14  Tahap 3a (rantai otomatis) belum lolos — lihat log sesi DA untuk anak tangga yang menolak.
+07:44:14  DA MELOMPAT dan byte sinkron 0xC0 terbaca di koneksi yang sama — DA hidup di target. Rantai otomatis berhenti di sinkronisasi sesi DA (lihat log); tombol Tahap 3a adalah jalur ulang selama DA masih hidup.
+07:44:27  Sesi DA: byte sinkron 0xC0 sudah terbaca di koneksi BROM (attach) — lanjut SYNC_SIGNAL.
+07:44:27  Sesi DA: TX paket panjang=4 awalan=0x434E5953.
+07:44:29  Sesi DA: tulisan USB gagal di byte 0/12 — membersihkan halt endpoint OUT dan mencoba sekali lagi.
+07:44:29  Sesi DA: CLEAR_FEATURE(ENDPOINT_HALT) OUT (pemulihan) 0x1 -> -1.
+07:44:29  Sesi DA: gagal mengirim SYNC_SIGNAL.
+07:44:29  Tahap 3a GAGAL — lihat log sesi DA untuk anak tangga yang menolak.
+07:44:29  Auto-Detect: lepas VID 0x0E8D / PID 0x2000 (+77,9 dtk)
+07:44:29  USB terputus: VID 0x0E8D / PID 0x2000
+07:44:29  Auto-Detect: sesi tertahan sebelumnya sudah lepas dari USB — dibersihkan supaya penampakan berikutnya bisa ditangkap.
+07:44:29  Sesi DA: koneksi BROM pemilik sesi attach diputus — sesi DA ikut gugur.
+07:44:31  USB terhubung: VID 0x0E8D / PID 0x2000 (PRELOADER)
+07:44:31  Auto-Detect: terlihat VID 0x0E8D / PID 0x2000 (+80,1 dtk)
+07:44:31  Auto-Detect: PRELOADER tertangkap — menyambung untuk menahan sesinya; Tes BROM Read-Only bisa jalan dari sesi preloader ini.
+07:44:31  BROM: tersambung ke VID 0x0E8D / PID 0x2000 — tahap PRELOADER, handshake varian PRELOADER.
+07:44:31  Handshake varian PRELOADER (PID non-BROM): byte 0xA0 dikirim terpisah dulu, mengikuti mtkclient Port.py.
+07:44:31  Handshake: membuang 10 byte basi dari penerima: *************************4 59.
+07:44:31  Handshake PRELOADER berhasil (percobaan 1/5) — sesi preloader tertahan, perangkat siap menerima perintah read-only.
+07:44:31  Sesi PRELOADER tertahan. Linecode tetap terkunci (butuh sesi BROM 0x0003); Kirim DA klasik bisa dari sesi ini hanya dengan MT6833_2.bin terverifikasi (hash terpin).
+07:44:31  Tes BROM Read-Only OTOMATIS — dijalankan segera sesudah handshake berhasil, tanpa menunggu tombol.
+07:44:31  GET_HW_CODE mentah: 09 89 00 00 (hw=0x0989, status=0x0000 — OK)
+07:44:31  GET_TARGET_CONFIG mentah: 00 00 00 05 00 00 (config=0x00000005, status=0x0000)
+07:44:31  GET_SOC_ID mentah: *************************************************************************************************************0 00 (status=0x0000)
+07:44:31  GET_ME_ID mentah: *************************************************************0 00 (status=0x0000)
+07:44:32  Tes BROM: HW code 0x0989 terbaca dari sesi PRELOADER — TIDAK membuka Linecode T1 (T1 hanya dari sesi BROM 0x0003).
+07:44:32  Tes BROM: Tahap USB: Preloader (PID 0x2000) — BROM sudah menyerahkan ke preloader. Bukan BROM, dan laporan tes tidak akan menyebutnya BROM. Bila sesi preloader ini ditahan aplikasi (Auto-Detect / Hubungkan), Tes Read-Only tetap bisa jalan dari sesi ini; Linecode tetap khusus BROM murni, dan Kirim DA klasik dari sesi ini hanya dengan DA terpin hash (MT6833_2.bin).
+07:44:32  Tes BROM: HW code: 0x0989 = MT6833 (Dimensity 6080 — SoC Itel P55 5G / P661N) [mentah: 09 89 00 00, status 0x0000 (OK)]
+07:44:32  Tes BROM: SOC ID: *******************************************************************************************7 A3 [status 0x0000]
+07:44:32  Tes BROM: ME ID: *******************************************F E9 [status 0x0000]
+07:44:32  Tes BROM: Target config mentah: 0x00000005 [00 00 00 05 00 00, status 0x0000]
+07:44:32  Tes BROM: SBC: AKTIF — Secure Boot Control menyala; tanda tangan DA diverifikasi perangkat.
+07:44:32  Tes BROM: SLA: nonaktif — kirim DA tidak menuntut tantangan SLA dari bit ini.
+07:44:32  Tes BROM: DAA: AKTIF — Download Agent Authentication menyala; BROM hanya menerima DA1 yang lolos verifikasi tanda tangan DAA.
+07:44:32  Tes BROM: Vonis terbaca: DAA aktif — DA generik tanpa tanda tangan yang diterima BROM akan ditolak.
+07:44:32  Tes BROM: Catatan: tes ini cuma membaca identitas & konfigurasi. Tidak ada SEND_AUTH, tidak ada SEND_DA, tidak ada tantangan auth yang dijawab.
+07:44:43  Sesi DA (fallback): tidak ada sinkron DA di koneksi BROM sesi ini — memindai perangkat DA mode (0x0E8D:0x2001).
+07:44:43  Sesi DA: tidak ada perangkat DA mode (0x0E8D:0x2001). DA harus sudah melompat & re-enumerasi dulu.
+07:44:47  SEND_DA: kontainer AllInOne terdeteksi — region DA1 entri HW 0x6833 diekstrak: 334360 byte @0x00200000 (sig 256 byte) dari file 771152 byte.
+07:44:47  SEND_DA: parameter terkirim, status=0x0000 — OK
+07:44:47  SEND_DA: jawaban akhir BROM: checksum=0xBD76, status=0x0000 — OK
+07:44:47  SEND_DA: status akhir BROM OK — DA diterima di SRAM.
+07:44:47  JUMP_DA ke 0x00200000: byte balasan mentah: 00 20 00 00
+07:44:47  JUMP_DA ke 0x00200000: gema alamat (BE) = 0x00200000 — sama dengan alamat tujuan.
+07:44:47  JUMP_DA ke 0x00200000: status ekor (BE) = 0x0000 — OK.
+07:44:47  JUMP_DA ke 0x00200000: gema cocok & status ekor 0 — lompatan terbukti.
+07:44:47  DA sync: byte 0xC0 terbaca di koneksi yang sama sesudah JUMP_DA.
+07:44:47  Sesi DA: CLEAR_FEATURE(ENDPOINT_HALT) OUT 0x1 -> 0.
+07:44:47  Sesi DA: CLEAR_FEATURE(ENDPOINT_HALT) IN 0x81 -> 0.
+07:44:47  Sesi DA: SET_INTERFACE alt=0 -> 0.
+07:44:47  Sesi DA: menempel ke koneksi BROM yang sama (handoff transport); byte sinkron 0xC0 sudah terbaca di koneksi ini.
+07:44:47  Sesi DA: byte sinkron 0xC0 sudah terbaca di koneksi BROM (attach) — lanjut SYNC_SIGNAL.
+07:44:47  Sesi DA: TX paket panjang=4 awalan=0x434E5953.
+07:44:47  Sesi DA: TX paket panjang=4 awalan=0x00010100.
+07:44:47  Sesi DA: TX paket panjang=20 awalan=0x00000002.
+07:44:49  Sesi DA: tulisan USB gagal di byte 0/20 — membersihkan halt endpoint OUT dan mencoba sekali lagi.
+07:44:50  Sesi DA: CLEAR_FEATURE(ENDPOINT_HALT) OUT (pemulihan) 0x1 -> -1.
+07:44:52  Sesi DA: gagal menulis paket.
+07:44:52  Sesi DA: SETUP_ENVIRONMENT gagal.
+07:44:52  Kirim DA klasik: DA melompat — Tahap 3a (Sinkron + Info Storage) terbuka dari lompatan klasik ini. Tahap 3b tetap khusus tangga Linecode.
+07:44:52  Tahap 3a (rantai otomatis) belum lolos — lihat log sesi DA untuk anak tangga yang menolak.
+07:44:52  DA MELOMPAT dan byte sinkron 0xC0 terbaca di koneksi yang sama — DA hidup di target. Rantai otomatis berhenti di sinkronisasi sesi DA (lihat log); tombol Tahap 3a adalah jalur ulang selama DA masih hidup.
+07:44:54  Sesi DA: byte sinkron 0xC0 sudah terbaca di koneksi BROM (attach) — lanjut SYNC_SIGNAL.
+07:44:54  Sesi DA: TX paket panjang=4 awalan=0x434E5953.
+07:44:56  Sesi DA: tulisan USB gagal di byte 0/12 — membersihkan halt endpoint OUT dan mencoba sekali lagi.
+07:44:57  Sesi DA: CLEAR_FEATURE(ENDPOINT_HALT) OUT (pemulihan) 0x1 -> -1.
+07:44:59  Sesi DA: gagal mengirim SYNC_SIGNAL.
+07:44:59  Tahap 3a GAGAL — lihat log sesi DA untuk anak tangga yang menolak.
+07:45:07  USB terputus: VID 0x0E8D / PID 0x2000
+07:45:07  Auto-Detect: lepas VID 0x0E8D / PID 0x2000 (+116,2 dtk)
+07:45:08  Auto-Detect: sesi tertahan sebelumnya sudah lepas dari USB — dibersihkan supaya penampakan berikutnya bisa ditangkap.
+07:45:08  Sesi DA: koneksi BROM pemilik sesi attach diputus — sesi DA ikut gugur.
+07:45:10  Auto-Detect: terlihat VID 0x0E8D / PID 0x2000 (+119,0 dtk)
+07:45:10  Auto-Detect: PRELOADER tertangkap — menyambung untuk menahan sesinya; Tes BROM Read-Only bisa jalan dari sesi preloader ini.
+07:45:10  BROM: tersambung ke VID 0x0E8D / PID 0x2000 — tahap PRELOADER, handshake varian PRELOADER.
+07:45:10  Handshake varian PRELOADER (PID non-BROM): byte 0xA0 dikirim terpisah dulu, mengikuti mtkclient Port.py.
+07:45:10  USB terhubung: VID 0x0E8D / PID 0x2000 (PRELOADER)
+07:45:10  Handshake: membuang 10 byte basi dari penerima: *************************4 59.
+07:45:10  Handshake PRELOADER berhasil (percobaan 1/5) — sesi preloader tertahan, perangkat siap menerima perintah read-only.
+07:45:10  Sesi PRELOADER tertahan. Linecode tetap terkunci (butuh sesi BROM 0x0003); Kirim DA klasik bisa dari sesi ini hanya dengan MT6833_2.bin terverifikasi (hash terpin).
+07:45:10  Tes BROM Read-Only OTOMATIS — dijalankan segera sesudah handshake berhasil, tanpa menunggu tombol.
+07:45:10  GET_HW_CODE mentah: 09 89 00 00 (hw=0x0989, status=0x0000 — OK)
+07:45:10  GET_TARGET_CONFIG mentah: 00 00 00 05 00 00 (config=0x00000005, status=0x0000)
+07:45:10  GET_SOC_ID mentah: *************************************************************************************************************0 00 (status=0x0000)
+07:45:10  GET_ME_ID mentah: *************************************************************0 00 (status=0x0000)
+07:45:10  Tes BROM: HW code 0x0989 terbaca dari sesi PRELOADER — TIDAK membuka Linecode T1 (T1 hanya dari sesi BROM 0x0003).
+07:45:10  Tes BROM: Tahap USB: Preloader (PID 0x2000) — BROM sudah menyerahkan ke preloader. Bukan BROM, dan laporan tes tidak akan menyebutnya BROM. Bila sesi preloader ini ditahan aplikasi (Auto-Detect / Hubungkan), Tes Read-Only tetap bisa jalan dari sesi ini; Linecode tetap khusus BROM murni, dan Kirim DA klasik dari sesi ini hanya dengan DA terpin hash (MT6833_2.bin).
+07:45:10  Tes BROM: HW code: 0x0989 = MT6833 (Dimensity 6080 — SoC Itel P55 5G / P661N) [mentah: 09 89 00 00, status 0x0000 (OK)]
+07:45:10  Tes BROM: SOC ID: *******************************************************************************************7 A3 [status 0x0000]
+07:45:10  Tes BROM: ME ID: *******************************************F E9 [status 0x0000]
+07:45:10  Tes BROM: Target config mentah: 0x00000005 [00 00 00 05 00 00, status 0x0000]
+07:45:10  Tes BROM: SBC: AKTIF — Secure Boot Control menyala; tanda tangan DA diverifikasi perangkat.
+07:45:10  Tes BROM: SLA: nonaktif — kirim DA tidak menuntut tantangan SLA dari bit ini.
+07:45:10  Tes BROM: DAA: AKTIF — Download Agent Authentication menyala; BROM hanya menerima DA1 yang lolos verifikasi tanda tangan DAA.
+07:45:10  Tes BROM: Vonis terbaca: DAA aktif — DA generik tanpa tanda tangan yang diterima BROM akan ditolak.
+07:45:10  Tes BROM: Catatan: tes ini cuma membaca identitas & konfigurasi. Tidak ada SEND_AUTH, tidak ada SEND_DA, tidak ada tantangan auth yang dijawab.

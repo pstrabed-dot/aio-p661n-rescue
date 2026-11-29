@@ -1,0 +1,453 @@
+AIO P661N — Ekspor Log Sesi
+Waktu ekspor: 2026-11-29 13:15:35
+Identitas perangkat (IMEI/MEID/SOC ID) sudah di-mask otomatis.
+
+=== SESI FLASH (flash-session.jsonl) ===
+STEP|*********1900|Tahap 3a sinkron + info storage|tidak terbaca|0
+STEP|*********9592|Tahap 3a sinkron + info storage|tidak terbaca|0
+STEP|*********1178|Tahap 3a sinkron + info storage (otomatis)|tidak terbaca|0
+STEP|*********0948|Tahap 3a sinkron + info storage|tidak terbaca|0
+STEP|*********1798|Tahap 3a sinkron + info storage (otomatis)|tidak terbaca|0
+STEP|*********8669|Tahap 3a sinkron + info storage|tidak terbaca|0
+STEP|*********7016|Tahap 3a sinkron + info storage (otomatis)|tidak terbaca|0
+STEP|*********2948|Tahap 3a sinkron + info storage|tidak terbaca|0
+STEP|*********7153|Tahap 3a sinkron + info storage (otomatis)|tidak terbaca|0
+STEP|*********0597|Tahap 3a sinkron + info storage|tidak terbaca|0
+STEP|*********6034|Tahap 3a sinkron + info storage (otomatis)|tidak terbaca|0
+STEP|*********2917|Tahap 3a sinkron + info storage|tidak terbaca|0
+STEP|*********0442|Tahap 3a sinkron + info storage (otomatis)|tidak terbaca|0
+STEP|*********1417|Tahap 3a sinkron + info storage|tidak terbaca|0
+STEP|*********7436|Tahap 3a sinkron + info storage (otomatis)|tidak terbaca|0
+STEP|*********0445|Tahap 3a sinkron + info storage|tidak terbaca|0
+STEP|*********4732|Tahap 3a sinkron + info storage (otomatis)|tidak terbaca|0
+STEP|*********9732|Tahap 3a sinkron + info storage|tidak terbaca|0
+STEP|*********2913|Tahap 3a sinkron + info storage (otomatis)|tidak terbaca|0
+STEP|*********9663|Tahap 3a sinkron + info storage|tidak terbaca|0
+STEP|*********2705|Tahap 3a sinkron + info storage (otomatis)|UFS|1
+STEP|*********8557|Tahap 3a sinkron + info storage (otomatis)|UFS|1
+STEP|*********2773|Tahap 3b upload DA2 + baca PGPT|gagal|0
+STEP|*********1162|Tahap 3b upload DA2 + baca PGPT|gagal|0
+STEP|*********2021|Tahap 3b upload DA2 + baca PGPT|gagal|0
+STEP|*********6368|Tahap 3b upload DA2 + baca PGPT|gagal|0
+STEP|*********6865|Tahap 3b upload DA2 + baca PGPT|gagal|0
+STEP|*********8265|Tahap 3a sinkron + info storage (otomatis)|UFS|1
+STEP|*********0871|Tahap 3b upload DA2 + baca PGPT|gagal|0
+STEP|*********3360|Tahap 3b upload DA2 + baca PGPT|gagal|0
+STEP|*********2083|Tahap 3a sinkron + info storage (otomatis)|UFS|1
+STEP|*********5386|Tahap 3b upload DA2 + baca PGPT|gagal|0
+STEP|*********6363|Tahap 3b upload DA2 + baca PGPT|gagal|0
+STEP|*********0504|Tahap 3a sinkron + info storage (otomatis)|UFS|1
+STEP|*********3807|Tahap 3b upload DA2 + baca PGPT|gagal|0
+STEP|*********9165|Tahap 3b upload DA2 + baca PGPT|gagal|0
+STEP|*********8281|Tahap 3a sinkron + info storage (otomatis)|UFS|1
+STEP|*********1939|Tahap 3b upload DA2 + baca PGPT|gagal|0
+STEP|*********0516|Tahap 3a sinkron + info storage (otomatis)|UFS|1
+STEP|*********8151|Tahap 3b upload DA2 + baca PGPT|gagal|0
+STEP|*********2681|Tahap 3b upload DA2 + baca PGPT|gagal|0
+STEP|*********4484|Tahap 3a sinkron + info storage (otomatis)|UFS|1
+STEP|*********7836|Tahap 3b upload DA2 + baca PGPT|gagal|0
+STEP|*********5891|Tahap 3b upload DA2 + baca PGPT|gagal|0
+STEP|*********1818|Tahap 3a sinkron + info storage (otomatis)|UFS|1
+STEP|*********0738|Tahap 3b upload DA2 + baca PGPT|gagal|0
+
+=== LOG PANEL ===
+13:13:37  11:33:37  Sesi DA: TX paket panjang=20 awalan=0x00000002.
+13:13:37  11:33:37  Sesi DA: TX paket selesai dalam 2 ms.
+13:13:37  11:33:37  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:13:37  11:33:37  Sesi DA: TX paket panjang=4 awalan=0x00010101.
+13:13:37  11:33:37  Sesi DA: TX paket selesai dalam 2 ms.
+13:13:37  11:33:37  Sesi DA: TX paket panjang=4 awalan=0x00000000.
+13:13:37  11:33:37  Sesi DA: TX paket selesai dalam 2 ms.
+13:13:37  11:33:37  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:13:37  11:33:38  Sesi DA: RX paket type=1 panjang=4 awalan=0x434E5953.
+13:13:37  11:33:38  Sesi DA: TX paket panjang=4 awalan=0x00010009.
+13:13:37  11:33:38  Sesi DA: TX paket selesai dalam 3 ms.
+13:13:37  11:33:38  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:13:37  11:33:38  Sesi DA: TX paket panjang=4 awalan=0x0004000A.
+13:13:37  11:33:38  Sesi DA: TX paket selesai dalam 2 ms.
+13:13:37  11:33:38  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:13:37  11:33:38  Sesi DA: RX paket type=1 panjang=9 awalan=0x6C657270.
+13:13:37  11:33:38  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:13:37  11:33:38  Sesi DA: connection agent = preloader.
+13:13:37  11:33:38  Sesi DA: TX paket panjang=4 awalan=0x00010009.
+13:13:37  11:33:38  Sesi DA: TX paket selesai dalam 1 ms.
+13:13:37  11:33:38  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:13:37  11:33:38  Sesi DA: TX paket panjang=4 awalan=0x00020003.
+13:13:37  11:33:38  Sesi DA: TX paket selesai dalam 4 ms.
+13:13:37  11:33:38  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:13:37  11:33:38  Sesi DA: TX paket panjang=4 awalan=0x00000000.
+13:13:37  11:33:38  Sesi DA: TX paket selesai dalam 5 ms.
+13:13:37  11:33:38  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:13:37  11:33:38  Sesi DA: TX paket panjang=4 awalan=0x00010009.
+13:13:37  11:33:38  Sesi DA: TX paket selesai dalam 2 ms.
+13:13:37  11:33:38  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:13:37  11:33:38  Sesi DA: TX paket panjang=4 awalan=0x00040007.
+13:13:37  11:33:38  Sesi DA: TX paket selesai dalam 2 ms.
+13:13:37  11:33:38  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:13:37  11:33:38  Sesi DA: RX paket type=1 panjang=8 awalan=0x00008000.
+13:13:37  11:33:38  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:13:37  11:33:38  Sesi DA: packet length tulis=32768 baca=32768.
+13:13:37  11:33:38  Sesi DA: sinkronisasi DA1 selesai.
+13:13:37  11:33:38  Storage: UFS, block 4096 byte, total ********5040 byte.
+13:13:37  11:33:38    LU0 = 4194304 byte
+13:13:37  11:33:38    LU1 = 4194304 byte
+13:13:37  11:33:38    LU2 = ********6432 byte
+13:13:37  11:33:38    CID = ************************************0000, fwver = ************0000
+13:13:37  11:33:38    Catatan: urutan LU mengikuti Penumbra; mtkclient membaca terbalik (LUBANG-4 spec sesi) — belum terverifikasi di P661N.
+13:13:37  11:33:38  Sesi DA: status 0xC0010004 (UNSUPPORTED_DEVCTRL (ditoleransi mtkclient untuk devctrl tak dikenal)) — ditoleransi, sesi lanjut.
+13:13:37  11:33:38  Kirim DA klasik: DA melompat — Sync + Storage Info terbuka dari lompatan klasik ini; Upload DA2 ikut terbuka sesudah sesi tersinkron (v1.3.6).
+13:13:37  11:33:38  Tahap 3a LOLOS (rantai otomatis pasca-lompatan): DA hidup, info storage terbaca.
+13:13:37  11:33:38  DA MELOMPAT dan byte sinkron 0xC0 terbaca di koneksi yang sama — DA hidup, Tahap 3a lolos otomatis (info storage terbaca).
+13:13:37  11:33:41  Tahap 3b: upload DA2 stok tanpa patch (pasangan DA1 stok sesi ini) — 421724 byte.
+13:13:37  11:33:41  Sesi DA: DA2 ter-upload (421724 byte @0x40000000) dan di-boot.
+13:13:37  11:33:41  Sesi DA: status 0xC0010004 (UNSUPPORTED_DEVCTRL (ditoleransi mtkclient untuk devctrl tak dikenal)) — ditoleransi, sesi lanjut.
+13:13:37  11:33:41  Sesi DA: status 0xC0010004 (UNSUPPORTED_DEVCTRL (ditoleransi mtkclient untuk devctrl tak dikenal)) — ditoleransi, sesi lanjut.
+13:13:37  11:33:41  Sesi DA: status 0xC0010003 (UNSUPPORTED_COMMAND).
+13:13:37  11:33:41  Sesi DA: UPLOAD PGPT gagal — coba READ_DATA dari awal section user.
+13:13:37  11:33:41  Sesi DA: status 0xC0010003 (UNSUPPORTED_COMMAND).
+13:13:37  11:33:41  Tahap 3b: PGPT tidak terbaca lewat UPLOAD maupun READ_DATA.
+13:13:37  11:33:50  Auto-Detect: lepas VID 0x0E8D / PID 0x2000 (+112,8 dtk)
+13:13:37  11:33:50  Auto-Detect: sesi tertahan sebelumnya sudah lepas dari USB — dibersihkan supaya penampakan berikutnya bisa ditangkap.
+13:13:37  11:33:50  Sesi DA: koneksi BROM pemilik sesi attach diputus — sesi DA ikut gugur.
+13:13:37  Log BROM persisten: 1550 baris dari sesi sebelumnya dimuat dari penyimpanan internal.
+13:13:38  Auto-Detect aktif — semua penampakan MediaTek dicatat. Colok target sekarang.
+13:13:44  Auto-Detect: terlihat VID 0x0E8D / PID 0x2000 (+6,2 dtk)
+13:13:44  Auto-Detect: PRELOADER tertangkap — menyambung untuk menahan sesinya; Tes BROM Read-Only bisa jalan dari sesi preloader ini.
+13:13:44  BROM: tersambung ke VID 0x0E8D / PID 0x2000 — tahap PRELOADER, handshake varian PRELOADER.
+13:13:44  USB terhubung: VID 0x0E8D / PID 0x2000 (PRELOADER)
+13:13:44  Handshake varian PRELOADER (PID non-BROM): byte 0xA0 dikirim terpisah dulu, mengikuti mtkclient Port.py.
+13:13:44  Handshake: membuang 10 byte basi dari penerima: *************************4 59.
+13:13:44  Handshake PRELOADER berhasil (percobaan 1/5) — sesi preloader tertahan, perangkat siap menerima perintah read-only.
+13:13:44  Sesi PRELOADER tertahan. Linecode terkunci di sesi ini; Kirim DA bisa dengan MT6833_2.bin terverifikasi.
+13:13:44  Tes BROM Read-Only OTOMATIS — dijalankan segera sesudah handshake berhasil, tanpa menunggu tombol.
+13:13:44  GET_HW_CODE mentah: 09 89 00 00 (hw=0x0989, status=0x0000 — OK)
+13:13:44  GET_TARGET_CONFIG mentah: 00 00 00 05 00 00 (config=0x00000005, status=0x0000)
+13:13:44  GET_SOC_ID mentah: *************************************************************************************************************0 00 (status=0x0000)
+13:13:44  GET_ME_ID mentah: *************************************************************0 00 (status=0x0000)
+13:13:44  Tes BROM: HW code 0x0989 terbaca dari sesi PRELOADER — TIDAK membuka Linecode T1 (T1 hanya dari sesi BROM 0x0003).
+13:13:44  Tes BROM: Tahap USB: Preloader (PID 0x2000) — BROM sudah menyerahkan ke preloader. Bukan BROM, dan laporan tes tidak akan menyebutnya BROM. Bila sesi preloader ini ditahan aplikasi (Auto-Detect / Hubungkan), Tes Read-Only tetap bisa jalan dari sesi ini; Linecode tetap khusus BROM murni, dan Kirim DA klasik dari sesi ini hanya dengan DA terpin hash (MT6833_2.bin).
+13:13:44  Tes BROM: HW code: 0x0989 = MT6833 (Dimensity 6080 — SoC Itel P55 5G / P661N) [mentah: 09 89 00 00, status 0x0000 (OK)]
+13:13:44  Tes BROM: SOC ID: *******************************************************************************************7 A3 [status 0x0000]
+13:13:44  Tes BROM: ME ID: *******************************************F E9 [status 0x0000]
+13:13:44  Tes BROM: Target config mentah: 0x00000005 [00 00 00 05 00 00, status 0x0000]
+13:13:44  Tes BROM: SBC: AKTIF — Secure Boot Control menyala; tanda tangan DA diverifikasi perangkat.
+13:13:44  Tes BROM: SLA: nonaktif — kirim DA tidak menuntut tantangan SLA dari bit ini.
+13:13:44  Tes BROM: DAA: AKTIF — Download Agent Authentication menyala; BROM hanya menerima DA1 yang lolos verifikasi tanda tangan DAA.
+13:13:44  Tes BROM: Vonis terbaca: DAA aktif — DA generik tanpa tanda tangan yang diterima BROM akan ditolak.
+13:13:44  Tes BROM: Catatan: tes ini cuma membaca identitas & konfigurasi. Tidak ada SEND_AUTH, tidak ada SEND_DA, tidak ada tantangan auth yang dijawab.
+13:13:47  File DA terakhir dipakai lagi: MT6833_2.bin (753,1 KB)
+13:13:49  SEND_DA: kontainer AllInOne terdeteksi — region DA1 entri HW 0x6833 diekstrak: 334360 byte @0x00200000 (sig 256 byte) dari file 771152 byte.
+13:13:49  SEND_DA: parameter terkirim, status=0x0000 — OK
+13:13:50  SEND_DA: jawaban akhir BROM: checksum=0xBD76, status=0x0000 — OK
+13:13:50  SEND_DA: status akhir BROM OK — DA diterima di SRAM.
+13:13:50  JUMP_DA ke 0x00200000: byte balasan mentah: 00 20 00 00
+13:13:50  JUMP_DA ke 0x00200000: gema alamat (BE) = 0x00200000 — sama dengan alamat tujuan.
+13:13:50  JUMP_DA ke 0x00200000: status ekor (BE) = 0x0000 — OK.
+13:13:50  JUMP_DA ke 0x00200000: gema cocok & status ekor 0 — lompatan terbukti.
+13:13:50  DA sync: byte 0xC0 terbaca di koneksi yang sama sesudah JUMP_DA.
+13:13:50  Sesi DA: menempel ke koneksi BROM yang sama (handoff transport); byte sinkron 0xC0 sudah terbaca di koneksi ini.
+13:13:50  Sesi DA: byte sinkron 0xC0 sudah terbaca di koneksi BROM (attach) — lanjut SYNC_SIGNAL.
+13:13:50  Sesi DA: TX paket panjang=4 awalan=0x434E5953.
+13:13:50  Sesi DA: TX paket selesai dalam 1 ms.
+13:13:50  Sesi DA: TX paket panjang=4 awalan=0x00010100.
+13:13:50  Sesi DA: TX paket selesai dalam 2 ms.
+13:13:50  Sesi DA: TX paket panjang=20 awalan=0x00000002.
+13:13:50  Sesi DA: TX paket selesai dalam 1 ms.
+13:13:50  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:13:50  Sesi DA: TX paket panjang=4 awalan=0x00010101.
+13:13:50  Sesi DA: TX paket selesai dalam 1 ms.
+13:13:50  Sesi DA: TX paket panjang=4 awalan=0x00000000.
+13:13:50  Sesi DA: TX paket selesai dalam 1 ms.
+13:13:50  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:13:50  Sesi DA: RX paket type=1 panjang=4 awalan=0x434E5953.
+13:13:50  Sesi DA: TX paket panjang=4 awalan=0x00010009.
+13:13:50  Sesi DA: TX paket selesai dalam 2 ms.
+13:13:50  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:13:50  Sesi DA: TX paket panjang=4 awalan=0x0004000A.
+13:13:50  Sesi DA: TX paket selesai dalam 5 ms.
+13:13:50  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:13:50  Sesi DA: RX paket type=1 panjang=9 awalan=0x6C657270.
+13:13:50  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:13:50  Sesi DA: connection agent = preloader.
+13:13:50  Sesi DA: TX paket panjang=4 awalan=0x00010009.
+13:13:50  Sesi DA: TX paket selesai dalam 2 ms.
+13:13:50  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:13:50  Sesi DA: TX paket panjang=4 awalan=0x00020003.
+13:13:50  Sesi DA: TX paket selesai dalam 2 ms.
+13:13:50  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:13:50  Sesi DA: TX paket panjang=4 awalan=0x00000000.
+13:13:50  Sesi DA: TX paket selesai dalam 1 ms.
+13:13:50  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:13:50  Sesi DA: TX paket panjang=4 awalan=0x00010009.
+13:13:50  Sesi DA: TX paket selesai dalam 1 ms.
+13:13:50  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:13:50  Sesi DA: TX paket panjang=4 awalan=0x00040007.
+13:13:50  Sesi DA: TX paket selesai dalam 1 ms.
+13:13:50  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:13:50  Sesi DA: RX paket type=1 panjang=8 awalan=0x00008000.
+13:13:50  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:13:50  Sesi DA: packet length tulis=32768 baca=32768.
+13:13:50  Sesi DA: sinkronisasi DA1 selesai.
+13:13:50  Storage: UFS, block 4096 byte, total ********5040 byte.
+13:13:50    LU0 = 4194304 byte
+13:13:50    LU1 = 4194304 byte
+13:13:50    LU2 = ********6432 byte
+13:13:50    CID = ************************************0000, fwver = ************0000
+13:13:50    Catatan: urutan LU mengikuti Penumbra; mtkclient membaca terbalik (LUBANG-4 spec sesi) — belum terverifikasi di P661N.
+13:13:50  Sesi DA: status 0xC0010004 (UNSUPPORTED_DEVCTRL (ditoleransi mtkclient untuk devctrl tak dikenal)) — ditoleransi, sesi lanjut.
+13:13:50  Kirim DA klasik: DA melompat — Sync + Storage Info terbuka dari lompatan klasik ini; Upload DA2 ikut terbuka sesudah sesi tersinkron (v1.3.6).
+13:13:50  Tahap 3a LOLOS (rantai otomatis pasca-lompatan): DA hidup, info storage terbaca.
+13:13:50  DA MELOMPAT dan byte sinkron 0xC0 terbaca di koneksi yang sama — DA hidup, Tahap 3a lolos otomatis (info storage terbaca).
+13:13:56  Tahap 3b: upload DA2 stok tanpa patch (pasangan DA1 stok sesi ini) — 421724 byte.
+13:13:56  Sesi DA: status ekor BOOT_TO = 0x434E5953 (SYNC_SIGNAL).
+13:13:56  Sesi DA: DA2 ter-upload (421724 byte @0x40000000) dan di-boot.
+13:13:56  Sesi DA: status 0xC0010004 (UNSUPPORTED_DEVCTRL (ditoleransi mtkclient untuk devctrl tak dikenal)) — ditoleransi, sesi lanjut.
+13:13:56  Sesi DA2: probe sinkronisasi DA2 — mengirim SYNC_SIGNAL + SETUP_ENVIRONMENT + SETUP_HW_INIT_PARAMS (byte parameter fase DA1).
+13:13:56  Sesi DA2: mengirim SETUP_ENVIRONMENT + parameter lingkungan.
+13:14:01  Sesi DA: tulisan USB 'header' gagal di byte 0/12 sesudah 4995 ms — jeda 100 ms, satu percobaan ulang polos (tanpa transfer kontrol).
+13:14:07  Sesi DA: tulisan USB 'header' gagal lagi di byte 0/12 — sesi berhenti di sini.
+13:14:07  Sesi DA: gagal menulis paket.
+13:14:07  Sesi DA2: probe gugur di SETUP_ENVIRONMENT (bacaan status di baris sebelumnya).
+13:14:07  Sesi DA: drain (probe DA2 gugur di SETUP_ENVIRONMENT) paket 1 panjang=4 awalan=0xC0010003.
+13:14:07  Sesi DA: drain (probe DA2 gugur di SETUP_ENVIRONMENT) paket 2 panjang=4 awalan=0xC0010003.
+13:14:08  Sesi DA: drain (probe DA2 gugur di SETUP_ENVIRONMENT) selesai — 2 paket sisa dibuang, akuntansi paket dipulihkan.
+13:14:08  Sesi DA2: SLA_ENABLED_STATUS = 1 (0 = SLA nonaktif di DA2).
+13:14:08  Sesi DA: status 0xC0010004 (UNSUPPORTED_DEVCTRL (ditoleransi mtkclient untuk devctrl tak dikenal)) — ditoleransi, sesi lanjut.
+13:14:08  Sesi DA2: GET_PACKET_LENGTH DA2 tidak terbaca — packet length sesi DA1 dipertahankan (tulis=32768 baca=32768).
+13:14:08  Sesi DA: status 0xC0010004 (UNSUPPORTED_DEVCTRL (ditoleransi mtkclient untuk devctrl tak dikenal)) — ditoleransi, sesi lanjut.
+13:14:08  Sesi DA: status 0xC0010003 (UNSUPPORTED_COMMAND).
+13:14:08  Sesi DA: UPLOAD PGPT gagal — coba READ_DATA dari awal section user.
+13:14:08  Sesi DA: status 0xC0010003 (UNSUPPORTED_COMMAND).
+13:14:08  Tahap 3b: PGPT tidak terbaca lewat UPLOAD maupun READ_DATA.
+13:14:12  Tahap 3b: upload DA2 stok tanpa patch (pasangan DA1 stok sesi ini) — 421724 byte.
+13:14:12  Sesi DA: status 0xC0010003 (UNSUPPORTED_COMMAND).
+13:14:12  Tahap 3b: BOOT_TO DA2 gagal — status perangkat di log. Sesi DA mati untuk 3b; putuskan sesi lalu Send DA ulang untuk sesi baru.
+13:14:15  USB terputus: VID 0x0E8D / PID 0x2000
+13:14:15  Auto-Detect: lepas VID 0x0E8D / PID 0x2000 (+37,2 dtk)
+13:14:15  Auto-Detect: sesi tertahan sebelumnya sudah lepas dari USB — dibersihkan supaya penampakan berikutnya bisa ditangkap.
+13:14:15  Sesi DA: koneksi BROM pemilik sesi attach diputus — sesi DA ikut gugur.
+13:14:20  USB terhubung: VID 0x0E8D / PID 0x2000 (PRELOADER)
+13:14:20  Auto-Detect: terlihat VID 0x0E8D / PID 0x2000 (+42,0 dtk)
+13:14:20  Auto-Detect: PRELOADER tertangkap — menyambung untuk menahan sesinya; Tes BROM Read-Only bisa jalan dari sesi preloader ini.
+13:14:20  BROM: tersambung ke VID 0x0E8D / PID 0x2000 — tahap PRELOADER, handshake varian PRELOADER.
+13:14:20  Handshake varian PRELOADER (PID non-BROM): byte 0xA0 dikirim terpisah dulu, mengikuti mtkclient Port.py.
+13:14:20  Handshake: membuang 10 byte basi dari penerima: *************************4 59.
+13:14:20  Handshake PRELOADER berhasil (percobaan 1/5) — sesi preloader tertahan, perangkat siap menerima perintah read-only.
+13:14:20  Sesi PRELOADER tertahan. Linecode terkunci di sesi ini; Kirim DA bisa dengan MT6833_2.bin terverifikasi.
+13:14:20  Tes BROM Read-Only OTOMATIS — dijalankan segera sesudah handshake berhasil, tanpa menunggu tombol.
+13:14:20  GET_HW_CODE mentah: 09 89 00 00 (hw=0x0989, status=0x0000 — OK)
+13:14:20  GET_TARGET_CONFIG mentah: 00 00 00 05 00 00 (config=0x00000005, status=0x0000)
+13:14:20  GET_SOC_ID mentah: *************************************************************************************************************0 00 (status=0x0000)
+13:14:20  GET_ME_ID mentah: *************************************************************0 00 (status=0x0000)
+13:14:20  Tes BROM: HW code 0x0989 terbaca dari sesi PRELOADER — TIDAK membuka Linecode T1 (T1 hanya dari sesi BROM 0x0003).
+13:14:20  Tes BROM: Tahap USB: Preloader (PID 0x2000) — BROM sudah menyerahkan ke preloader. Bukan BROM, dan laporan tes tidak akan menyebutnya BROM. Bila sesi preloader ini ditahan aplikasi (Auto-Detect / Hubungkan), Tes Read-Only tetap bisa jalan dari sesi ini; Linecode tetap khusus BROM murni, dan Kirim DA klasik dari sesi ini hanya dengan DA terpin hash (MT6833_2.bin).
+13:14:20  Tes BROM: HW code: 0x0989 = MT6833 (Dimensity 6080 — SoC Itel P55 5G / P661N) [mentah: 09 89 00 00, status 0x0000 (OK)]
+13:14:20  Tes BROM: SOC ID: *******************************************************************************************7 A3 [status 0x0000]
+13:14:20  Tes BROM: ME ID: *******************************************F E9 [status 0x0000]
+13:14:20  Tes BROM: Target config mentah: 0x00000005 [00 00 00 05 00 00, status 0x0000]
+13:14:20  Tes BROM: SBC: AKTIF — Secure Boot Control menyala; tanda tangan DA diverifikasi perangkat.
+13:14:20  Tes BROM: SLA: nonaktif — kirim DA tidak menuntut tantangan SLA dari bit ini.
+13:14:20  Tes BROM: DAA: AKTIF — Download Agent Authentication menyala; BROM hanya menerima DA1 yang lolos verifikasi tanda tangan DAA.
+13:14:20  Tes BROM: Vonis terbaca: DAA aktif — DA generik tanpa tanda tangan yang diterima BROM akan ditolak.
+13:14:20  Tes BROM: Catatan: tes ini cuma membaca identitas & konfigurasi. Tidak ada SEND_AUTH, tidak ada SEND_DA, tidak ada tantangan auth yang dijawab.
+13:14:23  SEND_DA: kontainer AllInOne terdeteksi — region DA1 entri HW 0x6833 diekstrak: 334360 byte @0x00200000 (sig 256 byte) dari file 771152 byte.
+13:14:23  SEND_DA: parameter terkirim, status=0x0000 — OK
+13:14:24  SEND_DA: jawaban akhir BROM: checksum=0xBD76, status=0x0000 — OK
+13:14:24  SEND_DA: status akhir BROM OK — DA diterima di SRAM.
+13:14:24  JUMP_DA ke 0x00200000: byte balasan mentah: 00 20 00 00
+13:14:24  JUMP_DA ke 0x00200000: gema alamat (BE) = 0x00200000 — sama dengan alamat tujuan.
+13:14:24  JUMP_DA ke 0x00200000: status ekor (BE) = 0x0000 — OK.
+13:14:24  JUMP_DA ke 0x00200000: gema cocok & status ekor 0 — lompatan terbukti.
+13:14:24  DA sync: byte 0xC0 terbaca di koneksi yang sama sesudah JUMP_DA.
+13:14:24  Sesi DA: menempel ke koneksi BROM yang sama (handoff transport); byte sinkron 0xC0 sudah terbaca di koneksi ini.
+13:14:24  Sesi DA: byte sinkron 0xC0 sudah terbaca di koneksi BROM (attach) — lanjut SYNC_SIGNAL.
+13:14:24  Sesi DA: TX paket panjang=4 awalan=0x434E5953.
+13:14:24  Sesi DA: TX paket selesai dalam 8 ms.
+13:14:24  Sesi DA: TX paket panjang=4 awalan=0x00010100.
+13:14:24  Sesi DA: TX paket selesai dalam 2 ms.
+13:14:24  Sesi DA: TX paket panjang=20 awalan=0x00000002.
+13:14:24  Sesi DA: TX paket selesai dalam 1 ms.
+13:14:24  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:14:24  Sesi DA: TX paket panjang=4 awalan=0x00010101.
+13:14:24  Sesi DA: TX paket selesai dalam 1 ms.
+13:14:24  Sesi DA: TX paket panjang=4 awalan=0x00000000.
+13:14:24  Sesi DA: TX paket selesai dalam 1 ms.
+13:14:24  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:14:24  Sesi DA: RX paket type=1 panjang=4 awalan=0x434E5953.
+13:14:24  Sesi DA: TX paket panjang=4 awalan=0x00010009.
+13:14:24  Sesi DA: TX paket selesai dalam 1 ms.
+13:14:24  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:14:24  Sesi DA: TX paket panjang=4 awalan=0x0004000A.
+13:14:24  Sesi DA: TX paket selesai dalam 2 ms.
+13:14:24  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:14:24  Sesi DA: RX paket type=1 panjang=9 awalan=0x6C657270.
+13:14:24  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:14:24  Sesi DA: connection agent = preloader.
+13:14:24  Sesi DA: TX paket panjang=4 awalan=0x00010009.
+13:14:24  Sesi DA: TX paket selesai dalam 2 ms.
+13:14:24  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:14:24  Sesi DA: TX paket panjang=4 awalan=0x00020003.
+13:14:24  Sesi DA: TX paket selesai dalam 2 ms.
+13:14:24  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:14:24  Sesi DA: TX paket panjang=4 awalan=0x00000000.
+13:14:24  Sesi DA: TX paket selesai dalam 1 ms.
+13:14:24  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:14:24  Sesi DA: TX paket panjang=4 awalan=0x00010009.
+13:14:24  Sesi DA: TX paket selesai dalam 2 ms.
+13:14:24  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:14:24  Sesi DA: TX paket panjang=4 awalan=0x00040007.
+13:14:24  Sesi DA: TX paket selesai dalam 1 ms.
+13:14:24  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:14:24  Sesi DA: RX paket type=1 panjang=8 awalan=0x00008000.
+13:14:24  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:14:24  Sesi DA: packet length tulis=32768 baca=32768.
+13:14:24  Sesi DA: sinkronisasi DA1 selesai.
+13:14:24  Storage: UFS, block 4096 byte, total ********5040 byte.
+13:14:24    LU0 = 4194304 byte
+13:14:24    LU1 = 4194304 byte
+13:14:24    LU2 = ********6432 byte
+13:14:24    CID = ************************************0000, fwver = ************0000
+13:14:24    Catatan: urutan LU mengikuti Penumbra; mtkclient membaca terbalik (LUBANG-4 spec sesi) — belum terverifikasi di P661N.
+13:14:24  Sesi DA: status 0xC0010004 (UNSUPPORTED_DEVCTRL (ditoleransi mtkclient untuk devctrl tak dikenal)) — ditoleransi, sesi lanjut.
+13:14:24  Kirim DA klasik: DA melompat — Sync + Storage Info terbuka dari lompatan klasik ini; Upload DA2 ikut terbuka sesudah sesi tersinkron (v1.3.6).
+13:14:24  Tahap 3a LOLOS (rantai otomatis pasca-lompatan): DA hidup, info storage terbaca.
+13:14:24  DA MELOMPAT dan byte sinkron 0xC0 terbaca di koneksi yang sama — DA hidup, Tahap 3a lolos otomatis (info storage terbaca).
+13:14:26  Tahap 3b: upload DA2 stok tanpa patch (pasangan DA1 stok sesi ini) — 421724 byte.
+13:14:26  Sesi DA: status ekor BOOT_TO = 0x434E5953 (SYNC_SIGNAL).
+13:14:26  Sesi DA: DA2 ter-upload (421724 byte @0x40000000) dan di-boot.
+13:14:26  Sesi DA: status 0xC0010004 (UNSUPPORTED_DEVCTRL (ditoleransi mtkclient untuk devctrl tak dikenal)) — ditoleransi, sesi lanjut.
+13:14:26  Sesi DA2: probe sinkronisasi DA2 — mengirim SYNC_SIGNAL + SETUP_ENVIRONMENT + SETUP_HW_INIT_PARAMS (byte parameter fase DA1).
+13:14:26  Sesi DA2: mengirim SETUP_ENVIRONMENT + parameter lingkungan.
+13:14:31  Sesi DA: tulisan USB 'header' gagal di byte 0/12 sesudah 4993 ms — jeda 100 ms, satu percobaan ulang polos (tanpa transfer kontrol).
+13:14:36  Sesi DA: tulisan USB 'header' gagal lagi di byte 0/12 — sesi berhenti di sini.
+13:14:36  Sesi DA: gagal menulis paket.
+13:14:36  Sesi DA2: probe gugur di SETUP_ENVIRONMENT (bacaan status di baris sebelumnya).
+13:14:36  Sesi DA: drain (probe DA2 gugur di SETUP_ENVIRONMENT) paket 1 panjang=4 awalan=0xC0010003.
+13:14:36  Sesi DA: drain (probe DA2 gugur di SETUP_ENVIRONMENT) paket 2 panjang=4 awalan=0xC0010003.
+13:14:37  Sesi DA: drain (probe DA2 gugur di SETUP_ENVIRONMENT) selesai — 2 paket sisa dibuang, akuntansi paket dipulihkan.
+13:14:37  Sesi DA2: SLA_ENABLED_STATUS = 1 (0 = SLA nonaktif di DA2).
+13:14:37  Sesi DA: status 0xC0010004 (UNSUPPORTED_DEVCTRL (ditoleransi mtkclient untuk devctrl tak dikenal)) — ditoleransi, sesi lanjut.
+13:14:37  Sesi DA2: GET_PACKET_LENGTH DA2 tidak terbaca — packet length sesi DA1 dipertahankan (tulis=32768 baca=32768).
+13:14:37  Sesi DA: status 0xC0010004 (UNSUPPORTED_DEVCTRL (ditoleransi mtkclient untuk devctrl tak dikenal)) — ditoleransi, sesi lanjut.
+13:14:37  Sesi DA: status 0xC0010003 (UNSUPPORTED_COMMAND).
+13:14:37  Sesi DA: UPLOAD PGPT gagal — coba READ_DATA dari awal section user.
+13:14:37  Sesi DA: status 0xC0010003 (UNSUPPORTED_COMMAND).
+13:14:37  Tahap 3b: PGPT tidak terbaca lewat UPLOAD maupun READ_DATA.
+13:14:45  Tahap 3b: upload DA2 stok tanpa patch (pasangan DA1 stok sesi ini) — 421724 byte.
+13:14:45  Sesi DA: status 0xC0010003 (UNSUPPORTED_COMMAND).
+13:14:45  Tahap 3b: BOOT_TO DA2 gagal — status perangkat di log. Sesi DA mati untuk 3b; putuskan sesi lalu Send DA ulang untuk sesi baru.
+13:14:54  USB terputus: VID 0x0E8D / PID 0x2000
+13:14:54  Auto-Detect: lepas VID 0x0E8D / PID 0x2000 (+76,0 dtk)
+13:14:54  Auto-Detect: sesi tertahan sebelumnya sudah lepas dari USB — dibersihkan supaya penampakan berikutnya bisa ditangkap.
+13:14:54  Sesi DA: koneksi BROM pemilik sesi attach diputus — sesi DA ikut gugur.
+13:14:58  USB terhubung: VID 0x0E8D / PID 0x2000 (PRELOADER)
+13:14:58  Auto-Detect: terlihat VID 0x0E8D / PID 0x2000 (+80,0 dtk)
+13:14:58  Auto-Detect: PRELOADER tertangkap — menyambung untuk menahan sesinya; Tes BROM Read-Only bisa jalan dari sesi preloader ini.
+13:14:58  BROM: tersambung ke VID 0x0E8D / PID 0x2000 — tahap PRELOADER, handshake varian PRELOADER.
+13:14:58  Handshake varian PRELOADER (PID non-BROM): byte 0xA0 dikirim terpisah dulu, mengikuti mtkclient Port.py.
+13:14:58  Handshake: membuang 10 byte basi dari penerima: *************************4 59.
+13:14:58  Handshake PRELOADER berhasil (percobaan 1/5) — sesi preloader tertahan, perangkat siap menerima perintah read-only.
+13:14:58  Sesi PRELOADER tertahan. Linecode terkunci di sesi ini; Kirim DA bisa dengan MT6833_2.bin terverifikasi.
+13:14:58  Tes BROM Read-Only OTOMATIS — dijalankan segera sesudah handshake berhasil, tanpa menunggu tombol.
+13:14:58  GET_HW_CODE mentah: 09 89 00 00 (hw=0x0989, status=0x0000 — OK)
+13:14:58  GET_TARGET_CONFIG mentah: 00 00 00 05 00 00 (config=0x00000005, status=0x0000)
+13:14:58  GET_SOC_ID mentah: *************************************************************************************************************0 00 (status=0x0000)
+13:14:58  GET_ME_ID mentah: *************************************************************0 00 (status=0x0000)
+13:14:58  Tes BROM: HW code 0x0989 terbaca dari sesi PRELOADER — TIDAK membuka Linecode T1 (T1 hanya dari sesi BROM 0x0003).
+13:14:58  Tes BROM: Tahap USB: Preloader (PID 0x2000) — BROM sudah menyerahkan ke preloader. Bukan BROM, dan laporan tes tidak akan menyebutnya BROM. Bila sesi preloader ini ditahan aplikasi (Auto-Detect / Hubungkan), Tes Read-Only tetap bisa jalan dari sesi ini; Linecode tetap khusus BROM murni, dan Kirim DA klasik dari sesi ini hanya dengan DA terpin hash (MT6833_2.bin).
+13:14:58  Tes BROM: HW code: 0x0989 = MT6833 (Dimensity 6080 — SoC Itel P55 5G / P661N) [mentah: 09 89 00 00, status 0x0000 (OK)]
+13:14:58  Tes BROM: SOC ID: *******************************************************************************************7 A3 [status 0x0000]
+13:14:58  Tes BROM: ME ID: *******************************************F E9 [status 0x0000]
+13:14:58  Tes BROM: Target config mentah: 0x00000005 [00 00 00 05 00 00, status 0x0000]
+13:14:58  Tes BROM: SBC: AKTIF — Secure Boot Control menyala; tanda tangan DA diverifikasi perangkat.
+13:14:58  Tes BROM: SLA: nonaktif — kirim DA tidak menuntut tantangan SLA dari bit ini.
+13:14:58  Tes BROM: DAA: AKTIF — Download Agent Authentication menyala; BROM hanya menerima DA1 yang lolos verifikasi tanda tangan DAA.
+13:14:58  Tes BROM: Vonis terbaca: DAA aktif — DA generik tanpa tanda tangan yang diterima BROM akan ditolak.
+13:14:58  Tes BROM: Catatan: tes ini cuma membaca identitas & konfigurasi. Tidak ada SEND_AUTH, tidak ada SEND_DA, tidak ada tantangan auth yang dijawab.
+13:15:01  SEND_DA: kontainer AllInOne terdeteksi — region DA1 entri HW 0x6833 diekstrak: 334360 byte @0x00200000 (sig 256 byte) dari file 771152 byte.
+13:15:01  SEND_DA: parameter terkirim, status=0x0000 — OK
+13:15:01  SEND_DA: jawaban akhir BROM: checksum=0xBD76, status=0x0000 — OK
+13:15:01  SEND_DA: status akhir BROM OK — DA diterima di SRAM.
+13:15:01  JUMP_DA ke 0x00200000: byte balasan mentah: 00 20 00 00
+13:15:01  JUMP_DA ke 0x00200000: gema alamat (BE) = 0x00200000 — sama dengan alamat tujuan.
+13:15:01  JUMP_DA ke 0x00200000: status ekor (BE) = 0x0000 — OK.
+13:15:01  JUMP_DA ke 0x00200000: gema cocok & status ekor 0 — lompatan terbukti.
+13:15:01  DA sync: byte 0xC0 terbaca di koneksi yang sama sesudah JUMP_DA.
+13:15:01  Sesi DA: menempel ke koneksi BROM yang sama (handoff transport); byte sinkron 0xC0 sudah terbaca di koneksi ini.
+13:15:01  Sesi DA: byte sinkron 0xC0 sudah terbaca di koneksi BROM (attach) — lanjut SYNC_SIGNAL.
+13:15:01  Sesi DA: TX paket panjang=4 awalan=0x434E5953.
+13:15:01  Sesi DA: TX paket selesai dalam 2 ms.
+13:15:01  Sesi DA: TX paket panjang=4 awalan=0x00010100.
+13:15:01  Sesi DA: TX paket selesai dalam 2 ms.
+13:15:01  Sesi DA: TX paket panjang=20 awalan=0x00000002.
+13:15:01  Sesi DA: TX paket selesai dalam 2 ms.
+13:15:01  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:15:01  Sesi DA: TX paket panjang=4 awalan=0x00010101.
+13:15:01  Sesi DA: TX paket selesai dalam 3 ms.
+13:15:01  Sesi DA: TX paket panjang=4 awalan=0x00000000.
+13:15:01  Sesi DA: TX paket selesai dalam 2 ms.
+13:15:01  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:15:01  Sesi DA: RX paket type=1 panjang=4 awalan=0x434E5953.
+13:15:01  Sesi DA: TX paket panjang=4 awalan=0x00010009.
+13:15:01  Sesi DA: TX paket selesai dalam 1 ms.
+13:15:01  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:15:01  Sesi DA: TX paket panjang=4 awalan=0x0004000A.
+13:15:01  Sesi DA: TX paket selesai dalam 3 ms.
+13:15:01  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:15:01  Sesi DA: RX paket type=1 panjang=9 awalan=0x6C657270.
+13:15:01  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:15:01  Sesi DA: connection agent = preloader.
+13:15:01  Sesi DA: TX paket panjang=4 awalan=0x00010009.
+13:15:01  Sesi DA: TX paket selesai dalam 2 ms.
+13:15:01  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:15:01  Sesi DA: TX paket panjang=4 awalan=0x00020003.
+13:15:01  Sesi DA: TX paket selesai dalam 2 ms.
+13:15:01  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:15:01  Sesi DA: TX paket panjang=4 awalan=0x00000000.
+13:15:01  Sesi DA: TX paket selesai dalam 2 ms.
+13:15:01  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:15:01  Sesi DA: TX paket panjang=4 awalan=0x00010009.
+13:15:01  Sesi DA: TX paket selesai dalam 2 ms.
+13:15:01  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:15:01  Sesi DA: TX paket panjang=4 awalan=0x00040007.
+13:15:01  Sesi DA: TX paket selesai dalam 1 ms.
+13:15:01  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:15:01  Sesi DA: RX paket type=1 panjang=8 awalan=0x00008000.
+13:15:01  Sesi DA: RX paket type=1 panjang=4 awalan=0x00000000.
+13:15:01  Sesi DA: packet length tulis=32768 baca=32768.
+13:15:01  Sesi DA: sinkronisasi DA1 selesai.
+13:15:01  Storage: UFS, block 4096 byte, total ********5040 byte.
+13:15:01    LU0 = 4194304 byte
+13:15:01    LU1 = 4194304 byte
+13:15:01    LU2 = ********6432 byte
+13:15:01    CID = ************************************0000, fwver = ************0000
+13:15:01    Catatan: urutan LU mengikuti Penumbra; mtkclient membaca terbalik (LUBANG-4 spec sesi) — belum terverifikasi di P661N.
+13:15:01  Sesi DA: status 0xC0010004 (UNSUPPORTED_DEVCTRL (ditoleransi mtkclient untuk devctrl tak dikenal)) — ditoleransi, sesi lanjut.
+13:15:01  Kirim DA klasik: DA melompat — Sync + Storage Info terbuka dari lompatan klasik ini; Upload DA2 ikut terbuka sesudah sesi tersinkron (v1.3.6).
+13:15:01  Tahap 3a LOLOS (rantai otomatis pasca-lompatan): DA hidup, info storage terbaca.
+13:15:01  DA MELOMPAT dan byte sinkron 0xC0 terbaca di koneksi yang sama — DA hidup, Tahap 3a lolos otomatis (info storage terbaca).
+13:15:09  Tahap 3b: upload DA2 stok tanpa patch (pasangan DA1 stok sesi ini) — 421724 byte.
+13:15:09  Sesi DA: status ekor BOOT_TO = 0x434E5953 (SYNC_SIGNAL).
+13:15:09  Sesi DA: DA2 ter-upload (421724 byte @0x40000000) dan di-boot.
+13:15:09  Sesi DA: status 0xC0010004 (UNSUPPORTED_DEVCTRL (ditoleransi mtkclient untuk devctrl tak dikenal)) — ditoleransi, sesi lanjut.
+13:15:09  Sesi DA2: probe sinkronisasi DA2 — mengirim SYNC_SIGNAL + SETUP_ENVIRONMENT + SETUP_HW_INIT_PARAMS (byte parameter fase DA1).
+13:15:09  Sesi DA2: mengirim SETUP_ENVIRONMENT + parameter lingkungan.
+13:15:14  Sesi DA: tulisan USB 'header' gagal di byte 0/12 sesudah 4999 ms — jeda 100 ms, satu percobaan ulang polos (tanpa transfer kontrol).
+13:15:19  Sesi DA: tulisan USB 'header' gagal lagi di byte 0/12 — sesi berhenti di sini.
+13:15:19  Sesi DA: gagal menulis paket.
+13:15:19  Sesi DA2: probe gugur di SETUP_ENVIRONMENT (bacaan status di baris sebelumnya).
+13:15:19  Sesi DA: drain (probe DA2 gugur di SETUP_ENVIRONMENT) paket 1 panjang=4 awalan=0xC0010003.
+13:15:19  Sesi DA: drain (probe DA2 gugur di SETUP_ENVIRONMENT) paket 2 panjang=4 awalan=0xC0010003.
+13:15:20  Sesi DA: drain (probe DA2 gugur di SETUP_ENVIRONMENT) selesai — 2 paket sisa dibuang, akuntansi paket dipulihkan.
+13:15:20  Sesi DA2: SLA_ENABLED_STATUS = 1 (0 = SLA nonaktif di DA2).
+13:15:20  Sesi DA: status 0xC0010004 (UNSUPPORTED_DEVCTRL (ditoleransi mtkclient untuk devctrl tak dikenal)) — ditoleransi, sesi lanjut.
+13:15:20  Sesi DA2: GET_PACKET_LENGTH DA2 tidak terbaca — packet length sesi DA1 dipertahankan (tulis=32768 baca=32768).
+13:15:20  Sesi DA: status 0xC0010004 (UNSUPPORTED_DEVCTRL (ditoleransi mtkclient untuk devctrl tak dikenal)) — ditoleransi, sesi lanjut.
+13:15:20  Sesi DA: status 0xC0010003 (UNSUPPORTED_COMMAND).
+13:15:20  Sesi DA: UPLOAD PGPT gagal — coba READ_DATA dari awal section user.
+13:15:20  Sesi DA: status 0xC0010003 (UNSUPPORTED_COMMAND).
+13:15:20  Tahap 3b: PGPT tidak terbaca lewat UPLOAD maupun READ_DATA.
+13:15:25  USB terputus: VID 0x0E8D / PID 0x2000
+13:15:25  Auto-Detect: lepas VID 0x0E8D / PID 0x2000 (+107,6 dtk)
+13:15:26  Auto-Detect: sesi tertahan sebelumnya sudah lepas dari USB — dibersihkan supaya penampakan berikutnya bisa ditangkap.
+13:15:26  Sesi DA: koneksi BROM pemilik sesi attach diputus — sesi DA ikut gugur.

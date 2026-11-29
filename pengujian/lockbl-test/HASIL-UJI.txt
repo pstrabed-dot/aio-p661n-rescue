@@ -1,0 +1,46 @@
+Uji offline logika Full Flash FW + Lock BL (Metode Grup) v0.22 — 27 Nov 2026
+Harness: TestMain.kt (di folder ini) dikompilasi bersama GroupMethodLogic.kt
+PRODUKSI yang sama (bukan tiruan) dengan kotlin-compiler-embeddable 2.0.20
+(JVM, tanpa Android), lalu dijalankan sebagai TestMainKt.
+Hasil: 36/36 PASS, "SEMUA UJI LULUS".
+
+klasifikasi folder (paket sintetis root + Global):
+- 7 partisi berslot lengkap, urutannya = urutan metode grup
+  (boot, vendor_boot, vbmeta, vbmeta_system, vbmeta_vendor, lk, dtbo)
+- userdata ketemu; super luar = root super.img; super dalam =
+  Global/super.img; supersFound=2; upFwSuper memilih super DALAM Global
+- yang dilewati persis: preloader, tee, tkv, tranfs, vendor, logo,
+  scatter .txt, dan file Global selain super (Global/vbmeta.img)
+
+rencana full flash (planFullFlash):
+- paket lengkap = 19 langkah, urutan target persis:
+  boot_a, boot_b, vendor_boot_a, vendor_boot_b, vbmeta_a, vbmeta_b,
+  vbmeta_system_a, vbmeta_system_b, vbmeta_vendor_a, vbmeta_vendor_b,
+  lk_a, lk_b, dtbo_a, dtbo_b, userdata, super(luar), super(dalam),
+  erase userdata, erase metadata
+- tidak ada langkah yang menyentuh preloader
+- paket satu super: tepat 1 langkah SUPER; upFwSuper jatuh ke super luar
+- paket tak lengkap (dtbo + vbmeta_vendor hilang):
+  missingSlotted=[vbmeta_vendor, dtbo], rencana tak memuat keduanya
+- nama file/folder huruf acak (BOOT.IMG, gLoBaL/Super.img) tetap dikenali
+
+gerbang Lock BL (lockBlockers/lockReady) — matriks:
+- semua syarat lulus -> siap, nol blocker
+- tidak terhubung -> [NOT_CONNECTED] saja
+- unlocked="no" -> ALREADY_LOCKED; unlocked belum dibaca -> UNLOCKED_UNKNOWN
+- tanpa full flash sesi & tanpa klaim -> NO_FULL_FLASH;
+  klaim pernyataan user menggantikannya
+- tes boot belum dicentang -> BOOT_TEST_UNCONFIRMED
+- slot "b" / slot belum dibaca -> SLOT_NOT_A
+- jawaban getvar mentah ber-spasi/huruf besar (" yes ", " A ") dinormalisasi
+- semua gagal sekaligus -> 4 blocker berurutan tetap
+
+YANG TIDAK diuji offline (jujur): semua yang menyentuh Android/USB —
+scan folder SAF nyata (DocumentsContract root + subfolder Global),
+protokol fastboot fisik, flashing unlock/lock & konfirmasi Volume Up
+di perangkat, penerimaan potongan sparse super oleh fastbootd P661N,
+dan perilaku set_active:a di perangkat. Logika folder-picker dan
+eksekusi wizard di MainActivity memakai Android API sehingga tidak
+bisa dipisah ke harness JVM; yang diuji di sini murni logika
+klasifikasi + rencana langkah + gerbang (GroupMethodLogic.kt).
+Semua fitur v0.22 BELUM TERUJI DI PERANGKAT.

@@ -1,0 +1,408 @@
+AIO P661N — Ekspor Log Sesi
+Waktu ekspor: 2026-11-28 12:46:39
+Identitas perangkat (IMEI/MEID/SOC ID) sudah di-mask otomatis.
+
+=== SESI FLASH (flash-session.jsonl) ===
+(tidak ada sesi flash tercatat)
+
+=== LOG PANEL ===
+12:42:28  09:35:35  Tes BROM: HW code 0x0989 terbaca dari sesi PRELOADER — TIDAK membuka Linecode T1 (T1 hanya dari sesi BROM 0x0003).
+12:42:28  09:35:35  Tes BROM: Tahap USB: Preloader (PID 0x2000) — BROM sudah menyerahkan ke preloader. Bukan BROM, dan laporan tes tidak akan menyebutnya BROM. Bila sesi preloader ini ditahan aplikasi (Auto-Detect / Hubungkan), Tes Read-Only tetap bisa jalan dari sesi ini; Linecode tetap khusus BROM murni, dan Kirim DA klasik dari sesi ini hanya dengan DA terpin hash (MT6833_2.bin).
+12:42:28  09:35:35  Tes BROM: HW code: 0x0989 = MT6833 (Dimensity 6080 — SoC Itel P55 5G / P661N) [mentah: 09 89 00 00, status 0x0000 (OK)]
+12:42:28  09:35:35  Tes BROM: SOC ID: 73 68 BF FA 92 F4 FC 4B 7F 71 74 DA 35 90 C0 80 C2 A1 6D 5D E2 4B 6B 11 BC 60 FC 1C 5C 56 37 A3 [status 0x0000]
+12:42:28  09:35:35  Tes BROM: ME ID: 0F 7F BB 9A E3 F3 4A 68 CF 9D BD 0C 3F F9 9F E9 [status 0x0000]
+12:42:28  09:35:35  Tes BROM: Target config mentah: 0x00000005 [00 00 00 05 00 00, status 0x0000]
+12:42:28  09:35:35  Tes BROM: SBC: AKTIF — Secure Boot Control menyala; tanda tangan DA diverifikasi perangkat.
+12:42:28  09:35:35  Tes BROM: SLA: nonaktif — kirim DA tidak menuntut tantangan SLA dari bit ini.
+12:42:28  09:35:35  Tes BROM: DAA: AKTIF — Download Agent Authentication menyala; BROM hanya menerima DA1 yang lolos verifikasi tanda tangan DAA.
+12:42:28  09:35:35  Tes BROM: Vonis terbaca: DAA aktif — DA generik tanpa tanda tangan yang diterima BROM akan ditolak.
+12:42:28  09:35:35  Tes BROM: Catatan: tes ini cuma membaca identitas & konfigurasi. Tidak ada SEND_AUTH, tidak ada SEND_DA, tidak ada tantangan auth yang dijawab.
+12:42:28  09:35:37  Deteksi (watch): mengamati USB selama 15 detik — colok target SEKARANG (Auto-Detect tidak perlu untuk ini).
+12:42:28  09:35:37  Deteksi (watch): terlihat VID 0x0E8D / PID 0x2000 (+0,0 dtk)
+12:42:28  09:35:49  Deteksi (watch): VID 0x0E8D / PID 0x2000 — Preloader (PID 0x2000) — BROM sudah menyerahkan ke preloader. Bukan BROM, dan laporan tes tidak akan menyebutnya BROM. Bila sesi preloader ini ditahan aplikasi (Auto-Detect / Hubungkan), Tes Read-Only tetap bisa jalan dari sesi ini; Linecode tetap khusus BROM murni, dan Kirim DA klasik dari sesi ini hanya dengan DA terpin hash (MT6833_2.bin). [pertama terlihat +0,0 dtk, masih terhubung]
+12:42:28  09:35:49  Deteksi (watch) tahap: Preloader HIDUP — fastboot/ADB mungkin masih bisa dijangkau; BROM belum tercapai. Tahap ini BUKAN BROM dan tidak akan dilaporkan sebagai BROM.
+12:42:28  09:35:49  Deteksi (watch) tahap: Dinding auth (SBC/SLA/DAA) berlaku juga di tahap preloader — tahap ini BUKAN jalan memutar buat mengelak auth (terbukti dari kode mtkclient).
+12:42:28  09:35:49  Deteksi (watch) tahap: Yang BISA dari tahap ini (v1.1.0): Tes Read-Only — asal sesi preloader-nya DITAHAN aplikasi ini (Auto-Detect BROM menangkap & menahannya, atau tombol Hubungkan saat preloader terlihat). mtkclient sendiri memulai sesinya dari port preloader ini. Jendelanya cuma beberapa detik, jadi Auto-Detect harus sudah aktif SEBELUM colok.
+12:42:28  09:35:49  Deteksi (watch) tahap: Yang bisa juga dari tahap ini (v1.2.0): Kirim DA klasik — hanya dengan MT6833_2.bin terpin hash, mengikuti alur standar SP Flash Tool / mtkclient; DA dimuat ke SRAM, bukan flash. Yang TIDAK bisa dari tahap ini: Linecode (T1/T2) — hanya dari sesi BROM murni (0x0003). Metode di Panduan Masuk BROM (Vol Down, Vol Up+Down) tetap tercatat di tab ini, tetapi di unit sehat yang terverifikasi keduanya TIDAK membuat BROM parkir — yang muncul memang preloader ini; BROM parkir alami terjadi saat preloader mati (hard brick).
+12:42:28  09:35:49  Deteksi (watch) tahap: Kalau target masih bisa boot/fastboot, jalur fastboot (tab Flasher) jauh lebih aman daripada mengejar BROM.
+12:42:28  09:35:52  GET_HW_CODE mentah: 09 89 00 00 (hw=0x0989, status=0x0000 — OK)
+12:42:28  09:35:52  GET_TARGET_CONFIG mentah: 00 00 00 05 00 00 (config=0x00000005, status=0x0000)
+12:42:28  09:35:52  GET_SOC_ID mentah: 00 00 00 20 73 68 BF FA 92 F4 FC 4B 7F 71 74 DA 35 90 C0 80 C2 A1 6D 5D E2 4B 6B 11 BC 60 FC 1C 5C 56 37 A3 00 00 (status=0x0000)
+12:42:28  09:35:52  GET_ME_ID mentah: 00 00 00 10 0F 7F BB 9A E3 F3 4A 68 CF 9D BD 0C 3F F9 9F E9 00 00 (status=0x0000)
+12:42:28  09:35:52  Tes BROM: HW code 0x0989 terbaca dari sesi PRELOADER — TIDAK membuka Linecode T1 (T1 hanya dari sesi BROM 0x0003).
+12:42:28  09:35:52  Tes BROM: Tahap USB: Preloader (PID 0x2000) — BROM sudah menyerahkan ke preloader. Bukan BROM, dan laporan tes tidak akan menyebutnya BROM. Bila sesi preloader ini ditahan aplikasi (Auto-Detect / Hubungkan), Tes Read-Only tetap bisa jalan dari sesi ini; Linecode tetap khusus BROM murni, dan Kirim DA klasik dari sesi ini hanya dengan DA terpin hash (MT6833_2.bin).
+12:42:28  09:35:52  Tes BROM: HW code: 0x0989 = MT6833 (Dimensity 6080 — SoC Itel P55 5G / P661N) [mentah: 09 89 00 00, status 0x0000 (OK)]
+12:42:28  09:35:52  Tes BROM: SOC ID: 73 68 BF FA 92 F4 FC 4B 7F 71 74 DA 35 90 C0 80 C2 A1 6D 5D E2 4B 6B 11 BC 60 FC 1C 5C 56 37 A3 [status 0x0000]
+12:42:28  09:35:52  Tes BROM: ME ID: 0F 7F BB 9A E3 F3 4A 68 CF 9D BD 0C 3F F9 9F E9 [status 0x0000]
+12:42:28  09:35:52  Tes BROM: Target config mentah: 0x00000005 [00 00 00 05 00 00, status 0x0000]
+12:42:28  09:35:52  Tes BROM: SBC: AKTIF — Secure Boot Control menyala; tanda tangan DA diverifikasi perangkat.
+12:42:28  09:35:52  Tes BROM: SLA: nonaktif — kirim DA tidak menuntut tantangan SLA dari bit ini.
+12:42:28  09:35:52  Tes BROM: DAA: AKTIF — Download Agent Authentication menyala; BROM hanya menerima DA1 yang lolos verifikasi tanda tangan DAA.
+12:42:28  09:35:52  Tes BROM: Vonis terbaca: DAA aktif — DA generik tanpa tanda tangan yang diterima BROM akan ditolak.
+12:42:28  09:35:52  Tes BROM: Catatan: tes ini cuma membaca identitas & konfigurasi. Tidak ada SEND_AUTH, tidak ada SEND_DA, tidak ada tantangan auth yang dijawab.
+12:42:28  09:36:00  Sesi DA: tidak ada perangkat DA mode (0x0E8D:0x2001). DA harus sudah melompat & re-enumerasi dulu.
+12:42:28  09:36:34  GET_HW_CODE mentah: 09 89 00 00 (hw=0x0989, status=0x0000 — OK)
+12:42:28  09:36:34  GET_TARGET_CONFIG mentah: 00 00 00 05 00 00 (config=0x00000005, status=0x0000)
+12:42:28  09:36:34  GET_SOC_ID mentah: 00 00 00 20 73 68 BF FA 92 F4 FC 4B 7F 71 74 DA 35 90 C0 80 C2 A1 6D 5D E2 4B 6B 11 BC 60 FC 1C 5C 56 37 A3 00 00 (status=0x0000)
+12:42:28  09:36:34  GET_ME_ID mentah: 00 00 00 10 0F 7F BB 9A E3 F3 4A 68 CF 9D BD 0C 3F F9 9F E9 00 00 (status=0x0000)
+12:42:28  09:36:34  Tes BROM: HW code 0x0989 terbaca dari sesi PRELOADER — TIDAK membuka Linecode T1 (T1 hanya dari sesi BROM 0x0003).
+12:42:28  09:36:34  Tes BROM: Tahap USB: Preloader (PID 0x2000) — BROM sudah menyerahkan ke preloader. Bukan BROM, dan laporan tes tidak akan menyebutnya BROM. Bila sesi preloader ini ditahan aplikasi (Auto-Detect / Hubungkan), Tes Read-Only tetap bisa jalan dari sesi ini; Linecode tetap khusus BROM murni, dan Kirim DA klasik dari sesi ini hanya dengan DA terpin hash (MT6833_2.bin).
+12:42:28  09:36:34  Tes BROM: HW code: 0x0989 = MT6833 (Dimensity 6080 — SoC Itel P55 5G / P661N) [mentah: 09 89 00 00, status 0x0000 (OK)]
+12:42:28  09:36:34  Tes BROM: SOC ID: 73 68 BF FA 92 F4 FC 4B 7F 71 74 DA 35 90 C0 80 C2 A1 6D 5D E2 4B 6B 11 BC 60 FC 1C 5C 56 37 A3 [status 0x0000]
+12:42:28  09:36:34  Tes BROM: ME ID: 0F 7F BB 9A E3 F3 4A 68 CF 9D BD 0C 3F F9 9F E9 [status 0x0000]
+12:42:28  09:36:34  Tes BROM: Target config mentah: 0x00000005 [00 00 00 05 00 00, status 0x0000]
+12:42:28  09:36:34  Tes BROM: SBC: AKTIF — Secure Boot Control menyala; tanda tangan DA diverifikasi perangkat.
+12:42:28  09:36:34  Tes BROM: SLA: nonaktif — kirim DA tidak menuntut tantangan SLA dari bit ini.
+12:42:28  09:36:34  Tes BROM: DAA: AKTIF — Download Agent Authentication menyala; BROM hanya menerima DA1 yang lolos verifikasi tanda tangan DAA.
+12:42:28  09:36:34  Tes BROM: Vonis terbaca: DAA aktif — DA generik tanpa tanda tangan yang diterima BROM akan ditolak.
+12:42:28  09:36:34  Tes BROM: Catatan: tes ini cuma membaca identitas & konfigurasi. Tidak ada SEND_AUTH, tidak ada SEND_DA, tidak ada tantangan auth yang dijawab.
+12:42:28  09:36:34  GET_HW_CODE mentah: 09 89 00 00 (hw=0x0989, status=0x0000 — OK)
+12:42:28  09:36:34  GET_TARGET_CONFIG mentah: 00 00 00 05 00 00 (config=0x00000005, status=0x0000)
+12:42:28  09:36:34  GET_SOC_ID mentah: 00 00 00 20 73 68 BF FA 92 F4 FC 4B 7F 71 74 DA 35 90 C0 80 C2 A1 6D 5D E2 4B 6B 11 BC 60 FC 1C 5C 56 37 A3 00 00 (status=0x0000)
+12:42:28  09:36:34  GET_ME_ID mentah: 00 00 00 10 0F 7F BB 9A E3 F3 4A 68 CF 9D BD 0C 3F F9 9F E9 00 00 (status=0x0000)
+12:42:28  09:36:34  Tes BROM: HW code 0x0989 terbaca dari sesi PRELOADER — TIDAK membuka Linecode T1 (T1 hanya dari sesi BROM 0x0003).
+12:42:28  09:36:34  Tes BROM: Tahap USB: Preloader (PID 0x2000) — BROM sudah menyerahkan ke preloader. Bukan BROM, dan laporan tes tidak akan menyebutnya BROM. Bila sesi preloader ini ditahan aplikasi (Auto-Detect / Hubungkan), Tes Read-Only tetap bisa jalan dari sesi ini; Linecode tetap khusus BROM murni, dan Kirim DA klasik dari sesi ini hanya dengan DA terpin hash (MT6833_2.bin).
+12:42:28  09:36:34  Tes BROM: HW code: 0x0989 = MT6833 (Dimensity 6080 — SoC Itel P55 5G / P661N) [mentah: 09 89 00 00, status 0x0000 (OK)]
+12:42:28  09:36:34  Tes BROM: SOC ID: 73 68 BF FA 92 F4 FC 4B 7F 71 74 DA 35 90 C0 80 C2 A1 6D 5D E2 4B 6B 11 BC 60 FC 1C 5C 56 37 A3 [status 0x0000]
+12:42:28  09:36:34  Tes BROM: ME ID: 0F 7F BB 9A E3 F3 4A 68 CF 9D BD 0C 3F F9 9F E9 [status 0x0000]
+12:42:28  09:36:34  Tes BROM: Target config mentah: 0x00000005 [00 00 00 05 00 00, status 0x0000]
+12:42:28  09:36:34  Tes BROM: SBC: AKTIF — Secure Boot Control menyala; tanda tangan DA diverifikasi perangkat.
+12:42:28  09:36:34  Tes BROM: SLA: nonaktif — kirim DA tidak menuntut tantangan SLA dari bit ini.
+12:42:28  09:36:34  Tes BROM: DAA: AKTIF — Download Agent Authentication menyala; BROM hanya menerima DA1 yang lolos verifikasi tanda tangan DAA.
+12:42:28  09:36:34  Tes BROM: Vonis terbaca: DAA aktif — DA generik tanpa tanda tangan yang diterima BROM akan ditolak.
+12:42:28  09:36:34  Tes BROM: Catatan: tes ini cuma membaca identitas & konfigurasi. Tidak ada SEND_AUTH, tidak ada SEND_DA, tidak ada tantangan auth yang dijawab.
+12:42:28  09:37:05  Sesi DA: tidak ada perangkat DA mode (0x0E8D:0x2001). DA harus sudah melompat & re-enumerasi dulu.
+12:42:28  09:37:06  Sesi DA: tidak ada perangkat DA mode (0x0E8D:0x2001). DA harus sudah melompat & re-enumerasi dulu.
+12:42:28  09:37:16  Sesi DA: tidak ada perangkat DA mode (0x0E8D:0x2001). DA harus sudah melompat & re-enumerasi dulu.
+12:42:28  09:42:38  Auto-Detect aktif — semua penampakan MediaTek dicatat. Colok target sekarang.
+12:42:28  09:42:42  Auto-Detect: terlihat VID 0x0E8D / PID 0x2000 (+4,9 dtk)
+12:42:28  09:42:42  Auto-Detect: PRELOADER tertangkap — menyambung untuk menahan sesinya; Tes BROM Read-Only bisa jalan dari sesi preloader ini.
+12:42:28  09:42:42  BROM: tersambung ke VID 0x0E8D / PID 0x2000 — tahap PRELOADER, handshake varian PRELOADER.
+12:42:28  09:42:42  Handshake varian PRELOADER (PID non-BROM): byte 0xA0 dikirim terpisah dulu, mengikuti mtkclient Port.py.
+12:42:28  09:42:42  Handshake percobaan 1/5: gema salah untuk 0xA0 — diterima 0x52, diharapkan 0x5F (gema terbalik MediaTek).
+12:42:28  09:42:42  Handshake percobaan 2/5: gema salah untuk 0xA0 — diterima 0x52, diharapkan 0x5F (gema terbalik MediaTek).
+12:42:28  09:42:43  Handshake percobaan 3/5: gema salah untuk 0xA0 — diterima 0x52, diharapkan 0x5F (gema terbalik MediaTek).
+12:42:28  09:42:43  Handshake PRELOADER berhasil (percobaan 4/5) — sesi preloader tertahan, perangkat siap menerima perintah read-only.
+12:42:28  09:42:43  Sesi PRELOADER tertahan. Linecode tetap terkunci (butuh sesi BROM 0x0003); Kirim DA klasik bisa dari sesi ini hanya dengan MT6833_2.bin terverifikasi (hash terpin).
+12:42:28  09:42:43  Tes BROM Read-Only OTOMATIS — dijalankan segera sesudah handshake berhasil, tanpa menunggu tombol.
+12:42:28  09:42:43  GET_HW_CODE mentah: 09 89 00 00 (hw=0x0989, status=0x0000 — OK)
+12:42:28  09:42:43  GET_TARGET_CONFIG mentah: 00 00 00 05 00 00 (config=0x00000005, status=0x0000)
+12:42:28  09:42:43  GET_SOC_ID mentah: 00 00 00 20 73 68 BF FA 92 F4 FC 4B 7F 71 74 DA 35 90 C0 80 C2 A1 6D 5D E2 4B 6B 11 BC 60 FC 1C 5C 56 37 A3 00 00 (status=0x0000)
+12:42:28  09:42:43  GET_ME_ID mentah: 00 00 00 10 0F 7F BB 9A E3 F3 4A 68 CF 9D BD 0C 3F F9 9F E9 00 00 (status=0x0000)
+12:42:28  09:42:43  Tes BROM: HW code 0x0989 terbaca dari sesi PRELOADER — TIDAK membuka Linecode T1 (T1 hanya dari sesi BROM 0x0003).
+12:42:28  09:42:43  Tes BROM: Tahap USB: Preloader (PID 0x2000) — BROM sudah menyerahkan ke preloader. Bukan BROM, dan laporan tes tidak akan menyebutnya BROM. Bila sesi preloader ini ditahan aplikasi (Auto-Detect / Hubungkan), Tes Read-Only tetap bisa jalan dari sesi ini; Linecode tetap khusus BROM murni, dan Kirim DA klasik dari sesi ini hanya dengan DA terpin hash (MT6833_2.bin).
+12:42:28  09:42:43  Tes BROM: HW code: 0x0989 = MT6833 (Dimensity 6080 — SoC Itel P55 5G / P661N) [mentah: 09 89 00 00, status 0x0000 (OK)]
+12:42:28  09:42:43  Tes BROM: SOC ID: 73 68 BF FA 92 F4 FC 4B 7F 71 74 DA 35 90 C0 80 C2 A1 6D 5D E2 4B 6B 11 BC 60 FC 1C 5C 56 37 A3 [status 0x0000]
+12:42:28  09:42:43  Tes BROM: ME ID: 0F 7F BB 9A E3 F3 4A 68 CF 9D BD 0C 3F F9 9F E9 [status 0x0000]
+12:42:28  09:42:43  Tes BROM: Target config mentah: 0x00000005 [00 00 00 05 00 00, status 0x0000]
+12:42:28  09:42:43  Tes BROM: SBC: AKTIF — Secure Boot Control menyala; tanda tangan DA diverifikasi perangkat.
+12:42:28  09:42:43  Tes BROM: SLA: nonaktif — kirim DA tidak menuntut tantangan SLA dari bit ini.
+12:42:28  09:42:43  Tes BROM: DAA: AKTIF — Download Agent Authentication menyala; BROM hanya menerima DA1 yang lolos verifikasi tanda tangan DAA.
+12:42:28  09:42:43  Tes BROM: Vonis terbaca: DAA aktif — DA generik tanpa tanda tangan yang diterima BROM akan ditolak.
+12:42:28  09:42:43  Tes BROM: Catatan: tes ini cuma membaca identitas & konfigurasi. Tidak ada SEND_AUTH, tidak ada SEND_DA, tidak ada tantangan auth yang dijawab.
+12:42:28  09:42:50  GET_HW_CODE mentah: 09 89 00 00 (hw=0x0989, status=0x0000 — OK)
+12:42:28  09:42:50  GET_TARGET_CONFIG mentah: 00 00 00 05 00 00 (config=0x00000005, status=0x0000)
+12:42:28  09:42:50  GET_SOC_ID mentah: 00 00 00 20 73 68 BF FA 92 F4 FC 4B 7F 71 74 DA 35 90 C0 80 C2 A1 6D 5D E2 4B 6B 11 BC 60 FC 1C 5C 56 37 A3 00 00 (status=0x0000)
+12:42:28  09:42:50  GET_ME_ID mentah: 00 00 00 10 0F 7F BB 9A E3 F3 4A 68 CF 9D BD 0C 3F F9 9F E9 00 00 (status=0x0000)
+12:42:28  09:42:50  Tes BROM: HW code 0x0989 terbaca dari sesi PRELOADER — TIDAK membuka Linecode T1 (T1 hanya dari sesi BROM 0x0003).
+12:42:28  09:42:50  Tes BROM: Tahap USB: Preloader (PID 0x2000) — BROM sudah menyerahkan ke preloader. Bukan BROM, dan laporan tes tidak akan menyebutnya BROM. Bila sesi preloader ini ditahan aplikasi (Auto-Detect / Hubungkan), Tes Read-Only tetap bisa jalan dari sesi ini; Linecode tetap khusus BROM murni, dan Kirim DA klasik dari sesi ini hanya dengan DA terpin hash (MT6833_2.bin).
+12:42:28  09:42:50  Tes BROM: HW code: 0x0989 = MT6833 (Dimensity 6080 — SoC Itel P55 5G / P661N) [mentah: 09 89 00 00, status 0x0000 (OK)]
+12:42:28  09:42:50  Tes BROM: SOC ID: 73 68 BF FA 92 F4 FC 4B 7F 71 74 DA 35 90 C0 80 C2 A1 6D 5D E2 4B 6B 11 BC 60 FC 1C 5C 56 37 A3 [status 0x0000]
+12:42:28  09:42:50  Tes BROM: ME ID: 0F 7F BB 9A E3 F3 4A 68 CF 9D BD 0C 3F F9 9F E9 [status 0x0000]
+12:42:28  09:42:50  Tes BROM: Target config mentah: 0x00000005 [00 00 00 05 00 00, status 0x0000]
+12:42:28  09:42:50  Tes BROM: SBC: AKTIF — Secure Boot Control menyala; tanda tangan DA diverifikasi perangkat.
+12:42:28  09:42:50  Tes BROM: SLA: nonaktif — kirim DA tidak menuntut tantangan SLA dari bit ini.
+12:42:28  09:42:50  Tes BROM: DAA: AKTIF — Download Agent Authentication menyala; BROM hanya menerima DA1 yang lolos verifikasi tanda tangan DAA.
+12:42:28  09:42:50  Tes BROM: Vonis terbaca: DAA aktif — DA generik tanpa tanda tangan yang diterima BROM akan ditolak.
+12:42:28  09:42:50  Tes BROM: Catatan: tes ini cuma membaca identitas & konfigurasi. Tidak ada SEND_AUTH, tidak ada SEND_DA, tidak ada tantangan auth yang dijawab.
+12:42:28  10:36:44  Auto-Detect aktif — semua penampakan MediaTek dicatat. Colok target sekarang.
+12:42:28  10:36:50  Auto-Detect: terlihat VID 0x0E8D / PID 0x2000 (+6,5 dtk)
+12:42:28  10:36:50  Auto-Detect: PRELOADER tertangkap — menyambung untuk menahan sesinya; Tes BROM Read-Only bisa jalan dari sesi preloader ini.
+12:42:28  10:36:50  BROM: tersambung ke VID 0x0E8D / PID 0x2000 — tahap PRELOADER, handshake varian PRELOADER.
+12:42:28  10:36:50  Handshake varian PRELOADER (PID non-BROM): byte 0xA0 dikirim terpisah dulu, mengikuti mtkclient Port.py.
+12:42:28  10:36:50  Handshake percobaan 1/5: gema salah untuk 0xA0 — diterima 0x52, diharapkan 0x5F (gema terbalik MediaTek).
+12:42:28  10:36:50  Handshake percobaan 2/5: gema salah untuk 0xA0 — diterima 0x52, diharapkan 0x5F (gema terbalik MediaTek).
+12:42:28  10:36:50  Handshake percobaan 3/5: gema salah untuk 0xA0 — diterima 0x52, diharapkan 0x5F (gema terbalik MediaTek).
+12:42:28  10:36:50  Handshake PRELOADER berhasil (percobaan 4/5) — sesi preloader tertahan, perangkat siap menerima perintah read-only.
+12:42:28  10:36:51  Sesi PRELOADER tertahan. Linecode tetap terkunci (butuh sesi BROM 0x0003); Kirim DA klasik bisa dari sesi ini hanya dengan MT6833_2.bin terverifikasi (hash terpin).
+12:42:28  10:36:51  Tes BROM Read-Only OTOMATIS — dijalankan segera sesudah handshake berhasil, tanpa menunggu tombol.
+12:42:28  10:36:51  GET_HW_CODE mentah: 09 89 00 00 (hw=0x0989, status=0x0000 — OK)
+12:42:28  10:36:51  GET_TARGET_CONFIG mentah: 00 00 00 05 00 00 (config=0x00000005, status=0x0000)
+12:42:28  10:36:51  GET_SOC_ID mentah: 00 00 00 20 73 68 BF FA 92 F4 FC 4B 7F 71 74 DA 35 90 C0 80 C2 A1 6D 5D E2 4B 6B 11 BC 60 FC 1C 5C 56 37 A3 00 00 (status=0x0000)
+12:42:28  10:36:51  GET_ME_ID mentah: 00 00 00 10 0F 7F BB 9A E3 F3 4A 68 CF 9D BD 0C 3F F9 9F E9 00 00 (status=0x0000)
+12:42:28  10:36:51  Tes BROM: HW code 0x0989 terbaca dari sesi PRELOADER — TIDAK membuka Linecode T1 (T1 hanya dari sesi BROM 0x0003).
+12:42:28  10:36:51  Tes BROM: Tahap USB: Preloader (PID 0x2000) — BROM sudah menyerahkan ke preloader. Bukan BROM, dan laporan tes tidak akan menyebutnya BROM. Bila sesi preloader ini ditahan aplikasi (Auto-Detect / Hubungkan), Tes Read-Only tetap bisa jalan dari sesi ini; Linecode tetap khusus BROM murni, dan Kirim DA klasik dari sesi ini hanya dengan DA terpin hash (MT6833_2.bin).
+12:42:28  10:36:51  Tes BROM: HW code: 0x0989 = MT6833 (Dimensity 6080 — SoC Itel P55 5G / P661N) [mentah: 09 89 00 00, status 0x0000 (OK)]
+12:42:28  10:36:51  Tes BROM: SOC ID: 73 68 BF FA 92 F4 FC 4B 7F 71 74 DA 35 90 C0 80 C2 A1 6D 5D E2 4B 6B 11 BC 60 FC 1C 5C 56 37 A3 [status 0x0000]
+12:42:28  10:36:51  Tes BROM: ME ID: 0F 7F BB 9A E3 F3 4A 68 CF 9D BD 0C 3F F9 9F E9 [status 0x0000]
+12:42:28  10:36:51  Tes BROM: Target config mentah: 0x00000005 [00 00 00 05 00 00, status 0x0000]
+12:42:28  10:36:51  Tes BROM: SBC: AKTIF — Secure Boot Control menyala; tanda tangan DA diverifikasi perangkat.
+12:42:28  10:36:51  Tes BROM: SLA: nonaktif — kirim DA tidak menuntut tantangan SLA dari bit ini.
+12:42:28  10:36:51  Tes BROM: DAA: AKTIF — Download Agent Authentication menyala; BROM hanya menerima DA1 yang lolos verifikasi tanda tangan DAA.
+12:42:28  10:36:51  Tes BROM: Vonis terbaca: DAA aktif — DA generik tanpa tanda tangan yang diterima BROM akan ditolak.
+12:42:28  10:36:51  Tes BROM: Catatan: tes ini cuma membaca identitas & konfigurasi. Tidak ada SEND_AUTH, tidak ada SEND_DA, tidak ada tantangan auth yang dijawab.
+12:42:28  10:36:58  GET_HW_CODE mentah: 09 89 00 00 (hw=0x0989, status=0x0000 — OK)
+12:42:28  10:36:58  GET_TARGET_CONFIG mentah: 00 00 00 05 00 00 (config=0x00000005, status=0x0000)
+12:42:28  10:36:58  GET_SOC_ID mentah: 00 00 00 20 73 68 BF FA 92 F4 FC 4B 7F 71 74 DA 35 90 C0 80 C2 A1 6D 5D E2 4B 6B 11 BC 60 FC 1C 5C 56 37 A3 00 00 (status=0x0000)
+12:42:28  10:36:58  GET_ME_ID mentah: 00 00 00 10 0F 7F BB 9A E3 F3 4A 68 CF 9D BD 0C 3F F9 9F E9 00 00 (status=0x0000)
+12:42:28  10:36:58  Tes BROM: HW code 0x0989 terbaca dari sesi PRELOADER — TIDAK membuka Linecode T1 (T1 hanya dari sesi BROM 0x0003).
+12:42:28  10:36:58  Tes BROM: Tahap USB: Preloader (PID 0x2000) — BROM sudah menyerahkan ke preloader. Bukan BROM, dan laporan tes tidak akan menyebutnya BROM. Bila sesi preloader ini ditahan aplikasi (Auto-Detect / Hubungkan), Tes Read-Only tetap bisa jalan dari sesi ini; Linecode tetap khusus BROM murni, dan Kirim DA klasik dari sesi ini hanya dengan DA terpin hash (MT6833_2.bin).
+12:42:28  10:36:58  Tes BROM: HW code: 0x0989 = MT6833 (Dimensity 6080 — SoC Itel P55 5G / P661N) [mentah: 09 89 00 00, status 0x0000 (OK)]
+12:42:28  10:36:58  Tes BROM: SOC ID: 73 68 BF FA 92 F4 FC 4B 7F 71 74 DA 35 90 C0 80 C2 A1 6D 5D E2 4B 6B 11 BC 60 FC 1C 5C 56 37 A3 [status 0x0000]
+12:42:28  10:36:58  Tes BROM: ME ID: 0F 7F BB 9A E3 F3 4A 68 CF 9D BD 0C 3F F9 9F E9 [status 0x0000]
+12:42:28  10:36:58  Tes BROM: Target config mentah: 0x00000005 [00 00 00 05 00 00, status 0x0000]
+12:42:28  10:36:58  Tes BROM: SBC: AKTIF — Secure Boot Control menyala; tanda tangan DA diverifikasi perangkat.
+12:42:28  10:36:58  Tes BROM: SLA: nonaktif — kirim DA tidak menuntut tantangan SLA dari bit ini.
+12:42:28  10:36:58  Tes BROM: DAA: AKTIF — Download Agent Authentication menyala; BROM hanya menerima DA1 yang lolos verifikasi tanda tangan DAA.
+12:42:28  10:36:58  Tes BROM: Vonis terbaca: DAA aktif — DA generik tanpa tanda tangan yang diterima BROM akan ditolak.
+12:42:28  10:36:58  Tes BROM: Catatan: tes ini cuma membaca identitas & konfigurasi. Tidak ada SEND_AUTH, tidak ada SEND_DA, tidak ada tantangan auth yang dijawab.
+12:42:28  10:37:12  File DA dipilih: MT6833_2.bin (753,1 KB)
+12:42:28  10:37:25  SEND_DA: kontainer AllInOne terdeteksi — region DA1 entri HW 0x%04X diekstrak: 26675 byte @0x00051A18 (sig 2097152 byte) dari file 256 byte.
+12:42:28  10:37:25  SEND_DA: parameter terkirim, status=0x2000
+12:42:28  10:37:25  SEND_DA ditolak BROM di tahap parameter — gerbang DA kemungkinan tertutup.
+12:42:28  10:37:25  SEND_DA gagal/ditolak — lihat log (tahap parameter, transfer, atau status akhir BROM).
+12:42:28  10:37:33  SEND_DA: kontainer AllInOne terdeteksi — region DA1 entri HW 0x%04X diekstrak: 26675 byte @0x00051A18 (sig 2097152 byte) dari file 256 byte.
+12:42:28  10:37:33  Gema perintah salah: dikirim 0xD7, diterima 0x00.
+12:42:28  10:37:33  SEND_DA gagal/ditolak — lihat log (tahap parameter, transfer, atau status akhir BROM).
+12:42:28  10:37:36  Sesi DA: tidak ada perangkat DA mode (0x0E8D:0x2001). DA harus sudah melompat & re-enumerasi dulu.
+12:42:28  10:37:38  Sesi DA: tidak ada perangkat DA mode (0x0E8D:0x2001). DA harus sudah melompat & re-enumerasi dulu.
+12:42:28  10:37:51  SEND_DA: kontainer AllInOne terdeteksi — region DA1 entri HW 0x%04X diekstrak: 26675 byte @0x00051A18 (sig 2097152 byte) dari file 256 byte.
+12:42:28  10:37:51  Gema perintah salah: dikirim 0xD7, diterima 0x00.
+12:42:28  10:37:51  SEND_DA gagal/ditolak — lihat log (tahap parameter, transfer, atau status akhir BROM).
+12:42:28  11:03:26  Auto-Detect aktif — semua penampakan MediaTek dicatat. Colok target sekarang.
+12:42:28  11:03:32  Auto-Detect: terlihat VID 0x0E8D / PID 0x2000 (+6,0 dtk)
+12:42:28  11:03:32  Auto-Detect: PRELOADER tertangkap — menyambung untuk menahan sesinya; Tes BROM Read-Only bisa jalan dari sesi preloader ini.
+12:42:28  11:03:32  BROM: tersambung ke VID 0x0E8D / PID 0x2000 — tahap PRELOADER, handshake varian PRELOADER.
+12:42:28  11:03:32  Handshake varian PRELOADER (PID non-BROM): byte 0xA0 dikirim terpisah dulu, mengikuti mtkclient Port.py.
+12:42:28  11:03:32  Handshake percobaan 1/5: gema salah untuk 0xA0 — diterima 0x52, diharapkan 0x5F (gema terbalik MediaTek).
+12:42:28  11:03:32  Handshake percobaan 2/5: gema salah untuk 0xA0 — diterima 0x52, diharapkan 0x5F (gema terbalik MediaTek).
+12:42:28  11:03:32  Handshake percobaan 3/5: gema salah untuk 0xA0 — diterima 0x52, diharapkan 0x5F (gema terbalik MediaTek).
+12:42:28  11:03:32  Handshake PRELOADER berhasil (percobaan 4/5) — sesi preloader tertahan, perangkat siap menerima perintah read-only.
+12:42:28  11:03:32  Sesi PRELOADER tertahan. Linecode tetap terkunci (butuh sesi BROM 0x0003); Kirim DA klasik bisa dari sesi ini hanya dengan MT6833_2.bin terverifikasi (hash terpin).
+12:42:28  11:03:32  Tes BROM Read-Only OTOMATIS — dijalankan segera sesudah handshake berhasil, tanpa menunggu tombol.
+12:42:28  11:03:32  GET_HW_CODE mentah: 09 89 00 00 (hw=0x0989, status=0x0000 — OK)
+12:42:28  11:03:32  GET_TARGET_CONFIG mentah: 00 00 00 05 00 00 (config=0x00000005, status=0x0000)
+12:42:28  11:03:32  GET_SOC_ID mentah: 00 00 00 20 73 68 BF FA 92 F4 FC 4B 7F 71 74 DA 35 90 C0 80 C2 A1 6D 5D E2 4B 6B 11 BC 60 FC 1C 5C 56 37 A3 00 00 (status=0x0000)
+12:42:28  11:03:32  GET_ME_ID mentah: 00 00 00 10 0F 7F BB 9A E3 F3 4A 68 CF 9D BD 0C 3F F9 9F E9 00 00 (status=0x0000)
+12:42:28  11:03:32  Tes BROM: HW code 0x0989 terbaca dari sesi PRELOADER — TIDAK membuka Linecode T1 (T1 hanya dari sesi BROM 0x0003).
+12:42:28  11:03:32  Tes BROM: Tahap USB: Preloader (PID 0x2000) — BROM sudah menyerahkan ke preloader. Bukan BROM, dan laporan tes tidak akan menyebutnya BROM. Bila sesi preloader ini ditahan aplikasi (Auto-Detect / Hubungkan), Tes Read-Only tetap bisa jalan dari sesi ini; Linecode tetap khusus BROM murni, dan Kirim DA klasik dari sesi ini hanya dengan DA terpin hash (MT6833_2.bin).
+12:42:28  11:03:32  Tes BROM: HW code: 0x0989 = MT6833 (Dimensity 6080 — SoC Itel P55 5G / P661N) [mentah: 09 89 00 00, status 0x0000 (OK)]
+12:42:28  11:03:32  Tes BROM: SOC ID: 73 68 BF FA 92 F4 FC 4B 7F 71 74 DA 35 90 C0 80 C2 A1 6D 5D E2 4B 6B 11 BC 60 FC 1C 5C 56 37 A3 [status 0x0000]
+12:42:28  11:03:32  Tes BROM: ME ID: 0F 7F BB 9A E3 F3 4A 68 CF 9D BD 0C 3F F9 9F E9 [status 0x0000]
+12:42:28  11:03:32  Tes BROM: Target config mentah: 0x00000005 [00 00 00 05 00 00, status 0x0000]
+12:42:28  11:03:32  Tes BROM: SBC: AKTIF — Secure Boot Control menyala; tanda tangan DA diverifikasi perangkat.
+12:42:28  11:03:32  Tes BROM: SLA: nonaktif — kirim DA tidak menuntut tantangan SLA dari bit ini.
+12:42:28  11:03:32  Tes BROM: DAA: AKTIF — Download Agent Authentication menyala; BROM hanya menerima DA1 yang lolos verifikasi tanda tangan DAA.
+12:42:28  11:03:32  Tes BROM: Vonis terbaca: DAA aktif — DA generik tanpa tanda tangan yang diterima BROM akan ditolak.
+12:42:28  11:03:32  Tes BROM: Catatan: tes ini cuma membaca identitas & konfigurasi. Tidak ada SEND_AUTH, tidak ada SEND_DA, tidak ada tantangan auth yang dijawab.
+12:42:28  11:03:39  GET_HW_CODE mentah: 09 89 00 00 (hw=0x0989, status=0x0000 — OK)
+12:42:28  11:03:39  GET_TARGET_CONFIG mentah: 00 00 00 05 00 00 (config=0x00000005, status=0x0000)
+12:42:28  11:03:39  GET_SOC_ID mentah: 00 00 00 20 73 68 BF FA 92 F4 FC 4B 7F 71 74 DA 35 90 C0 80 C2 A1 6D 5D E2 4B 6B 11 BC 60 FC 1C 5C 56 37 A3 00 00 (status=0x0000)
+12:42:28  11:03:39  GET_ME_ID mentah: 00 00 00 10 0F 7F BB 9A E3 F3 4A 68 CF 9D BD 0C 3F F9 9F E9 00 00 (status=0x0000)
+12:42:28  11:03:39  Tes BROM: HW code 0x0989 terbaca dari sesi PRELOADER — TIDAK membuka Linecode T1 (T1 hanya dari sesi BROM 0x0003).
+12:42:28  11:03:39  Tes BROM: Tahap USB: Preloader (PID 0x2000) — BROM sudah menyerahkan ke preloader. Bukan BROM, dan laporan tes tidak akan menyebutnya BROM. Bila sesi preloader ini ditahan aplikasi (Auto-Detect / Hubungkan), Tes Read-Only tetap bisa jalan dari sesi ini; Linecode tetap khusus BROM murni, dan Kirim DA klasik dari sesi ini hanya dengan DA terpin hash (MT6833_2.bin).
+12:42:28  11:03:39  Tes BROM: HW code: 0x0989 = MT6833 (Dimensity 6080 — SoC Itel P55 5G / P661N) [mentah: 09 89 00 00, status 0x0000 (OK)]
+12:42:28  11:03:39  Tes BROM: SOC ID: 73 68 BF FA 92 F4 FC 4B 7F 71 74 DA 35 90 C0 80 C2 A1 6D 5D E2 4B 6B 11 BC 60 FC 1C 5C 56 37 A3 [status 0x0000]
+12:42:28  11:03:39  Tes BROM: ME ID: 0F 7F BB 9A E3 F3 4A 68 CF 9D BD 0C 3F F9 9F E9 [status 0x0000]
+12:42:28  11:03:39  Tes BROM: Target config mentah: 0x00000005 [00 00 00 05 00 00, status 0x0000]
+12:42:28  11:03:39  Tes BROM: SBC: AKTIF — Secure Boot Control menyala; tanda tangan DA diverifikasi perangkat.
+12:42:28  11:03:39  Tes BROM: SLA: nonaktif — kirim DA tidak menuntut tantangan SLA dari bit ini.
+12:42:28  11:03:39  Tes BROM: DAA: AKTIF — Download Agent Authentication menyala; BROM hanya menerima DA1 yang lolos verifikasi tanda tangan DAA.
+12:42:28  11:03:39  Tes BROM: Vonis terbaca: DAA aktif — DA generik tanpa tanda tangan yang diterima BROM akan ditolak.
+12:42:28  11:03:39  Tes BROM: Catatan: tes ini cuma membaca identitas & konfigurasi. Tidak ada SEND_AUTH, tidak ada SEND_DA, tidak ada tantangan auth yang dijawab.
+12:42:28  11:03:39  GET_HW_CODE mentah: 09 89 00 00 (hw=0x0989, status=0x0000 — OK)
+12:42:28  11:03:39  GET_TARGET_CONFIG mentah: 00 00 00 05 00 00 (config=0x00000005, status=0x0000)
+12:42:28  11:03:39  GET_SOC_ID mentah: 00 00 00 20 73 68 BF FA 92 F4 FC 4B 7F 71 74 DA 35 90 C0 80 C2 A1 6D 5D E2 4B 6B 11 BC 60 FC 1C 5C 56 37 A3 00 00 (status=0x0000)
+12:42:28  11:03:39  GET_ME_ID mentah: 00 00 00 10 0F 7F BB 9A E3 F3 4A 68 CF 9D BD 0C 3F F9 9F E9 00 00 (status=0x0000)
+12:42:28  11:03:39  Tes BROM: HW code 0x0989 terbaca dari sesi PRELOADER — TIDAK membuka Linecode T1 (T1 hanya dari sesi BROM 0x0003).
+12:42:28  11:03:39  Tes BROM: Tahap USB: Preloader (PID 0x2000) — BROM sudah menyerahkan ke preloader. Bukan BROM, dan laporan tes tidak akan menyebutnya BROM. Bila sesi preloader ini ditahan aplikasi (Auto-Detect / Hubungkan), Tes Read-Only tetap bisa jalan dari sesi ini; Linecode tetap khusus BROM murni, dan Kirim DA klasik dari sesi ini hanya dengan DA terpin hash (MT6833_2.bin).
+12:42:28  11:03:39  Tes BROM: HW code: 0x0989 = MT6833 (Dimensity 6080 — SoC Itel P55 5G / P661N) [mentah: 09 89 00 00, status 0x0000 (OK)]
+12:42:28  11:03:39  Tes BROM: SOC ID: 73 68 BF FA 92 F4 FC 4B 7F 71 74 DA 35 90 C0 80 C2 A1 6D 5D E2 4B 6B 11 BC 60 FC 1C 5C 56 37 A3 [status 0x0000]
+12:42:28  11:03:39  Tes BROM: ME ID: 0F 7F BB 9A E3 F3 4A 68 CF 9D BD 0C 3F F9 9F E9 [status 0x0000]
+12:42:28  11:03:39  Tes BROM: Target config mentah: 0x00000005 [00 00 00 05 00 00, status 0x0000]
+12:42:28  11:03:39  Tes BROM: SBC: AKTIF — Secure Boot Control menyala; tanda tangan DA diverifikasi perangkat.
+12:42:28  11:03:39  Tes BROM: SLA: nonaktif — kirim DA tidak menuntut tantangan SLA dari bit ini.
+12:42:28  11:03:39  Tes BROM: DAA: AKTIF — Download Agent Authentication menyala; BROM hanya menerima DA1 yang lolos verifikasi tanda tangan DAA.
+12:42:28  11:03:39  Tes BROM: Vonis terbaca: DAA aktif — DA generik tanpa tanda tangan yang diterima BROM akan ditolak.
+12:42:28  11:03:39  Tes BROM: Catatan: tes ini cuma membaca identitas & konfigurasi. Tidak ada SEND_AUTH, tidak ada SEND_DA, tidak ada tantangan auth yang dijawab.
+12:42:28  11:03:40  GET_HW_CODE mentah: 09 89 00 00 (hw=0x0989, status=0x0000 — OK)
+12:42:28  11:03:40  GET_TARGET_CONFIG mentah: 00 00 00 05 00 00 (config=0x00000005, status=0x0000)
+12:42:28  11:03:40  GET_SOC_ID mentah: 00 00 00 20 73 68 BF FA 92 F4 FC 4B 7F 71 74 DA 35 90 C0 80 C2 A1 6D 5D E2 4B 6B 11 BC 60 FC 1C 5C 56 37 A3 00 00 (status=0x0000)
+12:42:28  11:03:40  GET_ME_ID mentah: 00 00 00 10 0F 7F BB 9A E3 F3 4A 68 CF 9D BD 0C 3F F9 9F E9 00 00 (status=0x0000)
+12:42:28  11:03:40  Tes BROM: HW code 0x0989 terbaca dari sesi PRELOADER — TIDAK membuka Linecode T1 (T1 hanya dari sesi BROM 0x0003).
+12:42:28  11:03:40  Tes BROM: Tahap USB: Preloader (PID 0x2000) — BROM sudah menyerahkan ke preloader. Bukan BROM, dan laporan tes tidak akan menyebutnya BROM. Bila sesi preloader ini ditahan aplikasi (Auto-Detect / Hubungkan), Tes Read-Only tetap bisa jalan dari sesi ini; Linecode tetap khusus BROM murni, dan Kirim DA klasik dari sesi ini hanya dengan DA terpin hash (MT6833_2.bin).
+12:42:28  11:03:40  Tes BROM: HW code: 0x0989 = MT6833 (Dimensity 6080 — SoC Itel P55 5G / P661N) [mentah: 09 89 00 00, status 0x0000 (OK)]
+12:42:28  11:03:40  Tes BROM: SOC ID: 73 68 BF FA 92 F4 FC 4B 7F 71 74 DA 35 90 C0 80 C2 A1 6D 5D E2 4B 6B 11 BC 60 FC 1C 5C 56 37 A3 [status 0x0000]
+12:42:28  11:03:40  Tes BROM: ME ID: 0F 7F BB 9A E3 F3 4A 68 CF 9D BD 0C 3F F9 9F E9 [status 0x0000]
+12:42:28  11:03:40  Tes BROM: Target config mentah: 0x00000005 [00 00 00 05 00 00, status 0x0000]
+12:42:28  11:03:40  Tes BROM: SBC: AKTIF — Secure Boot Control menyala; tanda tangan DA diverifikasi perangkat.
+12:42:28  11:03:40  Tes BROM: SLA: nonaktif — kirim DA tidak menuntut tantangan SLA dari bit ini.
+12:42:28  11:03:40  Tes BROM: DAA: AKTIF — Download Agent Authentication menyala; BROM hanya menerima DA1 yang lolos verifikasi tanda tangan DAA.
+12:42:28  11:03:40  Tes BROM: Vonis terbaca: DAA aktif — DA generik tanpa tanda tangan yang diterima BROM akan ditolak.
+12:42:28  11:03:40  Tes BROM: Catatan: tes ini cuma membaca identitas & konfigurasi. Tidak ada SEND_AUTH, tidak ada SEND_DA, tidak ada tantangan auth yang dijawab.
+12:42:28  11:03:54  File DA dipilih: MT6833_2.bin (753,1 KB)
+12:42:28  11:03:58  SEND_DA: kontainer AllInOne terdeteksi — region DA1 entri HW 0x%04X diekstrak: 26675 byte @0x00051A18 (sig 2097152 byte) dari file 256 byte.
+12:42:28  11:03:58  SEND_DA: parameter terkirim, status=0x2000
+12:42:28  11:03:58  SEND_DA ditolak BROM di tahap parameter — gerbang DA kemungkinan tertutup.
+12:42:28  11:03:58  SEND_DA gagal/ditolak — lihat log (tahap parameter, transfer, atau status akhir BROM).
+12:42:28  11:04:00  SEND_DA: kontainer AllInOne terdeteksi — region DA1 entri HW 0x%04X diekstrak: 26675 byte @0x00051A18 (sig 2097152 byte) dari file 256 byte.
+12:42:28  11:04:00  Gema perintah salah: dikirim 0xD7, diterima 0x00.
+12:42:28  11:04:00  SEND_DA gagal/ditolak — lihat log (tahap parameter, transfer, atau status akhir BROM).
+12:42:28  11:04:01  SEND_DA: kontainer AllInOne terdeteksi — region DA1 entri HW 0x%04X diekstrak: 26675 byte @0x00051A18 (sig 2097152 byte) dari file 256 byte.
+12:42:28  11:04:01  Gema perintah salah: dikirim 0xD7, diterima 0x00.
+12:42:28  11:04:01  SEND_DA gagal/ditolak — lihat log (tahap parameter, transfer, atau status akhir BROM).
+12:42:28  11:04:04  Sesi DA: tidak ada perangkat DA mode (0x0E8D:0x2001). DA harus sudah melompat & re-enumerasi dulu.
+12:42:28  11:04:05  Sesi DA: tidak ada perangkat DA mode (0x0E8D:0x2001). DA harus sudah melompat & re-enumerasi dulu.
+12:42:28  11:04:06  Sesi DA: tidak ada perangkat DA mode (0x0E8D:0x2001). DA harus sudah melompat & re-enumerasi dulu.
+12:42:28  11:04:14  Cek DA & Auth: MT6833_2.bin -> Kontainer DA multi-entri (MTK_DOWNLOAD_AGENT)
+12:42:28  11:04:14  SHA-256: ************************************************************3d02
+12:42:28  11:04:14  Basis dikenal: COCOK — MT6833_2.bin
+12:42:28  11:04:14  Vonis: Kemungkinan besar DA GENERIK (bukan khusus P661N): nama kontainernya sendiri "AllInOne" (paket multi-SoC generik MediaTek). Cocok dengan hasil bedah zip DA grup (koleksi generik 2020-2023).
+12:42:28  11:04:30  SEND_DA: kontainer AllInOne terdeteksi — region DA1 entri HW 0x%04X diekstrak: 26675 byte @0x00051A18 (sig 2097152 byte) dari file 256 byte.
+12:42:28  11:04:30  Gema perintah salah: dikirim 0xD7, diterima 0x00.
+12:42:28  11:04:30  SEND_DA gagal/ditolak — lihat log (tahap parameter, transfer, atau status akhir BROM).
+12:42:28  11:04:57  Auto-Detect: lepas VID 0x0E8D / PID 0x2000 (+91,0 dtk)
+12:42:28  11:27:53  SEND_DA: kontainer AllInOne terdeteksi — region DA1 entri HW 0x%04X diekstrak: 26675 byte @0x00051A18 (sig 2097152 byte) dari file 256 byte.
+12:42:28  11:27:53  Gagal mengirim perintah 0xD7.
+12:42:28  11:27:53  SEND_DA gagal/ditolak — lihat log (tahap parameter, transfer, atau status akhir BROM).
+12:42:28  Log BROM persisten: 359 baris dari sesi sebelumnya dimuat dari penyimpanan internal.
+12:42:29  Auto-Detect aktif — semua penampakan MediaTek dicatat. Colok target sekarang.
+12:42:35  USB terhubung: VID 0x0E8D / PID 0x2000 (PRELOADER)
+12:42:35  Auto-Detect: terlihat VID 0x0E8D / PID 0x2000 (+6,0 dtk)
+12:42:35  Auto-Detect: PRELOADER tertangkap — menyambung untuk menahan sesinya; Tes BROM Read-Only bisa jalan dari sesi preloader ini.
+12:42:35  BROM: tersambung ke VID 0x0E8D / PID 0x2000 — tahap PRELOADER, handshake varian PRELOADER.
+12:42:35  Handshake varian PRELOADER (PID non-BROM): byte 0xA0 dikirim terpisah dulu, mengikuti mtkclient Port.py.
+12:42:35  Handshake percobaan 1/5: gema salah untuk 0xA0 — diterima 0x52, diharapkan 0x5F (gema terbalik MediaTek).
+12:42:35  Handshake percobaan 2/5: gema salah untuk 0xA0 — diterima 0x52, diharapkan 0x5F (gema terbalik MediaTek).
+12:42:35  Handshake percobaan 3/5: gema salah untuk 0xA0 — diterima 0x52, diharapkan 0x5F (gema terbalik MediaTek).
+12:42:35  Handshake PRELOADER berhasil (percobaan 4/5) — sesi preloader tertahan, perangkat siap menerima perintah read-only.
+12:42:35  Sesi PRELOADER tertahan. Linecode tetap terkunci (butuh sesi BROM 0x0003); Kirim DA klasik bisa dari sesi ini hanya dengan MT6833_2.bin terverifikasi (hash terpin).
+12:42:36  Tes BROM Read-Only OTOMATIS — dijalankan segera sesudah handshake berhasil, tanpa menunggu tombol.
+12:42:36  GET_HW_CODE mentah: 09 89 00 00 (hw=0x0989, status=0x0000 — OK)
+12:42:36  GET_TARGET_CONFIG mentah: 00 00 00 05 00 00 (config=0x00000005, status=0x0000)
+12:42:36  GET_SOC_ID mentah: 00 00 00 20 73 68 BF FA 92 F4 FC 4B 7F 71 74 DA 35 90 C0 80 C2 A1 6D 5D E2 4B 6B 11 BC 60 FC 1C 5C 56 37 A3 00 00 (status=0x0000)
+12:42:36  GET_ME_ID mentah: 00 00 00 10 0F 7F BB 9A E3 F3 4A 68 CF 9D BD 0C 3F F9 9F E9 00 00 (status=0x0000)
+12:42:36  Tes BROM: HW code 0x0989 terbaca dari sesi PRELOADER — TIDAK membuka Linecode T1 (T1 hanya dari sesi BROM 0x0003).
+12:42:36  Tes BROM: Tahap USB: Preloader (PID 0x2000) — BROM sudah menyerahkan ke preloader. Bukan BROM, dan laporan tes tidak akan menyebutnya BROM. Bila sesi preloader ini ditahan aplikasi (Auto-Detect / Hubungkan), Tes Read-Only tetap bisa jalan dari sesi ini; Linecode tetap khusus BROM murni, dan Kirim DA klasik dari sesi ini hanya dengan DA terpin hash (MT6833_2.bin).
+12:42:36  Tes BROM: HW code: 0x0989 = MT6833 (Dimensity 6080 — SoC Itel P55 5G / P661N) [mentah: 09 89 00 00, status 0x0000 (OK)]
+12:42:36  Tes BROM: SOC ID: 73 68 BF FA 92 F4 FC 4B 7F 71 74 DA 35 90 C0 80 C2 A1 6D 5D E2 4B 6B 11 BC 60 FC 1C 5C 56 37 A3 [status 0x0000]
+12:42:36  Tes BROM: ME ID: 0F 7F BB 9A E3 F3 4A 68 CF 9D BD 0C 3F F9 9F E9 [status 0x0000]
+12:42:36  Tes BROM: Target config mentah: 0x00000005 [00 00 00 05 00 00, status 0x0000]
+12:42:36  Tes BROM: SBC: AKTIF — Secure Boot Control menyala; tanda tangan DA diverifikasi perangkat.
+12:42:36  Tes BROM: SLA: nonaktif — kirim DA tidak menuntut tantangan SLA dari bit ini.
+12:42:36  Tes BROM: DAA: AKTIF — Download Agent Authentication menyala; BROM hanya menerima DA1 yang lolos verifikasi tanda tangan DAA.
+12:42:36  Tes BROM: Vonis terbaca: DAA aktif — DA generik tanpa tanda tangan yang diterima BROM akan ditolak.
+12:42:36  Tes BROM: Catatan: tes ini cuma membaca identitas & konfigurasi. Tidak ada SEND_AUTH, tidak ada SEND_DA, tidak ada tantangan auth yang dijawab.
+12:42:50  File DA dipilih: MT6833_2.bin (753,1 KB)
+12:42:54  SEND_DA: kontainer AllInOne terdeteksi — region DA1 entri HW 0x6833 diekstrak: 334360 byte @0x00200000 (sig 256 byte) dari file 771152 byte.
+12:42:54  SEND_DA: parameter terkirim, status=0x0000 — OK
+12:42:54  SEND_DA: jawaban akhir BROM: checksum=0xBD76, status=0x0000 — OK
+12:42:54  SEND_DA: status akhir BROM OK — DA diterima di SRAM.
+12:42:54  JUMP_DA ke 0x00200000: balasan dword=0x00002000 (tafsir spec §5: TIDAK sama dengan alamat); tafsir warisan status u16=0x2000 (bukan OK).
+12:42:54  DA terkirim, JUMP_DA tidak berstatus OK — lihat log.
+12:43:02  SEND_DA: kontainer AllInOne terdeteksi — region DA1 entri HW 0x6833 diekstrak: 334360 byte @0x00200000 (sig 256 byte) dari file 771152 byte.
+12:43:02  Gema perintah salah: dikirim 0xD7, diterima 0xC0.
+12:43:02  SEND_DA gagal/ditolak — lihat log (tahap parameter, transfer, atau status akhir BROM).
+12:43:12  SEND_DA: kontainer AllInOne terdeteksi — region DA1 entri HW 0x6833 diekstrak: 334360 byte @0x00200000 (sig 256 byte) dari file 771152 byte.
+12:43:14  Perintah 0xD7 tidak digemakan BROM.
+12:43:14  SEND_DA gagal/ditolak — lihat log (tahap parameter, transfer, atau status akhir BROM).
+12:43:15  USB terputus: VID 0x0E8D / PID 0x2000
+12:43:15  Auto-Detect: lepas VID 0x0E8D / PID 0x2000 (+45,6 dtk)
+12:43:17  USB terhubung: VID 0x0E8D / PID 0x2000 (PRELOADER)
+12:43:17  Auto-Detect: terlihat VID 0x0E8D / PID 0x2000 (+48,2 dtk)
+12:43:17  Auto-Detect: PRELOADER tertangkap — menyambung untuk menahan sesinya; Tes BROM Read-Only bisa jalan dari sesi preloader ini.
+12:43:19  USB terputus: VID 0x0E8D / PID 0x2000
+12:43:20  Auto-Detect: lepas VID 0x0E8D / PID 0x2000 (+50,7 dtk)
+12:43:24  USB terhubung: VID 0x0E8D / PID 0x2000 (PRELOADER)
+12:43:24  Auto-Detect: terlihat VID 0x0E8D / PID 0x2000 (+55,2 dtk)
+12:43:24  Auto-Detect: PRELOADER tertangkap — menyambung untuk menahan sesinya; Tes BROM Read-Only bisa jalan dari sesi preloader ini.
+12:43:27  USB terputus: VID 0x0E8D / PID 0x2000
+12:43:27  Auto-Detect: lepas VID 0x0E8D / PID 0x2000 (+57,7 dtk)
+12:43:42  USB terhubung: VID 0x0E8D / PID 0x2000 (PRELOADER)
+12:43:43  Auto-Detect: terlihat VID 0x0E8D / PID 0x2000 (+73,7 dtk)
+12:43:43  Auto-Detect: PRELOADER tertangkap — menyambung untuk menahan sesinya; Tes BROM Read-Only bisa jalan dari sesi preloader ini.
+12:43:45  USB terputus: VID 0x0E8D / PID 0x2000
+12:43:45  Auto-Detect: lepas VID 0x0E8D / PID 0x2000 (+76,2 dtk)
+12:43:58  USB terhubung: VID 0x0E8D / PID 0x2000 (PRELOADER)
+12:43:58  Auto-Detect: terlihat VID 0x0E8D / PID 0x2000 (+88,8 dtk)
+12:43:58  Auto-Detect: PRELOADER tertangkap — menyambung untuk menahan sesinya; Tes BROM Read-Only bisa jalan dari sesi preloader ini.
+12:44:00  USB terputus: VID 0x0E8D / PID 0x2000
+12:44:00  Auto-Detect: lepas VID 0x0E8D / PID 0x2000 (+91,3 dtk)
+12:44:08  Sesi Force Fastboot dimulai. Memantau perangkat MTK bootloop...
+12:44:14  USB terhubung: VID 0x0E8D / PID 0x2000 (PRELOADER)
+12:44:14  Preloader MediaTek muncul (VID 0x0E8D / PID 0x2000). Memulai burst FASTBOOT...
+12:44:15  Interface kandidat untuk burst: 1
+12:44:15  CDC ACM: line coding 115200 8N1 terpasang di interface 0.
+12:44:15  CDC ACM: DTR aktif.
+12:44:15  Burst dimulai di interface 1 (endpoint 0x1).
+12:44:16  FASTBOOT terkirim x25 ...
+12:44:16  USB terputus: VID 0x0E8D / PID 0x2000
+12:44:16  Perangkat lepas setelah 32 tembakan — indikasi ia me-reboot dirinya.
+12:44:19  USB terhubung: VID 0x0E8D / PID 0x201C (FASTBOOT)
+12:44:19  Perangkat fastboot terdeteksi. Membuka koneksi...
+12:44:19  Pembersihan endpoint: drain IN selesai (0 paket sisa).
+12:44:19  Pembersihan endpoint: CLEAR_FEATURE(ENDPOINT_HALT) 0x1 -> 0.
+12:44:19  Pembersihan endpoint: CLEAR_FEATURE(ENDPOINT_HALT) 0x81 -> 0.
+12:44:19  Pembersihan endpoint: SET_INTERFACE alt=0 -> 0.
+12:44:19  Menanyakan version-bootloader, current-slot, max-download-size...
+12:44:19  SUKSES: perangkat menjawab getvar.
+12:44:20  Flasher terhubung ke VID 0x0E8D / PID 0x201C.
+12:44:20  getvar:has-slot:vendor dijawab FAIL (GetVar Variable Not found)
+12:44:23  Auto-Detect aktif — semua penampakan MediaTek dicatat. Colok target sekarang.
+12:44:23  Auto-Detect: terlihat VID 0x0E8D / PID 0x201C (+0,0 dtk)
+12:44:37  USB terputus: VID 0x0E8D / PID 0x201C
+12:44:37  Auto-Detect: lepas VID 0x0E8D / PID 0x201C (+13,6 dtk)
+12:44:39  USB terhubung: VID 0x0E8D / PID 0x2000 (PRELOADER)
+12:44:39  Auto-Detect: terlihat VID 0x0E8D / PID 0x2000 (+15,6 dtk)
+12:44:39  Auto-Detect: PRELOADER tertangkap — menyambung untuk menahan sesinya; Tes BROM Read-Only bisa jalan dari sesi preloader ini.
+12:44:39  BROM: tersambung ke VID 0x0E8D / PID 0x2000 — tahap PRELOADER, handshake varian PRELOADER.
+12:44:39  Handshake varian PRELOADER (PID non-BROM): byte 0xA0 dikirim terpisah dulu, mengikuti mtkclient Port.py.
+12:44:39  Handshake percobaan 1/5: gema salah untuk 0xA0 — diterima 0x52, diharapkan 0x5F (gema terbalik MediaTek).
+12:44:39  Handshake percobaan 2/5: gema salah untuk 0xA0 — diterima 0x52, diharapkan 0x5F (gema terbalik MediaTek).
+12:44:39  Handshake PRELOADER berhasil (percobaan 3/5) — sesi preloader tertahan, perangkat siap menerima perintah read-only.
+12:44:39  Sesi PRELOADER tertahan. Linecode tetap terkunci (butuh sesi BROM 0x0003); Kirim DA klasik bisa dari sesi ini hanya dengan MT6833_2.bin terverifikasi (hash terpin).
+12:44:39  Tes BROM Read-Only OTOMATIS — dijalankan segera sesudah handshake berhasil, tanpa menunggu tombol.
+12:44:39  GET_HW_CODE mentah: 09 89 00 00 (hw=0x0989, status=0x0000 — OK)
+12:44:39  GET_TARGET_CONFIG mentah: 00 00 00 05 00 00 (config=0x00000005, status=0x0000)
+12:44:39  GET_SOC_ID mentah: 00 00 00 20 73 68 BF FA 92 F4 FC 4B 7F 71 74 DA 35 90 C0 80 C2 A1 6D 5D E2 4B 6B 11 BC 60 FC 1C 5C 56 37 A3 00 00 (status=0x0000)
+12:44:39  GET_ME_ID mentah: 00 00 00 10 0F 7F BB 9A E3 F3 4A 68 CF 9D BD 0C 3F F9 9F E9 00 00 (status=0x0000)
+12:44:39  Tes BROM: HW code 0x0989 terbaca dari sesi PRELOADER — TIDAK membuka Linecode T1 (T1 hanya dari sesi BROM 0x0003).
+12:44:39  Tes BROM: Tahap USB: Preloader (PID 0x2000) — BROM sudah menyerahkan ke preloader. Bukan BROM, dan laporan tes tidak akan menyebutnya BROM. Bila sesi preloader ini ditahan aplikasi (Auto-Detect / Hubungkan), Tes Read-Only tetap bisa jalan dari sesi ini; Linecode tetap khusus BROM murni, dan Kirim DA klasik dari sesi ini hanya dengan DA terpin hash (MT6833_2.bin).
+12:44:39  Tes BROM: HW code: 0x0989 = MT6833 (Dimensity 6080 — SoC Itel P55 5G / P661N) [mentah: 09 89 00 00, status 0x0000 (OK)]
+12:44:39  Tes BROM: SOC ID: 73 68 BF FA 92 F4 FC 4B 7F 71 74 DA 35 90 C0 80 C2 A1 6D 5D E2 4B 6B 11 BC 60 FC 1C 5C 56 37 A3 [status 0x0000]
+12:44:39  Tes BROM: ME ID: 0F 7F BB 9A E3 F3 4A 68 CF 9D BD 0C 3F F9 9F E9 [status 0x0000]
+12:44:39  Tes BROM: Target config mentah: 0x00000005 [00 00 00 05 00 00, status 0x0000]
+12:44:39  Tes BROM: SBC: AKTIF — Secure Boot Control menyala; tanda tangan DA diverifikasi perangkat.
+12:44:39  Tes BROM: SLA: nonaktif — kirim DA tidak menuntut tantangan SLA dari bit ini.
+12:44:39  Tes BROM: DAA: AKTIF — Download Agent Authentication menyala; BROM hanya menerima DA1 yang lolos verifikasi tanda tangan DAA.
+12:44:39  Tes BROM: Vonis terbaca: DAA aktif — DA generik tanpa tanda tangan yang diterima BROM akan ditolak.
+12:44:39  Tes BROM: Catatan: tes ini cuma membaca identitas & konfigurasi. Tidak ada SEND_AUTH, tidak ada SEND_DA, tidak ada tantangan auth yang dijawab.
+12:44:56  File DA dipilih: MT6833_2.bin (753,1 KB)
+12:44:59  SEND_DA: kontainer AllInOne terdeteksi — region DA1 entri HW 0x6833 diekstrak: 334360 byte @0x00200000 (sig 256 byte) dari file 771152 byte.
+12:44:59  SEND_DA: parameter terkirim, status=0x0000 — OK
+12:44:59  SEND_DA: jawaban akhir BROM: checksum=0xBD76, status=0x0000 — OK
+12:44:59  SEND_DA: status akhir BROM OK — DA diterima di SRAM.
+12:44:59  JUMP_DA ke 0x00200000: balasan dword=0x00002000 (tafsir spec §5: TIDAK sama dengan alamat); tafsir warisan status u16=0x2000 (bukan OK).
+12:44:59  DA terkirim, JUMP_DA tidak berstatus OK — lihat log.
+12:45:10  Sesi DA: tidak ada perangkat DA mode (0x0E8D:0x2001). DA harus sudah melompat & re-enumerasi dulu.
+12:45:17  SEND_DA: kontainer AllInOne terdeteksi — region DA1 entri HW 0x6833 diekstrak: 334360 byte @0x00200000 (sig 256 byte) dari file 771152 byte.
+12:45:17  Gema perintah salah: dikirim 0xD7, diterima 0xC0.
+12:45:17  SEND_DA gagal/ditolak — lihat log (tahap parameter, transfer, atau status akhir BROM).
+12:45:19  USB terputus: VID 0x0E8D / PID 0x2000
+12:45:19  Auto-Detect: lepas VID 0x0E8D / PID 0x2000 (+55,8 dtk)
+12:45:22  USB terhubung: VID 0x0E8D / PID 0x2000 (PRELOADER)
+12:45:22  Auto-Detect: terlihat VID 0x0E8D / PID 0x2000 (+58,8 dtk)
+12:45:22  Auto-Detect: PRELOADER tertangkap — menyambung untuk menahan sesinya; Tes BROM Read-Only bisa jalan dari sesi preloader ini.
+12:45:24  USB terputus: VID 0x0E8D / PID 0x2000
+12:45:25  Auto-Detect: lepas VID 0x0E8D / PID 0x2000 (+61,3 dtk)
+12:45:29  USB terhubung: VID 0x0E8D / PID 0x2000 (PRELOADER)
+12:45:29  Auto-Detect: terlihat VID 0x0E8D / PID 0x2000 (+65,3 dtk)
+12:45:29  Auto-Detect: PRELOADER tertangkap — menyambung untuk menahan sesinya; Tes BROM Read-Only bisa jalan dari sesi preloader ini.
+12:45:31  USB terputus: VID 0x0E8D / PID 0x2000
+12:45:31  Auto-Detect: lepas VID 0x0E8D / PID 0x2000 (+67,8 dtk)
+12:45:38  Sesi Force Fastboot dimulai. Memantau perangkat MTK bootloop...
+12:45:40  Sesi Force Fastboot dihentikan.
+12:45:46  USB terhubung: VID 0x0E8D / PID 0x2000 (PRELOADER)
+12:45:49  USB terputus: VID 0x0E8D / PID 0x2000
+12:45:54  USB terhubung: VID 0x0E8D / PID 0x2000 (PRELOADER)
+12:45:57  USB terputus: VID 0x0E8D / PID 0x2000

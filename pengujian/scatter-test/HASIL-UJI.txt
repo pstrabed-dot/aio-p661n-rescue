@@ -1,0 +1,66 @@
+Uji offline logika Full Flash Scatter (setara AUP) v0.25 — 27 Nov 2026
+Harness: TestMain.kt (di folder ini) dikompilasi bersama ScatterLogic.kt
++ GroupMethodLogic.kt PRODUKSI yang sama (bukan tiruan) dengan
+kotlin-compiler-embeddable 2.0.20 (JVM, tanpa Android), lalu dijalankan
+sebagai TestMainKt.
+Hasil: 49/49 PASS, "SEMUA UJI LULUS".
+
+parser scatter (scatter sintetis gaya MTK V1.1.2, 21 catatan):
+- 20 entri partisi terbaca; blok "general" (platform/project) BUKAN
+  partisi dan tidak masuk daftar
+- preloader: file_name, is_download=true, region EMMC_BOOT1_BOOT2,
+  partition_index SYS0 terbaca; partition_size hex 0x80000 -> 524288
+- file_name NONE -> null; is_download=false terbaca; urutan berkas
+  dipertahankan; teks CRLF setara LF
+- scatterBaseName("boot_a")="boot", scatterSlotSuffix("vbmeta_b")="b",
+  scatterSlotSuffix("tee1")=null (angka bukan slot)
+
+rencana bawaan (tkv/tranfs mati, format data menyala):
+- urutan target persis urutan scatter: md1img, lk_a, lk_b, boot_a,
+  boot_b, vendor_boot_a/b, dtbo_a/b, tee1, tee2, vbmeta_a/b,
+  vbmeta_system_a/b, vbmeta_vendor_a/b, logo, super, userdata,
+  erase userdata, erase metadata (22 langkah); index 0..n-1 berurutan
+- TIDAK ada langkah preloader; super berkind SUPER; dua langkah
+  penutup adalah erase userdata + metadata
+- dilewati: preloader=PRELOADER_LOCKED, tkv/tranfs=OPTIONAL_OFF
+  (alasan menyebut verified-boot & OTA), seccfg=NO_IMAGE,
+  protect1=NOT_DOWNLOAD; ignoredCount=2 (para + nvram, NONE & tidak
+  di-download)
+- missingFiles kosong, incompleteSlots kosong, rencana valid
+- totalBytes = 4.000.264.000 (partisi berslot dihitung 2x karena
+  file-nya memang dikirim ke dua target)
+
+sakelar & penolakan:
+- tkv dinyalakan -> langkah tkv masuk, tranfs tetap dilewati,
+  formatData=false -> tidak ada langkah erase; rencana tetap valid
+- file tahap root hilang (dtbo.img) -> missingFiles=["dtbo
+  (dtbo.img)"], rencana TIDAK valid, tidak ada langkah dtbo
+- file milik partisi yang DILEWATI hilang (tkv.img +
+  preloader_p661n.bin) -> rencana TETAP valid, missingFiles kosong
+
+scatter Global (tahap 2):
+- globalScatterFound=true; hanya super Global yang menjadi langkah
+  tahap 2 (file-nya ada di folder Global), sesudah super root,
+  fileRelPath="Global/super.img"
+- vbmeta Global tanpa file -> globalMissing=["vbmeta (vbmeta.img)"],
+  dicatat & dilewati, TIDAK menggagalkan rencana (tetap valid)
+- preloader di scatter Global juga PRELOADER_LOCKED tahap 2
+
+slot eksplisit di scatter:
+- hanya boot_a -> incompleteSlots=["boot"], rencana DITOLAK
+- boot_a + boot_b -> target persis [boot_a, boot_b], valid
+
+lainnya:
+- tanpa scatter root -> tidak valid, hanya langkah erase tersisa
+- slottedBases tambahan dari getvar has-slot perangkat (md1img)
+  -> md1img menjadi dua langkah md1img_a, md1img_b
+
+YANG TIDAK diuji offline (jujur): semua yang menyentuh Android/USB —
+pembacaan teks scatter dari SAF (DocumentsContract) di perangkat,
+protokol fastboot fisik, penerimaan nama partisi scatter (tee1,
+md1img, dll) oleh bootloader/fastbootd P661N, penerimaan potongan
+sparse super oleh fastbootd, dan perilaku reboot-fastboot +
+sambung ulang di perangkat. Logika picker folder & eksekusi wizard
+di MainActivity memakai Android API sehingga tidak bisa dipisah ke
+harness JVM; yang diuji di sini murni parser + penyusun rencana
+(ScatterLogic.kt). Fitur v0.25 BELUM TERUJI DI PERANGKAT.

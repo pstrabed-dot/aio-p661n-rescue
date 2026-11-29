@@ -1,0 +1,30 @@
+Uji offline logika Force Fastboot v0.23 (CDC ACM) — 27 Nov 2026
+Harness: TestMain.kt (di folder ini) dikompilasi bersama CdcAcm.kt PRODUKSI
+yang sama (bukan tiruan) dengan kotlin-compiler-embeddable 2.0.20 (JVM,
+tanpa Android), lalu dijalankan.
+Hasil: 19/19 PASS, "SEMUA UJI LULUS".
+
+(a) Paket SET_LINE_CODING:
+- lineCoding1152008N1() = 00 C2 01 00 00 00 08 (persis format CDC:
+  dwDTERate LE 115200, 1 stop bit, parity none, 8 data bit), panjang 7 byte
+- buildLineCoding(9600,8,0,0) = 80 25 00 00 00 00 08
+- variasi format (stop=2, parity=even=2, data=7) menempati byte 4/5/6 dgn benar
+
+(b) Konstanta kontrol CDC:
+- SET_LINE_CODING=0x20, SET_CONTROL_LINE_STATE=0x22, bmRequestType
+  kelas-interface=0x21, bit DTR=0x01, interval burst=50 ms (= referensi)
+
+(c) Pemilihan interface dari deskriptor sintetis:
+- Preloader MTK tipikal (iface0 COMM/ACM, iface1 CDC-DATA bulk): comm=0, data=1
+- Vendor-only: comm null (jalur fallback), data=iface vendor
+- Campuran: data CDC mengalahkan vendor yang muncul lebih dulu; comm benar
+- Dua interface COMM: subkelas ACM didahulukan; COMM non-ACM tetap dipilih
+  bila hanya itu yang ada
+- Tanpa bulk OUT / daftar kosong: data null
+
+YANG TIDAK diuji offline (jujur): transfer USB fisik (klaim interface,
+controlTransfer SET_LINE_CODING/SET_CONTROL_LINE_STATE ke preloader asli,
+burst yang benar-benar mendarat di jendela preloader, re-enumerasi
+fastboot, dan pembersihan endpoint di FastbootClient yang bergantung
+objek Android UsbDeviceConnection). Itu hanya bisa dibuktikan di
+perangkat fisik; Force Fastboot tetap EKSPERIMENTAL sampai lolos uji HP.

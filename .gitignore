@@ -1,0 +1,10 @@
+# Hasil build — jangan di-commit
+**/out/
+**/build/
+.gradle/
+*.class
+*.pyc
+__pycache__/
+*.jar.bak
+local.properties
+.DS_Store
