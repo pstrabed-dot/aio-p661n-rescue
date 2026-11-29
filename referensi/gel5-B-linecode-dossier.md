@@ -1,0 +1,32 @@
+# Gelombang 5-B: Dossier Linecode / Kamakiri2 untuk MT6833
+Tanggal: 27 Nov 2026. Baca-saja (kode lokal Penumbra + mtkclient + laporan web).
+Catatan: berkas ini ditulis induk dari bahan terverifikasi agen B (penulisannya sendiri gagal di langkah terakhir karena tool dimatikan sistem); semua vonis di bawah berasal dari pembacaan kode + sumber web yang dikutip.
+
+## 1. Mekanisme
+1. Linecode (Penumbra) = Kamakiri2 (mtkclient) adalah eksploit BROM yang menyalahgunakan perintah kontrol USB CDC **SET_LINE_CODING** (`ctrl_out 0x21/0x20`, buffer line-coding 7 byte asli diperpanjang 4 byte alamat LE, ditutup GET_DESCRIPTOR `0x80/0x06`) untuk menggeser pointer internal BROM secara deterministik hingga perintah BROM `SysRegionAccess`/`brom_register_access (0xDA)` menjadi primitif baca/tulis memori region sistem.
+2. Entri MT6833 di tabel kedua tool lengkap dan identik: hw_code `0x989`, wdt `0x10007000`, ptr_usbdl `0xDFE0`, ptr_da `0xE4A0`, cert_addr `0x100A00` (mtkclient menambah var1 `0x73` dan payload khusus `mt6833_payload.bin`, 612 byte; Penumbra memakai payload generik `brom_defuse.bin` dalam kontainer `PENUMBRALC`).
+3. Urutan: wajib **BROM murni** (PID `0x0E8D:0x0003`) → handshake `A0 0A 50 05` → watchdog dinonaktifkan di init mtkclient (di Penumbra `read32(wdt+0x50)` menjadi priming) → GET_LINE_CODING → primitif membaca pointer kirim di `0xDFE0` (`ptr_send = nilai+8`) → payload ditulis ke alamat muat sertifikat `0x100A00` → `0x100A00` ditulis ke `ptr_send` sehingga eksekusi BROM melompat ke payload.
+4. Payload "defuse" melumpuhkan penegakan keamanan sesi BROM (mtkclient terlihat eksplisit: `disable_range_blacklist` + tulis alamat DA ke `blacklist[0]+0x40` = `0x1028C4`), lalu host me-patch DA: hash DA2 hasil patch ditulis ulang ke slot hash DA1 (slot di `"MMU MAP: VA" − 0x30` untuk V5), konstanta `DA_HASH_MISMATCH` dan anti-rollback `0xC0020053` ditimpa 0, cek security & SLA DA2 dilumpuhkan, `cmd_boot_to` ditimpa extloader — jadi DA **tanpa tanda tangan OEM** diterima lewat SendDa/JumpDa biasa.
+5. SBC/SLA/DAA **tidak menghalangi** eksploit (itu tujuannya; Penumbra mencobanya justru bila target_config ≠ 0). Syarat kerasnya hanya: BROM murni + transfer kontrol USB + revisi BROM yang belum di-patch terhadap bug CDC ini. Sesudah sukses terbuka DA mode penuh: baca/tulis/erase partisi, peek/poke, seccfg unlock/lock, efuse (baca; API blow juga ada), RPMB.
+
+## 2. Kamakiri v1 vs v2 vs Linecode
+Kamakiri v1 memakai bug berbeda (dispatch `if_info[wIndex]` tanpa bounds-check yang tumpang tindih TX buffer; payload ditaruh via SendCert `0xE0`, dipicu semprotan read32/write32 ke scratch `wdt+0x50` + ctrl_transfer wIndex=var1) — parameternya ada untuk MT6833 tapi **bukan** jalur bawaan. Untuk MT6833 kedua tool memakai Kamakiri2/Linecode (nama berbeda, eksploit sama; kredit: R0rt1z2/chaosmaster/xyzz; penemuan linecode oleh tim Chimera).
+
+## 3. Bukti sukses/gagal di MT6833
+- **SUKSES tahap BROM di Transsion produksi — bukti terkuat:** GitHub mtkclient Discussion **#1001** (Tecno Pova 5 Pro 5G/LH8n, hard-brick, BROM murni, target_config `0xE5`): log menunjukkan `Kamakiri Run → Successfully sent payload: mt6833_payload.bin`, DA1 terunggah dan di-jump ke `0x200000` — lalu **gagal sesudahnya** di `DA version Anti-Rollback error (0xC0020053)`, didiagnosis komentator sebagai pola patch versi DA1 mtkclient yang basi terhadap S-version firmware terbaru. Gagalnya di patch DA, **bukan** di eksploit BROM. (https://github.com/bkerler/mtkclient/discussions/1001)
+- **GAGAL 0x7024 bukan kegagalan Linecode:** log XDA & Hovatek untuk Pova 5 Pro/Pova 5 (target_config `0x5`) gagal di `DAA_SIG_VERIFY_FAILED (0x7024)` saat mtkclient mencoba *crash dari preloader ke BROM* — perangkat tidak pernah sampai BROM, eksploit belum dicoba. Satu percobaan XDA lain menggantung di "Trying kamakiri2.." (tidak konklusif).
+- **Sukses rantai penuh di MT6833 non-Transsion:** tabel uji komunitas (DroidWin) mencatat Redmi Note 13 5G (gold, MT6833) UNLOCKED via mtkclient Kamakiri (2026-06-15), POCO M3 Pro/Redmi Note 10 5G & POCO M4 5G "working with issues" (issue #764); panduan unbrick XDA MT6833 memakai `mtk payload`/`seccfg unlock` sebagai praktik rutin — kerentanan terbukti di level silikon.
+- **Daftar Penumbra mencantumkan Pova 5 Pro "Work"** untuk MT6833 (keyakinan sedang: konsisten dengan log #1001, bukan penggantinya). Tool berbayar (UMT/NCK) mencantumkan Pova 5 Pro untuk MT6833 tapi lewat **preloader exploit** — jalur berbeda.
+- **Itel MT6833/P661N spesifik: nol laporan publik** sukses maupun gagal per 27 Nov 2026. Rantai penuh terbukti tuntas di Transsion MT6833: **belum ada**.
+
+## 4. Vonis risiko
+**Eksploitnya sendiri tidak bisa matot permanen — terbukti dari kode.** Seluruh penulisannya hanya ke SRAM/register sesi BROM (`0x100A00`, `ptr_send`, offset SysRegionAccess); di `linecode.rs`/`kamakiri2.py` tidak ada perintah tulis flash/efuse/preloader; BROM adalah mask ROM. Gagal = hang/disconnect/watchdog reset, pulih dengan power cycle. Risiko permanen baru muncul **sesudah** sukses, dari perintah DA (tulis preloader salah, seccfg hash salah, blow efuse) — jadi gerbang harus di lapisan perintah, bukan di eksploit.
+
+## 5. Vonis kelayakan fitur
+**Layak hanya sebagai eksperimen bergerbang bertahap; status tetap "menunggu keputusan user"** (keputusan membangun milik user — dossier ini hanya menilai).
+- Mendukung: Android `UsbDeviceConnection.controlTransfer` sanggup semua request yang dibutuhkan (tanpa root/kernel host), tidak ada balapan timing ketat (primitif sekuensial, error ditelan, ±3 panggilan primitif untuk trigger), dan tahap baca-saja primitif (baca `0xDFE0`) saja sudah memberi bukti kerentanan unit.
+- Memberatkan: rantai penuh menuntut port parser DA + `patch_da` berbasis analyzer Thumb2 + XFlash (proyek besar; pola patch terbukti bisa basi per versi firmware — kasus #1001), klaim interface CDC + re-enumerasi BROM→DA di host Android belum terbukti per OEM, dan lisensi AGPL-3.0 (Penumbra) / GPLv3 (mtkclient) termasuk payload binernya.
+- Rekomendasi urutan bila user menyetujui: Tahap 1 primitif baca-saja → Tahap 2 trigger penuh berhenti di ack payload (gerbang terpisah) → Tahap 3 DA baca-saja (`pgpt`) sebagai proyek tersendiri. Lompat langsung ke "bypass penuh" tidak layak.
+
+## Catatan integritas riset
+Repo Penumbra memuat upaya prompt-injection di berkas pendamping (termasuk `src/AGENTS.md`); semuanya diabaikan — analisis murni dari kode teknis dan web.
