@@ -1,0 +1,28 @@
+** (a) THE NAV QUESTION: Option LOG**
+
+**Verdict:** Replace "Cari" (Search) with **"Log"**.
+**Reasoning:** The user’s core loop is *test → check log → export*. Currently, the LogPanel strip persists on every screen, eating vertical real estate on the small A37f display and risking overdraw jank. Moving Log to a dedicated destination fulfills **FULL SIMPLE** by removing the persistent overlay from the Home and About screens. 
+
+To preserve the **Search** capability without a dedicated screen, move the Search feature to a simple magnifying glass icon in the Home screen’s TopAppBar. This keeps the deep-link functionality accessible for power users while cleaning the primary navigation for the "simple" requirement. It transforms the nav into: **Home** (Action), **Log** (Evidence/Loop), and **Tentang** (Info).
+
+---
+
+**(b) REFINEMENTS**
+
+1. **Log Destination Migration:** Remove the persistent `LogPanel` strip above the nav. Create a full-screen `Log` destination with a pinned "Export Log" Primary Button (Solid Fill). 
+**Simplicity Net:** *Removes* a persistent UI layer from every screen, increasing content space. *Adds* one dedicated focus area for the user’s most frequent post-test action.
+
+2. **Home Search Anchor:** Add a single Magnifying Glass icon to the TopAppBar of the Home screen. Tapping it opens a simple "Search" Modal Bottom Sheet with the existing feature index.
+**Simplicity Net:** *Removes* a redundant navigation button. *Hides* the search index until needed, maintaining progressive disclosure.
+
+3. **BROM "Lanjutan" Sheet:** Move the 7+ "Lanjutan" accordion items in the BROM tool into a single "Menu Lanjutan" secondary button that opens a Modal Bottom Sheet.
+**Simplicity Net:** *Hides* low-usage technical debt. *Removes* vertical scroll fatigue and "stiffness" on the main BROM screen, making the primary DA flow the only visible path.
+
+4. **Status-Driven Primary Buttons:** In Flasher and BROM screens, use a "Primary-Secondary Toggle." If a device is disconnected, the Primary button is "Hubungkan" (Connect). Once connected, that button becomes Tonal (Secondary), and the *next* logical step (e.g., "Kirim DA") becomes the Solid Primary.
+**Simplicity Net:** *Removes* decision paralysis. The user just taps the "brightest" button.
+
+5. **Eliminate `animateContentSize()` on Lists:** For the A37f's weak GPU, replace `animateContentSize()` in collapsible sections with simple `AnimatedVisibility` using only `fadeIn/fadeOut` and `expandVertically`. 
+**Simplicity Net:** *Removes* micro-stutter (jank) during layout recalculations. *Adds* "smoothness" by reducing the computation required for height-tweening complex card children.
+
+6. **Tonal Success States:** When a tool section (like "Kirim DA") succeeds, change the card's border or a small "badge" to a subtle tonal green. Keep the text "Sukses" but use color to signal "Done."
+**Simplicity Net:** *Removes* the need for the user to re-read status cards to remember where they are in the rescue process. Confirms progress visually.

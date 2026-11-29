@@ -1,0 +1,83 @@
+**FRICTION 1 – GET_PARTITION_TBL_CATA failure**
+
+`GET_PARTITION_TBL_CATA` is a **DEVICE_CTRL‑family GET**, just like `SLA_ENABLED_STATUS`.  
+At the DA2 stage it returns error codes (`0xC0010004 UNSUPPORTED_DEVCTRL` or `0xC0010003 INVALID_STATE`), while `SLA_ENABLED_STATUS` returns a clean value of **1**.
+
+> **Interpretation:**  
+
+The dispatcher that sits *before* the authentication step does **not** expose the whole DEVICE_CTRL surface.  It appears to expose **only a whitelisted subset** that the firmware needs to decide whether to allow a remote‑policy operation.  The only member of that subset that we have observed so far is the **security‑policy query** (`SLA_ENABLED_STATUS`).  
+
+The fact that another DEVCTRL GET is rejected **does not weaken** Theory (A); it **reinforces** it.  If the gate were “any DEVCTRL works before auth”, we would have seen `GET_PARTITION_TBL_CATA` succeed as well.  The selective failure is exactly what we would expect from a *pre‑auth dispatcher* that whitelists *security‑related* sub‑commands only (SLA status) and blocks everything else (partition‑table queries, CATA, etc.).  
+
+**Conclusion:** The CATA failure is *consistent* with a pre‑auth, security‑only dispatcher and therefore **does not undermine** the “handle‑SLA / SET_REMOTE_SEC_POLICY is the gate” hypothesis.
+
+---
+
+**FRICTION 2 – Add a diagnostic `GET_DEV_FW_INFO` before the dummy `SET_REMOTE_SEC_POLICY`**
+
+*What the source shows*  
+
+*   The **dummy‑path** (used when the RSA key does not match) goes straight to `SET_REMOTE_SEC_POLICY` with a 256‑byte zero buffer.  
+*   The **real‑signature** path first calls `GET_DEV_FW_INFO` to fetch the challenge, builds a proper signature, then calls `SET_REMOTE_SEC_POLICY`.  
+
+*Why adding the call is problematic*  
+
+1. **Extra variable in the experiment** – Our hypothesis concerns a single decision point: *does the device reject the policy before it even checks the signature?* Introducing a second, unrelated devctrl call adds a confounding factor.  
+2. **Potential pre‑auth rejection** – If the dispatcher only permits the SLA status query, any other DEVCTRL (including `GET_DEV_FW_INFO`) may be rejected with the same “invalid state” error we already see for CATA. That would abort the session before we even get to the gate we are trying to probe.  
+3. **No diagnostic gain for the hypothesis** – The raw status we already log after `SET_REMOTE_SEC_POLICY` already tells us whether the gate accepted or rejected the policy. The extra `GET_DEV_FW_INFO` result would only be useful for a *different* hypothesis (e.g., “the device validates the challenge before the policy”), which is outside the scope of Q1.
+
+**Decision:** **Reject** the proposal to insert `GET_DEV_FW_INFO`. Keep the experiment a **single‑variable** test (SLA status → optional dummy policy → raw status → partition reads).
+
+---
+
+**FRICTION 3 – Shorten the USB timeout for `SET_REMOTE_SEC_POLICY`**
+
+*Historical context*  
+
+*   The only known wedges on this phone/DA combination occurred during a **SYNC‑conversation probe** (`SETUP_ENVIRONMENT`), **not** during any DEVICE_CTRL transaction.  
+*   The framing of `SET_REMOTE_SEC_POLICY` (DEVICE_CTRL → status → subcommand → status → param → status) is **byte‑identical** to the `SET_CHECKSUM_LEVEL` exchange that has been exercised successfully with the **standard timeouts** (10 s read, 5 s write).  
+
+*Risk analysis*  
+
+*   Shortening the timeout to **500 ms** would make the host give up before the device has had a chance to process the 256‑byte payload and formulate a response, especially on a USB‑2.0 link that can exhibit occasional latency spikes.  
+*   A premature timeout would be interpreted by us as a “gate‑rejection” when, in fact, the device simply never got the chance to answer – a false‑negative that would corrupt the data set.  
+*   Since the only observed wedges are unrelated to devctrl, there is **no empirical reason** to suspect that `SET_REMOTE_SEC_POLICY` itself can lock the endpoint.  
+
+**Decision:** **Keep the proven timeouts** (10 s read, 5 s write). No need to introduce a new 500 ms limit that could mask the true behavior.
+
+---
+
+## FINAL Q1 VERDICT & CONFIDENCE
+
+**Verdict:** **(A) `handle_sla` / `SET_REMOTE_SEC_POLICY` is the gate** that determines whether the device proceeds to authenticated flash‑operations.
+
+**Confidence:** **≈ 85 %**  
+*Rationale:* The consistent SLA‑enabled flag, the selective failure of other DEVCTRL GETs (CATA), and the fact that both reference implementations fall back to a dummy policy when no RSA key matches all point to a pre‑auth security‑policy gate. The remaining uncertainty stems from the possibility of an undocumented secondary gate (e.g., a hidden “re‑init” token), but no evidence has emerged to support that alternative.
+
+---
+
+## SHOULD THE PLANNED IMPLEMENTATION SHIP?
+
+**Yes.**  
+
+With the friction points resolved as above, the experiment is well‑defined:
+
+1. **Read `SLA_ENABLED_STATUS`.**  
+2. **If non‑zero, send the dummy `SET_REMOTE_SEC_POLICY` (256 zero bytes).**  
+3. **Log the raw status returned by the device** (the exact 0xC0010003 or other code).  
+4. **Proceed to attempt partition reads regardless of the auth outcome** (the order mandated by Penumbra: auth before `GET_PACKET_LENGTH`).  
+
+This sequence isolates the only variable under test (the presence/absence of a successful policy‑set) while safely handling any pre‑auth rejection, and it respects the proven USB framing and timeout parameters.
+
+**Implementation checklist**
+
+| Step | Action | Reason |
+|------|--------|--------|
+| 1 | `GET_DEVICE_CTRL(SLA_ENABLED_STATUS)` | Determines if the security‑policy gate is active (value 1). |
+| 2 | If value ≠ 0 → `SET_REMOTE_SEC_POLICY` with 256‑byte zero buffer | Triggers the gate with the dummy path that both reference tools use when no RSA key matches. |
+| 3 | Capture and log the immediate status word (`0xC0010003`, `0xC0010004`, etc.) | Provides the raw evidence needed to confirm or refute Theory (A). |
+| 4 | **Do not** insert `GET_DEV_FW_INFO` or any other DEVCTRL before the dummy policy | Keeps the experiment single‑variable and avoids a potential pre‑auth rejection. |
+| 5 | Keep USB timeouts at the historically‑stable values (10 s read, 5 s write) | Prevents false‑negatives and leverages known‑good behaviour. |
+| 6 | Continue with partition‑table reads (`GET_PARTITION_TBL_*`) and any subsequent flash ops | Tests whether the device permits further actions irrespective of the auth outcome, as hypothesised. |
+
+Given these safeguards, the experiment is low‑risk and high‑information‑gain, and should be the **next device experiment** released to the test fleet.

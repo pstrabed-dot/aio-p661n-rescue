@@ -1,0 +1,54 @@
+HASIL UJI v132-test — rilis v1.3.2 (28 Nov 2026)
+
+PASS: back: log terbuka -> COLLAPSE_LOG (BERANDA, tool=false)
+PASS: back: log terbuka -> COLLAPSE_LOG (BERANDA, tool=true)
+PASS: back: log terbuka -> COLLAPSE_LOG (CARI, tool=false)
+PASS: back: log terbuka -> COLLAPSE_LOG (CARI, tool=true)
+PASS: back: log terbuka -> COLLAPSE_LOG (TENTANG, tool=false)
+PASS: back: log terbuka -> COLLAPSE_LOG (TENTANG, tool=true)
+PASS: back: alat terbuka -> CLOSE_TOOL (BERANDA)
+PASS: back: alat terbuka -> CLOSE_TOOL (CARI)
+PASS: back: alat terbuka -> CLOSE_TOOL (TENTANG)
+PASS: back: Cari polos -> GO_BERANDA
+PASS: back: Tentang polos -> GO_BERANDA
+PASS: back: akar Beranda -> EXIT
+PASS: back: tepat 4 aksi
+PASS: deeplink: setiap entri ber-seksi menunjuk id sah alatnya
+PASS: deeplink: sectionFor mengembalikan id sah apa adanya
+PASS: deeplink: 'Kirim Download Agent' -> BROM/kirimda
+PASS: deeplink: 'Backup NVRAM/NVDATA' -> BROM/sesida (satu kartu dengan Sesi DA)
+PASS: deeplink: entri Force Fastboot = akar alat (section null)
+PASS: deeplink: id basi diturunkan ke null (tanpa jalan buntu)
+PASS: deeplink: semua fitur FLASHER & BROM punya seksi (mendarat di fitur, bukan layar atas)
+PASS: tema: tanpa stored -> GELAP (bawaan v1.3.1)
+PASS: tema: stored tidak dikenal -> GELAP (dianggap belum memilih)
+PASS: tema: pilihan eksplisit tetap dihormati (roundtrip)
+PASS: src: BackHandler terpasang di AioApp
+PASS: src: BackHandler memakai keputusan murni AppNavLogic.backAction
+PASS: src: BackHandler nonaktif di EXIT (Back keluar hanya di akar)
+PASS: src: semua id seksi kanonik berjangkar sectionRequester di MainActivity
+PASS: src: alat mengonsumsi requestedSection (LaunchedEffect hadir di 2 alat)
+PASS: src: InfoHint bersama ada
+PASS: src: InfoHint membuka ModalBottomSheet
+PASS: src: InfoHint ikon Info tint netral onSurfaceVariant
+PASS: src: tombol info terpasang di seksi berpenjelasan (>= 6 infoText)
+PASS: src: pill nav terpisah ? margin bawah 18 dp
+PASS: src: pill nav terpisah ? bayangan 6 dp
+PASS: src: paragraf panjang hasil diet sudah tidak ada di layar
+PASS: src: catatan jujur T3b tetap ada (pin v130)
+PASS: src: penanda fungsional warisan utuh
+PASS: src: versi 1.3.2 / versionCode 112
+PASS: src: nav = tombol berdiri sendiri (NavButton ada, pill bersama 300 dp pergi)
+PASS: src: nav charcoal spec #27252B (gelap) + padanan tonal terang #2E3135
+PASS: src: ikon nav outline (nonaktif) + filled (aktif)
+PASS: src: ikon nav putih, tombol 64 dp, radius 22 dp, jarak antar tombol 16 dp
+PASS: src: komponen nav tanpa label teks & tanpa indikator secondaryContainer
+PASS: src: Beranda ringkas ? tile ringkasan duplikat chip banner pergi
+PASS: src: Beranda ? Info perangkat & Riwayat terlipat (ExpandableSection)
+PASS: src: Beranda ? kartu Alat tampil sebelum Info perangkat
+PASS: src: BROM ? kartu 'Status jalur ini' dilebur ke Koneksi (teks status tetap tampil)
+PASS: src: BROM ? Kirim DA tampil sebelum Tes Read-Only (aksi utama di depan)
+PASS: src: BROM ? grup Lanjutan: label + Tahap 1/Tahap 2/Cek DA terlipat
+PASS: src: BROM ? deep link membuka seksi Lanjutan yang dituju (advOpen)
+TOTAL: 50 PASS / 0 FAIL
+SEMUA UJI LULUS

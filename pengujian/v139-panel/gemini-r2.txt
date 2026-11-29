@@ -1,0 +1,44 @@
+### FRICTION 1: The CATA Nuance
+**Verdict: Consistent with a pre-auth dispatcher.**
+
+The failure of `GET_PARTITION_TBL_CATA` (0xC0010004/3) alongside the success of `SLA_ENABLED_STATUS` actually **strengthens** Theory (A). In security-hardened firmware, a command dispatcher is typically implemented as a gated switch.
+*   **The Logic:** If `SLA_ENABLED` is true, the DA enters a "Restricted" state. In this state, the dispatcher whitelists only the minimal subset of `DEVICE_CTRL` subcommands required to transition out of that state (i.e., status queries and the authentication injection itself). 
+*   **Why CATA fails:** Partition table retrieval is a functional operation, not a security handshake operation. In a locked state, the DA should not disclose the flash layout or metadata.
+*   **Conclusion:** The fact that the DA responded coherently to the security query but rejected the functional query confirms the existence of an active gate. If Theory (A) were wrong and the DA were simply "broken," `SLA_ENABLED_STATUS` would likely have failed as well.
+
+### FRICTION 2: The GET_DEV_FW_INFO (Challenge) Fetch
+**Verdict: REJECT the proposal.**
+
+We must adhere to the principle of "minimal deviation from reference." 
+*   **The Risk:** MediaTek DA state machines are notoriously brittle. In the `mtkclient` and `Penumbra` implementations, the dummy path specifically bypasses the challenge-response flow. Requesting a challenge (`GET_DEV_FW_INFO`) signals to the DA that the host intends to perform a cryptographic handshake. If the host then follows a challenge with a 256-byte zero-block "Policy" instead of a valid signature, the DA may transition to an "Error/Lockout" state, thinking a spoofing attempt occurred.
+*   **The Benefit:** While logging the challenge is nice for offline analysis, it provides no functional value to the *current* goal of unlocking partition reads.
+*   **Conclusion:** Maintain a single-variable experiment. Do not introduce a command that the reference implementations avoid in the "no-key" scenario. 
+
+### FRICTION 3: The 500 ms Timeout
+**Verdict: KEEP proven timeouts (Standard 5s/10s).**
+
+A 500 ms timeout is a "solution" for a problem we haven't seen in this specific framing.
+*   **Evidence:** We have already proven the `DEVICE_CTRL` framing (the "triple-shake" of status-command-status-data-status) works on this specific handset during the DA1 stage (`SET_CHECKSUM_LEVEL`). 
+*   **The Risk of Short Timeouts:** Internal DA flash/EEPROM checks or state transitions can occasionally exceed 500 ms. If the host drops the connection while the DA is busy processing the `SET_REMOTE_SEC_POLICY` payload, we risk a "dirty" state that requires a physical battery pull to reset.
+*   **The Wedge History:** The historical wedges occurred during `SETUP_ENVIRONMENT`, which uses a different packet structure entirely. There is no evidence that standard `DEVICE_CTRL` exchanges cause hard-hangs.
+*   **Conclusion:** Use the timeouts that have already demonstrated stability for this packet type. Reliability of the handshake is more important than the speed of a failure.
+
+***
+
+### FINAL POSITION
+
+**FINAL Q1 Verdict:** **(A) handle_sla / SET_REMOTE_SEC_POLICY**
+**Confidence:** **95%** (Increased due to the consistent behavior of the gated dispatcher in Friction 1).
+
+**Implementation Status:**
+The planned experiment is **ENDORSED** for immediate shipment as the next device experiment. 
+
+**Execution Flow:**
+1.  Enter DA2.
+2.  Call `SLA_ENABLED_STATUS`.
+3.  If status != 0:
+    *   Send `SET_REMOTE_SEC_POLICY` with 256 bytes of `0x00` (using standard timeouts).
+    *   Log raw return status.
+4.  Proceed to `GET_PACKET_LENGTH`.
+5.  Attempt partition read.
+6.  **DO NOT** call `GET_DEV_FW_INFO` or `GET_PARTITION_TBL_CATA` during this sequence.

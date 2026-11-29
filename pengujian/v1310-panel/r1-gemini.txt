@@ -1,0 +1,8 @@
+(C)
+**Confidence:** 90%
+
+**Strongest Reason:**
+The error code `0xC002004A` ("RSA OAEP failed") returned by the `SET_REMOTE_SEC_POLICY` (SLA) handler provides a direct functional link to the "rsa" and "oaep" terminology found in the string cluster at `0x646C4`, while the presence of `USR_RSA_VFY` and anti-rollback strings (`otp ver`) in that same cluster indicates the key is simultaneously utilized for the image signature/version validation logic.
+
+**Discriminating Evidence:**
+A bitwise comparison between the modulus found at DA2 offset `0x646C4` and the RSA public key extracted from the `CERT` or `SIG` block of a signed partition image (e.g., `boot.img` or `preloader`) from the same device firmware.

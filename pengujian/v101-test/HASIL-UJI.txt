@@ -1,0 +1,45 @@
+Uji offline v1.0.1 — perbaikan gerbang rilis Audit Total #2
+(ikat hash tangga, gerbang sesi DA, FlashSession tangga, gerbang
+backup PGPT, parse JUMP_DA dua tafsir) — 27 Nov 2026
+Harness: TestMain.kt (di folder ini) dikompilasi bersama file
+logika murni PRODUKSI v1.0.1 yang sama (DaPatchLogic.kt,
+LinecodeLogic.kt, FlashSession.kt, DaSessionLogic.kt,
+BromReadOnlyLogic.kt + set murni pendukung) dengan
+kotlin-compiler-embeddable 2.0.20 (JVM, tanpa Android), lalu
+dijalankan sebagai TestMainKt dengan argumen berkas NYATA:
+  args[0] = ~/workspace/rea-cases/da-diablosat/MT6833_2.bin
+  args[1] = ~/workspace/rea-cases/da-diablosat/MT6833_1.bin
+Hasil: 46/46 PASS, 0 FAIL (log mentah: out/run.log).
+
+Yang dibuktikan harness ini:
+- Perbaikan 1 (ikat hash): sha256 MT6833_2.bin nyata = nilai spec
+  fd05df0a…; prepareLadderPair(MT6833_2) = Ready berpasangan;
+  prepareLadderPair(MT6833_1) = HashRejected dengan hash terbaca
+  persis 3d3b463e…; file acak = HashRejected dengan hash isinya;
+  pesan penolakan menyebut hash terbaca DAN hash syarat spec;
+  preparePatchedPair(MT6833_1) tetap menyusun (jalur klasik di
+  luar tangga tidak terpengaruh oleh gerbang).
+- Perbaikan 2 (sesi DA): onDaSessionDisconnect menggugurkan
+  t3aPassed & t3bPassed saja — Backup terkunci lagi, T3a bisa
+  diulang di sesi DA baru, T1/T2/daJumped (milik sesi BROM) utuh;
+  sesudah T3a+T3b diulang Backup terbuka lagi.
+- Perbaikan 4 (FlashSession tangga): urutan start "Linecode" +
+  STEP T1/T2/Kirim DA/T3a terbaca kembali sebagai sesi wizard
+  "Linecode" belum selesai (finished=false -> kartu Home), dan
+  sesudah STEP T3b + END(1) terbaca finished & finishedOk;
+  langkah gagal tercatat ok=false.
+- Perbaikan 5a (backup x PGPT): pgptHasPartition menerima
+  nvram/nvdata yang ada (termasuk beda huruf), menolak nama tak
+  ada, nama mirip (nvram2), dan daftar kosong.
+- Perbaikan 5b (JUMP_DA): parseJumpDaReply — balasan sama dengan
+  alamat = matchesAddress (vonis spec); balasan 00 00 00 00
+  memberi u16 warisan 0 (OK lama) TETAPI vonis spec GAGAL —
+  divergensi kedua tafsir terbukti tertangkap; balasan error
+  0xC0060003 terbaca u16=0x0003 & tidak cocok; balasan <4 byte
+  = null (tidak ada vonis).
+
+Regresi: SEMUA harness lama dikompilasi ulang & dijalankan
+melawan source produksi v1.0.1 — brom 57/57, forcefastboot
+19/19, upfw 25/25, lockbl 38/38, scatter 49/49, v027 59/59,
+v028 58/58, v030 16/16, v100 86/86 = 407/407 PASS.
+Total keseluruhan: 453/453 PASS, 0 FAIL.

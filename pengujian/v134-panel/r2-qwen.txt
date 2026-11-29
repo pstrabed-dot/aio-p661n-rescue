@@ -1,0 +1,21 @@
+**P1. KILL.** Deleting the Search destination removes a core navigation path. Even demoted, it creates uneven UX depth. The user expects consistent access to tools; hiding the index behind an icon violates "capability not made harder to reach."
+
+**P2. MODIFY.** A modal sheet is acceptable, but ensure it doesn't obscure the live log strip during active operations. If the user opens search mid-flash, the sheet covers the log. Auto-dismiss on focus loss or keep log visible in cutout? If it covers the log, this fails the "core loop" test.
+
+**P3. KEEP.** 24dp rounds and tonal buttons align with "soft/fluid" and remove stiffness. Visual cleanup with zero new logic. Low risk. High aesthetic gain. No complexity added. Ships clean.
+
+**P4. MODIFY.** "Lazy" composition risks perceptible lag on the A37f when expanding accordions. If the CPU hiccups during expansion, it feels janky. Prefer simple `if` visibility toggling unless profiling proves jank. Don’t optimize prematurely on a low-end device.
+
+**P5. KILL.** Replacing varied, specific texts ("Check USB driver," "OTG cable loose") with one generic line reduces diagnostic value. The user relies on specific evidence. Generic empty states hide troubleshooting clues. Complexity removed is negative here.
+
+**P6. KILL.** Nesting 3 items into "Debug" creates a hidden menu. The user needs to find "Linecode" quickly during debugging. Hiding these behind a submenu increases cognitive load and tap depth. This is clutter-in-disguise.
+
+**P7. KEEP.** Status-driven primary buttons are standard UX best practice. Prevents ambiguity about which action is current. No extra state management needed beyond existing connection status. Improves clarity without adding steps.
+
+**P8. MODIFY.** Auto-launching the system share sheet is a surprise behavior. It can trap the user in the share UI if they just wanted to save. Add a delay or toast "Share now?" to avoid disruptive interruptions. Smooth but safe.
+
+**(i) Nav Attack**
+Two buttons + Sheet is **not** simpler than Three buttons for this user. The user’s core loop is **Live Log + Export**. Search is for *finding* tools. Log is for *watching* activity. If the Log is just a strip, it’s fine. But if the user needs to *export* frequently, a dedicated Log destination or persistent access is better than a hidden sheet. The sheet adds a step to find tools. Three buttons (Home/Search/Log) might be better if Log is a screen. But if Log is a strip, 2 buttons + Sheet is okay, but risky for discoverability.
+
+**(ii) Missed Stiffness**
+The "collapsible log strip" on *every* screen is a major stiffness/jank risk. If it’s always present, it consumes vertical space and may cause layout shifts when expanding/collapsing. On a weak A37f, animating a strip on every screen transition could cause recomposition storms. Ensure the log strip uses `Modifier.animateContentSize` carefully or is fixed height. Also, "spring press animations" on *all* buttons might feel sluggish on low-end hardware if not tuned.

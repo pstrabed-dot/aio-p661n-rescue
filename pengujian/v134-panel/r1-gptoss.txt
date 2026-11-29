@@ -1,0 +1,17 @@
+**(a) Verdict – Option TWO (Home + Tentang only)**  
+Removing the middle “Search” button gives the smallest visible UI (2 × 64 dp buttons). All regular workflows stay on **Home**; the deep‑link capability is retained through a *long‑press* on any tool‑card (Force Fastboot, Flasher, BROM). A long‑press opens a modal bottom‑sheet that lists the same searchable index used by the old Search screen and, when the user taps a result, the sheet dismisses and the target section is program‑matically expanded. This adds **no permanent UI element**, satisfies “Full Simple”, and keeps the powerful deep‑link without crowding the nav bar.
+
+---
+
+**(b) Refinements – ranked by net simplicity gain**
+
+| # | Change (implementation detail) | What it Removes / Hides vs. What it Adds | Jank / Stiffness Risk |
+|---|--------------------------------|-------------------------------------------|-----------------------|
+|1|**Increase corner radius to 24 dp** on every card, button, and sheet (theme `shapeMedium = RoundedCornerShape(24.dp)`).|Removes the subtle sharpness that feels “kaku”; adds only a visual tweak, no extra composables.|Zero – only a draw‑call change, cheap on low‑end GPU.|
+|2|**Replace the always‑visible LogPanel strip with a “mini‑log” icon** (tiny 24 dp “list” glyph) placed at the right of the nav bar. Tapping it expands the same collapsible log sheet that already exists; the strip is hidden on all screens. |Removes a persistent UI band that consumes vertical space and can be mistaken for a toolbar; adds a single tap‑to‑expand icon (already part of the nav row).|Animation is only height‑expand; already used elsewhere, safe for A37f.|
+|3|**Reduce all press‑feedback spring stiffness** (`stiffness = Spring.StiffnessLow`) and limit scale to 0.95 → 1.0 (instead of 0.90 → 1.12).|Adds a smoother, less “bouncy” feel that feels softer; removes the exaggerated scaling that can feel jittery on weak hardware.|Only transform animation; lower stiffness reduces CPU load.|
+|4|**Lazy‑load the collapsible sections’ content**: each accordion loads its inner UI only when first expanded (`remember { mutableStateOf(false) }`).|Removes unnecessary composable tree buildup on Home/Flasher/BROM screens; adds a conditional `if (expanded) { … }` block.|Reduces recomposition cost, improves scroll smoothness.|
+|5|**Add a “busy” overlay with a centered circular progress indicator** for any long USB operation (fastboot flash, DA send). The overlay appears automatically via a single `isBusy` state in the ViewModel and blocks input.|Removes ambiguous “button still active” states; adds a single reusable overlay composable – no extra user steps.|Only one extra draw layer; negligible on low‑end devices.|
+|6|**Standardise empty‑state messages** for every tool (e.g., “Tidak ada file dipilih – pilih file untuk melanjutkan”) using the same Tonal‑OnSurface style and a small illustrative icon.|Removes ad‑hoc text variations that force the user to read multiple messages; adds one shared composable (`EmptyState(message, icon)`).|Zero runtime impact; just a static UI component.|
+
+All six tweaks keep the existing feature set intact, cut visual clutter, and rely only on already‑present animation families and composable patterns, guaranteeing buttery performance on the OPPO A37f while delivering a softer, more “perfect” look.

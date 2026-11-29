@@ -1,0 +1,41 @@
+### Q1
+**Verdict: (A) handle_sla / SET_REMOTE_SEC_POLICY. Confidence: High (90%).**
+
+**Reasoning:**
+1.  **Penumbra proves (B) is not a device-side requirement.** Penumbra achieves successful partition reads on supported devices with *no* reinit informational pass whatsoever. Mt kclient’s reinit is explicitly documented as host-side bookkeeping ("populate host-side config; sends no SET command and changes no device security state").
+2.  **The error code is semantic.** `0xC0010003` (UNSUPPORTED_COMMAND) on *all* flash ops (`UPLOAD`, `READ_DATA`, `GET_PARTITION_TBL_CATA`) while `SLA_ENABLED_STATUS` (a device-control) succeeds indicates the command dispatcher is active but the flash-command subset is gated.
+3.  **SLA state mismatch.** BROM config (0x05) reports SLA inactive, yet DA2 reports `SLA_ENABLED_STATUS=1`. This confirms DA2 has activated a security policy that BROM did not have. The references (mtkclient, Penumbra) both treat `SLA_ENABLED_STATUS != 0` as a hard prerequisite for `SET_REMOTE_SEC_POLICY` before flash ops.
+4.  **Key search result.** Since no known modulus matches this DA2, both references would execute the **dummy path (256 zero bytes)**. The gate is almost certainly "has `SET_REMOTE_SEC_POLICY` been received?", not "was the RSA signature valid?".
+
+---
+
+### Q2
+**Verdict: Yes, this is the correct next experiment. It isolates the only remaining variable the references identify.**
+
+**Outcome Implications:**
+
+| Outcome | Implication |
+| :--- | :--- |
+| **Dummy accepted (status OK) + Reads PASS** | **Root cause confirmed.** The DA2 flash command set is gated strictly by `SET_REMOTE_SEC_POLICY` reception; a dummy payload satisfies this specific DA (Transsion AllInOne behavior). |
+| **Dummy rejected (status != OK) + Reads still 0xC0010003** | **Auth required or wrong dummy.** This DA *requires* a valid RSA-OAEP response (signer key missing from PC tables) OR expects a different dummy format/length OR requires `GET_PACKET_LENGTH`/reinit *before* auth (see Q3). |
+| **Dummy rejected (status != OK) + Reads PASS** | **Contradicts current model.** Implies the gate is *not* `SET_REMOTE_SEC_POLICY` (or the error status is non-fatal/ignored by DA). Investigate if `SLA_ENABLED_STATUS=1` was a red herring or if a prior implicit auth occurred. |
+
+**Critical logging:** Log the **exact 4-byte status word** returned by `SET_REMOTE_SEC_POLICY` (little-endian), not just "success/fail".
+
+---
+
+### Q3
+**Verdict: Ordering constraint exists; wedge risk is real; specific logging required.**
+
+1.  **Ordering: Auth BEFORE `GET_PACKET_LENGTH`.**  
+    Penumbra (the only reference that reads packet length at DA2) sequences: `handle_sla` → `get_packet_length` → flash ops. Mt kclient sequences: `handle_sla` → `reinit` (which are GETs). **No reference queries DA2 config before auth.** Since `GET_PACKET_LENGTH` currently fails (falls back to DA1), it is likely gated by the same SLA state as flash ops. Send `SET_REMOTE_SEC_POLICY` first.
+
+2.  **Wedge Risk: YES, plausible.**  
+    Evidence: "Repeating DA1-style sync at DA2 stage... in 2 of 3 sessions the USB OUT endpoint wedged hard." This proves DA2 **actively wedges the endpoint on protocol violations** (unexpected command sequences). A malformed/unaligned `SET_REMOTE_SEC_POLICY` payload, or sending it to an unsupported command ID, can replicate this. The dummy path (256 zero bytes) is well-defined in both references—adhere strictly to length/alignment.
+
+3.  **Decisive Logging Checklist (one run):**
+    *   `SET_REMOTE_SEC_POLICY` **request**: full 260+ byte payload hex (header + 256 zeros).
+    *   `SET_REMOTE_SEC_POLICY` **response**: raw 4-byte status + any trailing bytes.
+    *   `GET_PACKET_LENGTH` **response** (post-auth): raw bytes / status.
+    *   `GET_PARTITION_TBL_CATA` **response** (post-auth): raw status.
+    *   DA2 **version string** (from `GET_DA_VERSION` or equivalent in reinit) to correlate with key tables.

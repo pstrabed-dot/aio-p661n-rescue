@@ -1,0 +1,14 @@
+**P1. NAV → TWO BUTTONS** — **KEEP**. Strongest flaw: removing Search from chrome eliminates a persistent escape hatch; if Home scrolls long, user loses one-tap feature index access mid-flow.  
+**P2. SEARCH DEMOTED TO SHEET** — **KILL**. Strongest flaw: adds a step (tap icon → wait sheet → tap result) for the exact feature index the user demanded stay reachable; sheet on A37f risks jank and hides discoverability behind an icon.  
+**P3. SOFTNESS SWEEP (24dp/FilledTonal)** — **MODIFY**. Strongest flaw: 24dp cards on a 5.5″ 720p screen eat tap targets and compress content; FilledTonal on secondary actions blurs the one-primary rule when multiple tonals sit together.  
+**P4. LAZY COMPOSE FOR ACCORDIONS** — **KEEP**. Strongest flaw: first-expand hitch on cold sections (DA auth, diagnosis) adds perceptible latency exactly when user expects instant response during rescue.  
+**P5. SHARED EMPTY STATE** — **KEEP**. Strongest flaw: generic “Sambungkan via OTG” lies on Flasher screen when device is in BROM/EDL but host lacks driver — misdirects troubleshooting.  
+**P6. BROM “DEBUG” SUB-ENTRY** — **KEEP**. Strongest flaw: nesting Read-Only Test/Linecode/Info under “Debug” buries hardware-verification tools two taps deep; user runs these *before* flashing to prove cable/port health.  
+**P7. STATUS-DRIVEN PRIMARY (BROM)** — **KEEP**. Strongest flaw: dynamic primary swap (Hubungkan → Kirim DA) violates spatial memory; muscle memory taps “Kirim” spot while disconnected and hits nothing.  
+**P8. AUTO SHARE SHEET POST-EXPORT** — **MODIFY**. Strongest flaw: hijacks system share UI; if user exports to local storage (no network), sheet still opens with “no apps” — surprise + extra dismiss tap.
+
+**(i) NAV OUTCOME ATTACK**  
+Two buttons + hidden sheet is *not* simpler than two buttons alone. The sheet adds chrome (icon, animation, dismiss), recomposition load, and a decision point (“where’s search?”). A **Log destination** (third button) matches the user’s core loop: live log strip → one tap to full log → export → share. That third button *removes* the need to hunt for log history; the sheet *adds* hunting for features. Two + Log = loop-aligned; Two + Sheet = feature-index nostalgia.
+
+**(ii) MISSED STIFF/JANK/CLUTTER**  
+Log strip header stays rigid charcoal with sharp corners — clashes with 24dp softness. Tool screens still stack **three** primary-colored buttons (Force Fastboot, Flasher, BROM) on Home — violates one-primary rule. Accordion chevrons rotate with spring *and* color flip — double animation cost on A37f.

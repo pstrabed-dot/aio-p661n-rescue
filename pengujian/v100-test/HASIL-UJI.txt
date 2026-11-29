@@ -1,0 +1,45 @@
+Uji offline v1.0 FULL RELEASE — tangga Linecode, patch DA2, sesi DA
+read-only, masking log, pemeriksa paket — 27 Nov 2026
+Harness: TestMain.kt (di folder ini) dikompilasi bersama LinecodeLogic.kt
++ DaPatchLogic.kt + DaSessionLogic.kt + LogMaskLogic.kt
++ FirmwareInfoLogic.kt + DaInspectorLogic.kt + ScatterLogic.kt
++ GroupMethodLogic.kt PRODUKSI yang sama (bukan tiruan) dengan
+kotlin-compiler-embeddable 2.0.20 (JVM, tanpa Android), lalu dijalankan
+sebagai TestMainKt dengan argumen berkas NYATA:
+  args[0] = ~/workspace/rea-cases/da-diablosat/MT6833_2.bin
+  args[1] = app/src/main/assets/mt6833_payload.bin
+Hasil: 86/86 PASS, 0 FAIL (log mentah: out/run.log).
+
+Yang dibuktikan harness ini:
+- LinecodeLogic: ctrl vals per-op persis spec (alamat >=0x40 dan <0x40),
+  alamat efektif, vonis T1 (hidup/mati/tak menentu), gerbang tangga
+  T1->T2->Kirim DA tangga->T3a->T3b->backup, reset saat putus koneksi.
+- Payload aset: 612 byte, SHA-256 = nilai spec
+  921590545eadd986ebdb152e268afea672e0d0930c43a0b25c5743623569ef03.
+- DaPatchLogic vs MT6833_2.bin NYATA: konstanta anti-rollback
+  0xC0020053 muncul 2x di DA2 dan 1x di DA1 (sesuai spec); patch
+  menambal SEMUA kemunculan di DA2 dan TIDAK menyentuh DA1; ikat hash
+  DA1<->DA2 ditemukan pada berkas asli (verifyBinding asli = true)
+  dan pasangan ter-patch ter-ikat ulang + terverifikasi.
+- DaSessionLogic: validator allowlist menolak DOWNLOAD/FORMAT/
+  WRITE_DATA/FORMAT_PARTITION/SHUTDOWN/WRITE_OTP/WRITE_EFUSE/
+  peek (ExtReadMem)/peek32 (ExtReadRegister)/keys (ExtKeyDerive)/
+  SET_REGISTER_VALUE/opcode acak; parser GPT sintetis dengan CRC32
+  header + CRC32 array entri yang sah diterima, CRC rusak ditolak;
+  slot aktif _a/_b dari misc @0x800 terbaca.
+- LogMaskLogic: run digit >=10 ter-mask (sisa 4), token hex panjang
+  (SOC ID 64) ter-mask, kode status 0xC0020053 dan angka pendek utuh,
+  ekspor gabungan (header + flash-session.jsonl + log panel) ter-mask.
+- packageModelCheck (H): token p661n di nama file / teks scatter =
+  MATCH_P661N; nama preloader model lain (k6885v1) = MISMATCH_OTHER
+  dengan kode disebut; tanpa petunjuk = UNREADABLE dengan kalimat
+  "tidak terbaca" (tidak mengarang vonis).
+
+Regresi: SEMUA harness lama dijalankan ulang terhadap kode produksi
+v1.0 — brom 57/57, forcefastboot 19/19, lockbl 38/38, scatter 49/49,
+upfw 25/25, v027 59/59, v028 58/58, v030 16/16 = 321/321 PASS.
+TOTAL v1.0: 407/407 PASS.
+
+YANG TIDAK diuji offline (jujur): seluruh tangga Linecode dan sesi DA
+belum pernah menyentuh perangkat fisik. Vonis T1 di unit user adalah
+gerbang nyata pertama; tidak ada klaim tangga ini akan bekerja.

@@ -1,0 +1,56 @@
+This is a classic "USB Endpoint Stall" scenario causing a cascading failure. The key insight is that the **DA is not waiting for the host**; the **Host is waiting for the DA**. If the DA crashed or reset its USB stack *after* sending the `0xC0` sync but *before* accepting the `SYNC_SIGNAL` packet, the OUT endpoint will appear "stalled" (host hangs on write) because no device is acknowledging the endpoints.
+
+Here are the ranked root-cause hypotheses and the proposed fix set.
+
+### 1. Ranked Root-Cause Hypotheses
+
+#### Rank 1: Host-Side State Corruption via Attach-Time Control Transfers (Hypothesis A + F)
+**Hypothesis:** The `CLEAR_FEATURE(ENDPOINT_HALT)` and `SET_INTERFACE` calls issued by the app immediately after reading `0xC0` corrupt the USB controller's internal state on the MediaTek side.
+*   **Why it fits the evidence:**
+    *   The DA sends `0xC0` on the *same* connection. This implies the DA's USB driver is active and has established the endpoint addresses.
+    *   Sending `SET_INTERFACE(alt=0)` is redundant if the interface is already at alt 0, but it forces a re-initialization of the pipe states in the USB Core (MUSB/DesignWare).
+    *   Critically, `CLEAR_FEATURE(HALT)` on an endpoint that is **not** in a halted state can, on some controllers, interpret this as a command to clear the "Endpoint Enable" bit or scrub the data toggle bit unexpectedly.
+    *   **Why it killed v1.2.4:** v1.2.4 *did not* do this cleanup. It got further (failed at `SETUP_HW`, not `SETUP_ENV`).
+    *   **Why it hurts v1.3.4:** The current code performs these control transfers. The fact that `CLEAR_FEATURE` returns 0 on attach but -1 on retry suggests the USB Core lock was held or the device state changed between the first call and the first bulk write.
+    *   **The `+20s` Exit:** The DA is likely running a watchdog or a "preloader safe-mode" timer. If the DA's USB stack setup completes but it doesn't see valid protocol handshake *within a specific window* (or if the USB core resets internally due to the control transfer), it falls back to the default 20-second preloader timeout and re-enumerates (which the host doesn't handle, hence "detach").
+
+#### Rank 2: Data Toggle Desynchronization (Hypothesis B)
+**Hypothesis:** The host's USB core did not reset the Data Toggle bit for the Bulk OUT endpoint between the Preloader phase (SEND_DA/JUMP) and the DA phase.
+*   **Why it fits the evidence:**
+    *   The DA sends `0xC0`. The host reads it.
+    *   The host writes `SYNC` (Header + Payload).
+    *   If the toggle bit on the DA side is reset to '0' but the host is still at '1' (or vice versa), the DA will discard the packet silently.
+    *   The host will timeout because no ACK comes (or NAK forever if the DA is waiting for the opposite toggle).
+    *   **Counter-evidence:** The first two writes (`SYNC` header, `SETUP_ENV` command) *succeed*. This suggests the toggle might be aligned for the first few packets, or the DA is ignoring tolerance for the first few packets. However, the failure on the 20-byte *payload* is suspicious. If it were pure toggle desync, it would likely fail on the first packet or alternate unpredictably. The fact that it fails consistently on that specific size suggests something else, but toggle desync often manifests after a certain number of transactions if the DA doesn't explicitly sync the toggle.
+
+#### Rank 3: DA Stack Crash on `SETUP_ENVIRONMENT` Parameters (Hypothesis E)
+**Hypothesis:** The DA1 binary crashes when parsing the `SETUP_ENVIRONMENT` payload, specifically due to the `log_channel=1` (UART) setting.
+*   **Why it fits the evidence:**
+    *   v1.2.4 used `log_channel=2` (USB) and got *past* this step.
+    *   v1.3.4 uses `log_channel=1` (UART) and fails *at* this step.
+    *   If the DA tries to initialize UART logging before the `SETUP_ENV` handshake is fully complete, and the UART pins are floating or configured incorrectly in the device's UEFI/BootROM, the DA might hang or crash.
+    *   **Killer Counter-Evidence:** The *host* send of the 20-byte payload times out. If the DA crashed *after* receiving the command but *before* receiving the payload, the host write would time out. If the DA crashed *during* processing the payload, the host write might succeed (data buffered) but the *status read* would fail. The evidence says the **write** stalls. This implies the DA stopped **ACKing the endpoint** before the data was even received. A processing crash usually happens *after* reception. A USB stack crash happens *during* reception or setup.
+
+#### Rank 4: Android `bulkTransfer` Buffer/Alignment Issue (Hypothesis F)
+**Hypothesis:** The 20-byte payload is not aligned correctly, or Android's USB core is discarding it due to a DMA alignment issue, causing a NAK loop.
+*   **Why it fits the evidence:**
+    *   20 bytes is not a multiple of 64 (max packet for HS bulk) or 4 (common DMA alignment).
+    *   Low-end Android phones often have strict USB DMA alignment requirements.
+    *   **Counter-evidence:** The 12-byte header (payload length 0) works. The 12-byte header of the *next* packet works. Only the 20-byte payload fails. Why would 12 work and 20 fail? Usually, it's the exact opposite (smaller packets are more vulnerable to alignment bugs if not padded). However, if the DA is expecting a specific buffer size and the Android stack is fragmenting the 20-byte packet into URBs of 18+2, and the DA doesn't handle fragmented bulk transactions (rare, but possible in crappy DA code), it could wedge.
+
+#### Rank 5: DA Blocked on Unread IN Transfer (Hypothesis D)
+**Hypothesis:** The DA sends an unsolicited status or log message on the Bulk IN endpoint *immediately after* `SETUP_ENVIRONMENT` command, but *before* expecting the Parameters. The host does not read it. The DA's USB FIFO for IN fills up, halts the IN endpoint. On many USB controllers, if the IN endpoint halts/fills, the device-side driver may panic or halt the entire function to prevent data loss, taking the OUT endpoint down with it.
+*   **Why it fits:**
+    *   The instructions say: "Byte-identical to two working PC references."
+    *   **Crucial:** Do the PC references *never* read from the IN endpoint during this phase? If `mtkclient` or `Penumbra` has a background thread waiting for logs or status, and the App does *not*, this is the killer.
+    *   If the DA is configured to log to UART (`log_channel=1`), it *shouldn't* log to USB. But if the DA initializes the USB log channel *before* processing `SETUP_ENV` (because the previous state was USB log?), it might spit an error or banner.
+    *   **Supporting Evidence:** The `0xC0` sync was read. But after that, the host writes 3 packets and stalls. If the DA tried to send a log message after the 3rd packet's header, and the host didn't read, the IN FIFO might have backed up.
+
+---
+
+### 2. Host-Side Tests and Log Evidence
+
+| Rank | Hypothesis | Host-Side Change to Test | Log Evidence to Confirm/Kill |
+| :--- | :--- | :--- | :--- |
+| **1** | **Attach-Time Control Transfers** | **Remove ALL control transfers** (`CLEAR_FEATURE`, `SET_INTERFACE`) immediately after `0xC0`. Rely on the USB stack's natural behavior. The DA is already enumerated; just start writing. | **Confirm:** If the `SETUP_ENV` payload write succeeds (or fails later at HW params like v1.2.4), this was the cause. <br> **Kill:** If it still fails at `SETUP_ENV` payload with the exact same timeout, the issue is downstream (toggle/DA logic). |
+| **2** | **Data Toggle Desync** | **Force a Data Toggle Reset on the Host.** Before writing `SYNC`, attempt a 0-byte `bulkTransfer` write? No, that doesn't reset toggle. Instead, **Re-open the endpoint** if possible, or ensure the host kernel resets the toggle on interface re-enable. *Practical Test:* Add a delay of 100ms after `0xC0` to let the DA settle its toggle logic. | **Confirm:** If the failure shifts to a different packet or becomes intermittent, it's timing/toggle related. <br> **Kill:** If the failure is 100% deterministic at the 20-byte payload

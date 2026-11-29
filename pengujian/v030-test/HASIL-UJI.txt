@@ -1,0 +1,15 @@
+Uji offline konsolidasi Full Flash v0.30 — 27 Nov 2026
+Harness baru v030-test (TestMain.kt di folder ini) dikompilasi bersama
+FullFlashMethodLogic.kt PRODUKSI dengan kotlin-compiler-embeddable
+2.0.20 (JVM, tanpa Android), dijalankan sebagai TestMainKt.
+Hasil v030-test: 16/16 PASS — mengunci kontrak desain konsolidasi:
+tepat 3 metode, urutan kartu SCATTER/GROUP/UPGRADE, bawaan SCATTER,
+tepat satu label REKOMENDASI (Scatter), judul & tagline kartu persis.
+
+Semua harness lama dijalankan ulang melawan source produksi v0.30:
+brom-test 57/57, forcefastboot-test 19/19, upfw-test 25/25,
+lockbl-test 38/38, scatter-test 49/49, v027-test 59/59,
+v028-test 58/58 — total keseluruhan 321/321 PASS, 0 FAIL.
+Tidak ada harness yang perlu disesuaikan: perubahan v0.30 murni
+struktur UI (MainActivity) + satu file logika murni baru; logika
+ScatterLogic/GroupMethodLogic/UpFwLogic tidak disentuh.

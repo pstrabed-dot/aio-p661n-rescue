@@ -1,0 +1,34 @@
+HASIL UJI v1.3.3 — suite penuh pada tree final (28 Nov 2026)
+Runner: hidden_files/run-suite-v133.sh (21 harness lama) + v133-test standalone
+dengan perintah identik sesudah perbaikan sintaks harness-nya sendiri.
+
+TOTAL: 999 PASS / 0 FAIL (22 harness)
+  brom-test 57, forcefastboot-test 19, lockbl-test 38, scatter-test 49,
+  upfw-test 25, v027-test 59, v028-test 58, v030-test 16, v100-test 86,
+  v101-test 47, v110-test 60, v111-test 32, v120-test 32, v121-test 48,
+  v122-test 45, v123-test 29, v124-test 53, v125-test 25, v130-test 67,
+  v131-test 38, v132-test 50, v133-test 66 (50 warisan + 16 seksi F baru).
+
+Catatan format: brom/forcefastboot/lockbl/scatter/upfw/v027/v030 mengakhiri
+log dengan "SEMUA UJI LULUS"; v100/v101/v110/v111 memakai format
+"== <nama>: N PASS, 0 FAIL ==" sehingga kolom TOTAL runner kosong —
+bukan kegagalan; angka di atas dibaca dari baris akhir run.log masing-masing.
+
+Perubahan asersi lama yang DIUNGKAPKAN di v1.3.3:
+  - Pin versi 1.3.2/112 -> 1.3.3/113 di v125-test (R6), v130-test,
+    v131-test, v132-test (komentar pengungkap di tempat; pola sah
+    transisi rilis, semantik sama).
+  - v132-test: asersi urutan Kirim DA < Tes kini menunjuk
+    ExpandableSection("Tes BROM Read-Only") (Tes berubah komponen
+    di v1.3.3); asersi cabang advOpen kini memuat "tes".
+  Tidak ada asersi perilaku yang dilemahkan: backAction, deep link,
+  gerbang, protokol diasersikan identik.
+
+Proses: build pertama GAGAL kompilasi — clickable(interactionSource)
+di foundation versi ini wajib menyebut indication eksplisit;
+diperbaiki dengan indication = ripple() (M3 1.3.0) di dua titik
+(kartu alat Beranda + kartu hasil Cari), rebuild sukses.
+v133-test dua kali gagal KOMPILE karena ekspresi rantai
+"in ... until ... &&" dan indexOf dua-argumen yang menelan
+operator — harness diperbaiki (dipecah ke val perantara), produksi
+tidak berubah. Run akhirnya: 66/66.

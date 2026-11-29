@@ -1,0 +1,24 @@
+HASIL UJI v1310-test (rilis v1.3.10, 29 Nov 2026)
+==================================================
+Harness baru: 47 PASS / 0 FAIL (standalone + di suite penuh).
+Suite PENUH pohon final (run-suite-v1310.sh): 1348 PASS / 0 FAIL
+(28 harness; aritmetika: baseline v1.3.9 1301 + v1310 baru 47;
+nol hitungan harness lama yang berubah — yang berubah di
+harness lama hanya pin versi, lihat pengungkapan di STATUS.md
+seksi RILIS v1.3.10).
+
+Catatan proses (jujur):
+- Kompilasi pertama harness GAGAL: (1) FILESET v1310 kurang
+  BromReadOnlyLogic.kt (DaSessionLogic mereferensikannya lewat
+  DaChainLogic — pola pengungkapan yang sama dengan v125/v130
+  di v1.3.9); FILESET ditambah, bukan kegagalan uji.
+  (2) Alias enum di TestMain (val V = DaSessionLogic.
+  Da1ProbeVerdict) tidak sah di Kotlin — diganti import enum
+  langsung. Keduanya cacat harness, bukan produksi.
+- Satu asersi D dikoreksi saat pengembangan: pemeriksaan
+  "client tanpa fungsi probe" awalnya contains("da1Probe")
+  yang ikut menangkap komentar dok lastSendStatus (rujukan
+  dokumentasi yang sah ke DaSessionLogic.da1ProbeVerdict).
+  Dikoreksi menjadi regex definisi fungsi (fun\s+\w*[Pp]robe)
+  — maksud asersi (tidak ada fungsi probe baru di client)
+  dipertahankan persis.

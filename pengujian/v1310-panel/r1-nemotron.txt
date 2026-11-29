@@ -1,0 +1,5 @@
+B — 90% confidence.
+
+Strongest reason: The auth-file modulus is absent from 12 other MT6833 DA2 images that all contain the SLA handler strings (devc_set_remote_sec_policy, etc.). If it were the SLA verification key, the host would need that exact modulus to compute the OAEP-SHA256 challenge response; it would therefore have to appear in every SLA-capable DA. Its unique presence only in this DA/auth-file pair, coupled with its colocation with USR_RSA_VFY/version-check strings, shows it is an image-authentication key, not the SLA gate key.
+
+Discriminating offline test: Enumerate every 2048-bit RSA modulus in DA2 (e.g., by scanning for 0x00‖256-byte high-entropy blocks or parsing embedded ASN.1 structures), then map each modulus to the code that references it (via cross-references to the surrounding strings: “USR_RSA_VFY”/“image ver” vs. devc_set_remote_sec_policy/devc_get_dev_fw_info). The SLA flow requires a second, distinct modulus referenced by the SLA handlers.

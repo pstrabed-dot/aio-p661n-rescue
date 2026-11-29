@@ -1,0 +1,58 @@
+This panel analysis attacks the proposed v1.3.5 fix plan for the MediaTek XFlash DA (Download Agent) synchronization failure.
+
+### Executive Summary
+The transition from v1.2.4 (working) to v1.2.5 (broken) coincides exactly with the introduction of "USB cleanup" control transfers. In the brittle environment of MediaTek's DA1 (the first-stage loader), which is often a minimal stub running in SRAM, the USB stack is frequently non-standard or "polled." Injecting Control Transfers (`CLEAR_FEATURE`, `SET_INTERFACE`) into the Bulk pipe stream likely triggers a race condition or a state-machine crash in the DA's primitive USB implementation.
+
+---
+
+### Itemized Attack
+
+#### F1. Remove attach-time endpoint cleanup
+*   **Attack:** Is it possible that the Host and DA enter the session with mismatched Data Toggles (DATA0/DATA1), and removing the reset makes this worse?
+*   **Defense:** No. Evidence from `mtkclient` and `Penumbra` shows they do not perform these resets. In the Android USB Host API, `claimInterface()` typically initializes the host-side toggle. If the DA side resets its toggle to DATA0 upon receiving the `0xC0` sync byte, and the host is already at DATA0, they match. The app’s v1.2.5 "cleanup" was likely resetting the host to DATA0 *while the DA was busy*, causing the DA to miss the reset or stall.
+*   **Evidence of Success:** The log should show the first write (`0x00...0x55` SYNC_SIGNAL) succeeding immediately after the `0xC0` read, without the 2000ms hang seen in v1.2.5.
+*   **Verdict:** **KEEP.** This is the "Prime Directive." Do what the working reference code does.
+
+#### F2. Delete CLEAR_FEATURE recovery; Retry once with 100ms pause
+*   **Attack:** If the pipe is truly stalled (a STALL PID sent by the device), a plain `bulkTransfer` retry will fail indefinitely.
+*   **Defense:** In the DA1 phase, "stalls" are rarely protocol-level STALLs; they are usually hardware timeouts because the DA is re-initializing the EMMC/UFS or clock tree and stopped polling the USB hardware. A `CLEAR_FEATURE` recovery during this "deaf" period is "poison" because it adds a Control-EP0 request to a device that isn't even handling Bulk-OUT.
+*   **Evidence of Success:** If a retry succeeds, the log will show "Transfer 1 failed (timeout), Transfer 1-Retry succeeded." This proves the DA was merely "busy" and not "wedged."
+*   **Verdict:** **KEEP.**
+
+#### F3. Restore 5000ms timeout + 15s global deadline
+*   **Attack:** 5000ms is a long time for a synchronous UI thread.
+*   **Defense:** The DA1 is notoriously slow. It performs DRAM training and hardware fencing between these packets. v1.2.5’s 2000ms timeout was likely killing transfers that would have eventually completed. The 15s global deadline provides a safety net to ensure the app doesn't hang if the device has truly detached.
+*   **Evidence of Success:** Logs showing a write taking 2100ms and succeeding.
+*   **Verdict:** **KEEP.**
+
+#### F4. Add per-transfer timing to logs
+*   **Attack:** Adds slight overhead to the execution.
+*   **Defense:** The overhead is negligible (microseconds) compared to the USB latency (milliseconds). Without this, we cannot distinguish between "Host rejected the packet" and "Device ignored the packet."
+*   **Evidence of Success:** Log entry: `OUT [Header: 12 bytes] [OK] (4ms)`.
+*   **Verdict:** **KEEP.**
+
+#### F5. Do NOT merge header+payload writes
+*   **Attack:** This is the most controversial. On some Android Linux kernels, two small `bulkTransfer` calls result in two distinct USB request blocks (URBs). If the DA’s DMA is expecting a single contiguous burst of 60 bytes (12 header + 48 payload), it might trigger a "short packet" interrupt after the first 12 bytes and fail to process the remaining 48.
+*   **Defense:** **Crucial Observation:** In v1.2.4, the `SETUP_ENVIRONMENT` packets (which are larger) were split and *worked*. Only the `SYNC` packet was merged. Since the references (mtkclient) use a split approach and they work on more restrictive Python/LibUSB stacks, splitting is the "safer" baseline.
+*   **Verdict:** **MODIFY.** Implement a **"Split with no-delay"** approach, but prepare a "Merged" fallback only if F1-F4 fail.
+
+---
+
+### The "Data-Toggle" Contingency
+If F1 (removing cleanup) results in a `result == -1` (I/O error) on the *very first* write, it confirms a Data Toggle mismatch that the Android Host API is not automatically resolving.
+
+**Additional Step (The "Soft Resync"):**
+If F1 fails, the only "legal" way to resync toggles in Android without a `CLEAR_FEATURE` or `device.reset()` is:
+1.  `usbConnection.releaseInterface(interface)`
+2.  `usbConnection.claimInterface(interface, true)`
+
+This forces the host controller to reset the toggle for that interface to DATA0. This should be placed *before* the DA session starts if, and only if, a previous session was unceremoniously terminated.
+
+### Final Verdict for v1.3.5
+1.  **F1 (Remove Cleanup):** **Essential.** (Likely the cause of the v1.2.5 regression).
+2.  **F2 (Remove Recovery):** **Essential.** (Stop poisoning the pipe).
+3.  **F3 (Timeout 5s):** **Essential.** (Account for DA DRAM training).
+4.  **F4 (Timing Logs):** **Essential.** (For diagnostics).
+5.  **F5 (Split Writes):** **Keep Split.** (Maintain parity with PC tools).
+
+**Prediction:** If F1 is implemented, the "wedge" will vanish. The DA was likely crashing because it received an asynchronous EP0 `SET_INTERFACE` request while it was in a tight polling loop for Bulk-OUT data.

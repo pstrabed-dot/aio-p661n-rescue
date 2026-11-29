@@ -1,0 +1,48 @@
+**Answer Q1 – What is most likely gating the flash‑ops?**  
+
+| Candidate | What the evidence says | Verdict |
+|-----------|------------------------|---------|
+| **A – handle_sla / SET_REMOTE_SEC_POLICY** | • After **BOOT_TO** the device reports **SLA_ENABLED_STATUS = 1** (SLA appears enabled).  <br>• All flash‑related commands (UPLOAD “PGPT”, READ_DATA, GET_PARTITION_TBL_CATA) immediately return **0xC0010003 = UNSUPPORTED_COMMAND**.  <br>• The only device‑control that works is the SLA query; the next logical security‑related control is **SET_REMOTE_SEC_POLICY**.  <br>• Both reference clients would send a *dummy* 256‑byte buffer because no matching RSA key is present.  If the device truly requires a valid signed challenge (i.e. it enforces SLA), the dummy will be rejected and the DA will stay in a “locked” state where flash commands are disabled.  <br>• The *reinit* informational GETs performed by mtkclient are pure information – they never change security state.  Penumbra works without them, so they are not a hard prerequisite for flash‑ops on any device that already passed the SLA step. | **Most plausible gate = A (handle_sla / SET_REMOTE_SEC_POLICY).**<br>Confidence ≈ 70 % (moderate‑high). |
+| B – mtkclient’s re‑init informational pass | • Re‑init consists only of read‑only GETs (RAM info, storage type, chip‑id, etc.).  <br>• Penumbra’s implementation omits this step entirely and still succeeds on devices that support it.  <br>• The failure we see is a *command‑unsupported* error, not a “unknown‑packet‑type” or “invalid‑parameter” error that would suggest a missing configuration value. | Unlikely to be the primary blocker. |
+| C – something else (e.g. missing GET_PACKET_LENGTH, USB endpoint state) | • GET_PACKET_LENGTH cannot be read at the DA2 stage, but the host simply falls back to the DA1 value – this is tolerated by both reference clients.  <br>• Re‑peating the DA1‑style sync at DA2 is explicitly refused (0xC0010003) and sometimes wedges the USB endpoint, indicating that the device is *already* in a different session state, not that it is missing a length field. | No direct evidence; possible secondary effect but not the main gating factor. |
+
+**Answer Q2 – Is the “read‑SLA → dummy‑SET → try reads” experiment the right next step?**  
+
+Yes.  It directly tests the hypothesis that the device is waiting for a successful SET_REMOTE_SEC_POLICY before it will accept any flash‑related device‑controls.
+
+| Observed outcome | What it tells us |
+|------------------|------------------|
+| **(i) Dummy SET accepted (status 0) + partition reads succeed** | The device does *not* require a real RSA signature; simply reporting SLA‑enabled and receiving any SET_REMOTE_SEC_POLICY is enough to unlock flash mode.  This would confirm that **A** is the gating point and that the dummy path works on this platform. |
+| **(ii) Dummy SET rejected (non‑zero status) + reads still 0xC0010003** | The device enforces SLA strictly – it expects a correctly signed challenge.  Because no matching public key exists, the dummy is rejected and the DA stays in a locked state, which explains the UNSUPPORTED_COMMAND responses.  This would also explain why the previous attempts (without any SET) failed. |
+| **(iii) Dummy SET rejected (non‑zero status) + reads *do* succeed** | Indicates that the SET_REMOTE_SEC_POLICY is *not* the gating factor; the device simply tolerates a failed auth attempt and proceeds.  In this case the failure must be caused by something else (e.g., missing re‑init GETs, or a required GET_PACKET_LENGTH handshake).  The experiment would steer us toward testing the informational re‑init sequence or the packet‑length query next. |
+
+In all cases you should **log** the exact status word returned by SET_REMOTE_SEC_POLICY (the 32‑bit code, not just “OK/FAIL”) and any USB‑stall or endpoint‑reset events that occur immediately after the command.
+
+**Answer Q3 – Ordering, risks and extra logging**  
+
+*Ordering constraints*  
+
+1. **SET_REMOTE_SEC_POLICY should be issued *before* any flash‑related device‑control** (UPLOAD, READ_DATA, GET_PARTITION_TBL_CATA).  Both reference implementations place the auth step right after BOOT_TO (mtkclient: after boot_to → get_sla_status → handle_sla; Penumbra: boot_to → handle_sla).  GET_PACKET_LENGTH is a *non‑essential* query; the reference clients either perform it *after* the auth step (Penumbra) or not at all (mtkclient).  Sending the dummy SET *after* you have already tried a flash command is too late – the device will have already refused the command.
+
+2. **GET_PACKET_LENGTH is not required for the flash commands themselves**; it is only used by the host to size future packets.  If the device cannot provide it, the host may fall back to the DA1‑derived length, which is what both reference clients do.  Therefore you can safely issue SET_REMOTE_SEC_POLICY first, then query GET_PACKET_LENGTH (optional) and finally attempt flash ops.
+
+*Potential for wedging / killing the session*  
+
+- In the observed failures, two out of three sessions that tried to repeat the DA1 sync *wedged the USB OUT endpoint* (the host saw no ACK and the endpoint stalled).  This is a known symptom of sending an unexpected command in the wrong session state (e.g., trying to re‑enter DA1 sync after the device has already committed to the DA2 “post‑boot” state).  A malformed or rejected SET_REMOTE_SEC_POLICY is *not* known to cause a wedge on other MediaTek devices, but the possibility cannot be excluded on a custom “AllInOne” DA.  
+
+- To avoid hanging the host, **set a short USB timeout (e.g., 500 ms) for the SET_REMOTE_SEC_POLICY transfer**, and if the endpoint stalls, issue a USB‑reset and start a fresh DA2 session (boot_to again).  Log the exact USB error code (STALL, TIMEOUT, etc.) in addition to the DA status word.
+
+*Additional logging that can make the decision decisive*  
+
+| What to log | Why it helps |
+|-------------|--------------|
+| Raw 32‑bit status returned by **SET_REMOTE_SEC_POLICY** (including the upper 16‑bit “module” code) | Distinguishes a plain “unsupported command” (0xC0010003) from a specific “auth‑failed” code (e.g., 0xC0020005). |
+| USB endpoint status after each control transfer (OK, STALL, TIMEOUT) | Detects the wedge condition that has already been observed on repeated sync attempts. |
+| Whether **GET_PACKET_LENGTH** succeeds after a successful SET_REMOTE_SEC_POLICY** (and the length value returned) | If the device only starts reporting a valid length after auth, this would point to the length query being a hidden gate. |
+| Any **device‑control GETs** that succeed *after* a successful SET_REMOTE_SEC_POLICY (e.g., RAM info, UFS info) | Confirms that the session has truly transitioned to the “post‑auth” state. |
+| The exact payload of the dummy 256‑byte buffer (all zeros) and its size field in the SET request | Some devices check the size field; a mismatch could cause a reject. |
+
+**Bottom line:**  
+- **Q1:** The most likely gate is the **handle_sla / SET_REMOTE_SEC_POLICY** step (≈70 % confidence).  
+- **Q2:** Yes – sending a dummy SET after reading SLA, logging its status, then trying reads is the correct next experiment.  The three possible outcomes map directly to the three hypotheses (auth required, auth not required, other gating).  
+- **Q3:** Issue the SET before any flash‑ops (GET_PACKET_LENGTH may follow).  A rejected SET is unlikely to permanently kill the DA2 session, but you should protect against USB stalls by using short time‑outs and be ready to reset the session.  Log the raw status, USB endpoint state, and any subsequent GET responses to obtain a decisive data point.

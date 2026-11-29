@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Perangkat USB yang dikenali aplikasi ini.
+     VID MediaTek = 0x0E8D (3725). Nilai di bawah ini desimal. -->
+<resources>
+    <!-- Preloader MediaTek: 0x0E8D / 0x2000 -->
+    <usb-device vendor-id="3725" product-id="8192" />
+    <!-- BROM MediaTek: 0x0E8D / 0x0003 (baru dideteksi & dicatat di Tahap 1) -->
+    <usb-device vendor-id="3725" product-id="3" />
+    <!-- Fastboot MediaTek: 0x0E8D / 0x201C -->
+    <usb-device vendor-id="3725" product-id="8220" />
+    <!-- Fastboot Google: 0x18D1 / 0xD00D -->
+    <usb-device vendor-id="6353" product-id="53261" />
+</resources>

@@ -1,0 +1,20 @@
+**Final Position: (A) SLA/DAA authentication key**
+
+**Confidence: 85%**
+
+### Analysis & Rebuttal
+
+**Address of Counter-Arguments:**
+The Round-1 defense of (B) relied heavily on the absence of this modulus in other MT6833 DAs. However, as noted in Counter-argument 1, the MTK security architecture (specifically within `mtkclient` and similar exploitation contexts) confirms that **SLA keys are often DA-specific.** The host-side tool iterates through its known "keyring" of moduli until it finds one that matches the specific DA being pushed. Therefore, the modulus's absence in 12 other images is not evidence against SLA; rather, it identifies this specific DA as belonging to a specific OEM/Security-version branch that requires this specific SLA identity.
+
+Furthermore, **New Fact 4** is the "smoking gun" against (B). If a modulus is an "image-verification key" embedded within a bootloader-stage binary, its primary architectural duty is to verify the integrity of the code it is bundled with (the DA itself) or the subsequent stage. Since the modulus fails to verify the 256-byte signature of the DA code across all standard RSA padding schemes (PKCS#1 v1.5 with various hashes), it is functionally excluded from the DA's own image-signing chain.
+
+**Address of New Fact 5:**
+The fact that the auth file's signature is not generated *by* this modulus, but rather *contains* this modulus, confirms this modulus is the **Public Key (N)** intended for the device to use as a reference. In an SLA flow, the device must already "know" the public key to verify the host’s response. Embedding it in the DA allows the device to validate the `auth` file provided by the host.
+
+### The Strongest Reason
+The modulus is a constituent component of the **MTK SV5 auth file**, an artifact whose sole purpose in the MediaTek ecosystem is to facilitate the **SLA (Secure Lock Authentication)** handshake. Because **Fact 4** proves this modulus does not verify the DA image's own signature, and the RSA-OAEP strings (Fact 3) are characteristic of the SLA policy-blob decryption protocol rather than standard image-signature verification, the modulus serves as the device-side reference for authenticating the host during the secure boot-bypass/tool-authentication flow.
+
+### The Settling Test
+**The "SLA-Challenge" Trace:**
+Run the DA image through a debugger or an instruction-level emulator (like Unicorn/QEMU) and trigger the **`SEND_AUTH` (0x11)** or **`GET_CHALLENGE` (0x12)** BROM/DA commands. If the execution path directs the 256-byte host response (the signed challenge) into an RSA-OAEP decryption routine that loads **this specific modulus (0xD6...61)** to validate the host's signature, it is definitively the SLA key.

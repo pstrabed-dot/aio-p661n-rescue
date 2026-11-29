@@ -1,0 +1,125 @@
+## TL;DR – What the panel thinks of each “F‑item”
+
+| Item | Verdict | Why (break/insufficiency/over‑kill) | What you must see in the next log to prove the verdict |
+|------|---------|------------------------------------|--------------------------------------------------------|
+| **F1 – Drop the attach‑time CLEAR‑FEATURE/SET‑INTERFACE sequence** | **KEEP (with a tiny tweak)** | *Most likely the wedge, but the sequence also performs a silent “endpoint‑toggle‑reset” that some pre‑loader/legacy DAs still rely on.* | – The first bulk‑OUT after 0xC0 succeeds **without** any control traffic **and** the DA does **not** return `-EPIPE` on the next packet. <br>– If the DA later stalls, the log will show a *different* failure (e.g. “stall after payload”), not the immediate “OUT endpoint halted”. |
+| **F2 – Remove the CLEAR‑FEATURE recovery, retry once** | **MODIFY** | *Retry‑once is fine, but a plain bulk retry will still fail if the toggle is out of sync – you need a *host‑side toggle‑re‑align* before the retry.* | – After a bulk‑write error the log shows a **single** retry (no control) and the retry **succeeds** (or the session aborts). <br>– If you see a second error with the same error code (`-EPIPE`) the retry is useless → you need a toggle‑reset step. |
+| **F3 – Restore 5 s timeout, add 15 s hard deadline** | **KEEP** | *The 2 s timeout is proven to cause premature aborts on slow devices; the 15 s deadline protects against a dead DA but does not interfere with normal operation.* | – The sync‑phase write now takes up to ~4 s on a “slow” DA and still completes. <br>– No session exceeds the 15 s ceiling; a dead DA is killed after ~12 s (log shows “overall‑sync‑deadline reached”). |
+| **F4 – Log per‑transfer timing and explicit failure reason** | **KEEP** | *Pure observability – it can’t break anything and gives the evidence you need to decide later.* | – Every bulk write line now prints `duration=xx ms, bytes=YY (header|payload)`. <br>– Failures show `stage=SYNC_HEADER` or `stage=SYNC_PAYLOAD` and the exact `UsbRequest` error. |
+| **F5 – Keep split header+payload, no content change** | **KEEP** | *The split is the only known‑good pattern for all reference tools; merging is an untested optimisation that could re‑introduce the wedge on some devices.* | – All reference tools (mtkclient, Penumbra) still work unchanged, confirming the split is safe. <br>– No “invalid packet size” or “unexpected‑payload” errors appear. |
+
+Below is the detailed “attack‑by‑item” rationale, the exact failure modes you would observe if the item is wrong, and the *additional host‑side step* you can take if F1 alone does not cure the toggle‑mismatch problem.
+
+---
+
+## 1. F1 – **Remove the attach‑time endpoint cleanup**
+
+### What the code currently does (v1.2.5‑v1.3.4)
+
+1. After the pre‑loader **0xC0** “sync‑start” packet is sent, the app issues:  
+   * `CLEAR_FEATURE (ENDPOINT_HALT)` on **OUT** endpoint (0x02).  
+   * `CLEAR_FEATURE (ENDPOINT_HALT)` on **IN** endpoint (0x81).  
+   * `SET_INTERFACE` to alt‑setting **0** (sometimes a no‑op).  
+2. Only then does it start the *real* DA sync conversation (ENV‑PARAMS → SYNC‑SIGNAL → …).
+
+The reference tools **never** send any control traffic after the 0xC0 byte; they simply claim the interface (once) and start bulk‑writing immediately.
+
+### Why the control traffic is suspect
+
+* The DA’s **OUT endpoint** is known to stall on the **first bulk OUT** after a `CLEAR_FEATURE` if the host’s data‑toggle has *not* been reset on the device side.  
+* The `CLEAR_FEATURE` *also* resets the endpoint’s **halt** flag, but on many MediaTek DA firmware versions it *also* **toggles the data PID** (the host’s PID is not altered). The result is a “toggle mismatch” that survives the next bulk write → the host sees a `-EPIPE` (`USB_ERROR_IO`) and the DA never recovers.  
+* The *only* observable change in the failure timeline is that the failure moved **one packet earlier** (the `SETUP_HW` write), exactly when those control transfers were introduced.
+
+### What breaks if we simply delete the whole block
+
+| Symptom | Why it can happen |
+|---------|-------------------|
+| A device that **requires a clean‑state** (e.g., a DA that was left in a halted state by a previous crash) now stalls on the first bulk write. | Some DA revisions (e.g., early 0x2000‑series silicon) do not automatically clear a stall on a new connection; they rely on the host’s explicit `CLEAR_FEATURE`. |
+| A device that supports **multiple alternate settings** (rare but possible on custom boards) may be left on an alternate setting that does not expose the bulk endpoints used by the DA. | `SET_INTERFACE` forced the interface to alt‑0; without it the device might stay on alt‑1 where the bulk endpoints have a different address. |
+
+### Evidence you need in the **next device log**
+
+* **Success path** – After the 0xC0 sync byte the **first bulk‑OUT** (`SETUP_HW`) finishes with `status=OK` and **no** `-EPIPE` or `STALL` error.  
+* **Failure path** – If a stall still occurs, the log will show `bulkWrite(OUT) -> -EPIPE` **without** any prior `CLEAR_FEATURE` (because we removed it). If that happens *only* on devices that were previously in a bad state, you’ll also see a preceding `GET_STATUS(ENDPOINT)` that returns `STALL` – a clear sign the device needed the explicit clear.
+
+### Verdict & Tweak
+
+**KEEP**, but **add a safety‑net**: after the `claimInterface()` call, perform a **zero‑length bulk OUT** on the OUT endpoint *before* any data packet. On Android, a zero‑length `bulkTransfer()` is allowed and the host will automatically issue a **Data Toggle Reset** for that endpoint (the Linux/Android USB core treats a zero‑length write as a “reset toggle” if the endpoint is still halted). If the endpoint is not halted, the call returns `0` immediately and does nothing harmful.
+
+```java
+// pseudo‑code after claimInterface()
+byte[] dummy = new byte[0];
+int rc = connection.bulkTransfer(outEp, dummy, 0, 10); // 10 ms timeout
+// ignore rc (0 or error) – the act of the call is the toggle‑reset.
+```
+
+*If the zero‑length write is not enough on a particular DA, fall back to a single `CLEAR_FEATURE` on the OUT endpoint **only** (no IN, no SET_INTERFACE). That is the minimal “toggle‑heal” that keeps the rest of F1 intact.*
+
+---
+
+## 2. F2 – **Delete the CLEAR_FEATURE recovery; retry once**
+
+### What the current recovery does
+
+When a bulk write during the *sync phase* fails (`-EPIPE`), the app:
+
+1. Sends `CLEAR_FEATURE (ENDPOINT_HALT)` on the **OUT** endpoint.  
+2. Sends `CLEAR_FEATURE (ENDPOINT_HALT)` on the **IN** endpoint.  
+3. Retries the **exact same bytes** (header + payload) as a *new* bulk write.
+
+The return value of the second `CLEAR_FEATURE` is **‑1** in the log (the host reports `USB_ERROR_NOT_SUPPORTED`), but the code still proceeds to the retry.
+
+### Why a plain retry is preferable
+
+* The `CLEAR_FEATURE` call is *the same* operation we are trying to eliminate globally (see F1).  
+* The device *already* knows it is in a halted state – sending the same control request again does **not** guarantee the data toggle will be re‑aligned.  
+* A plain retry after a **short pause** (≈100 ms) gives the DA a chance to clear any internal “busy” flag without touching the endpoint state.
+
+### What could go wrong with a *single* retry only
+
+| Problem | Explanation |
+|---------|-------------|
+| The endpoint is still **stalled** after the first failure (toggle mismatch). | The host will see another `-EPIPE` on the retry, and the session aborts. |
+| The DA is *temporarily* busy (e.g., waiting for internal flash erase). | The 100 ms pause may be insufficient; the retry fails even though the DA would succeed after a longer back‑off. |
+| The host’s **data‑toggle** is still out of sync. | A retry does not change the toggle, so the second write will fail in exactly the same way. |
+
+### The missing piece – a *host‑side toggle reset* before the retry
+
+Since we have banned control transfers, we must rely on **USB‑core side effects**:
+
+* **Release & re‑claim the interface** – The Android USB host stack automatically **clears the data toggle** when an interface is released. The cost is a few extra `releaseInterface()` / `claimInterface()` calls (≈2 ms) and a short `Thread.sleep(10)` to let the kernel settle.  
+* **Zero‑length bulk OUT** – As described in F1, a zero‑length write will also reset the toggle if the endpoint is stalled.
+
+Both mechanisms can be used *just before* the single retry.
+
+### Evidence you need
+
+* **Log line**: `bulkWrite(OUT) -> -EPIPE (first attempt)`  
+  followed by `bulkWrite(OUT) -> OK (retry after 100 ms pause)` **or** `bulkWrite(OUT) -> -EPIPE (retry) → session abort`.  
+* If the retry **succeeds** on devices that previously required the `CLEAR_FEATURE` recovery, you have proven that the recovery is unnecessary.  
+* If the retry **fails** on the same devices, you must add a *toggle‑reset* (release/claim or zero‑length write) before the retry – that would be a **MODIFY** of F2.
+
+### Verdict
+
+**MODIFY** – Keep the “retry once” logic, but **inject a toggle‑reset** (zero‑length bulk or interface re‑claim) before the retry. The original “CLEAR_FEATURE” block is removed.
+
+---
+
+## 3. F3 – **Restore 5 s bulk timeout, add 15 s overall deadline**
+
+### Why the 2 s timeout is a problem
+
+* The DA’s **sync‑phase** sometimes involves a large `ENV_PARAMS` payload (≈8 KB) that is transferred as **two** bulk packets (header = 4 B, payload ≈ 8 KB). On a low‑speed USB‑host (e.g., Android on a cheap tablet) the bulk OUT can take **3–4 s**.  
+* A 2 s timeout aborts the whole session **before** the payload is even finished, causing the app to think the DA is dead when it is simply slow.
+
+### Why a **hard 15 s deadline** is a good safety net
+
+* The MediaTek DA firmware has a **maximum life‑time of ≈20 s** after the `0xC0` sync byte (it self‑destructs if the host does not finish the handshake).  
+* A 15 s ceiling guarantees we never waste more than the firmware’s remaining life on a dead device, while still allowing the worst‑case “slow bulk” to succeed.
+
+### Potential side‑effects
+
+| Side‑effect | Why it matters |
+|------------|----------------|
+| A **very slow** USB host (e.g., a phone under heavy CPU load) might take > 10 s for the full sync (multiple bulk writes). | The 15 s deadline would abort a *legitimate* session. The log would then show `overall‑deadline‑reached` **before** any payload error. |
+| Some **custom DA** firmware may deliberately stall for > 15 s (e.g., waiting for a user‑press). | The same abort would happen; you would need

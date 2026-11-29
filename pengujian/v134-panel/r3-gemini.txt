@@ -1,0 +1,37 @@
+This review targets the AIO P661N Rescue v1.3.4 changes for performance, correctness, and Material 3 adherence on low-end devices.
+
+### 1. Navigation & Manifest
+**Correct.** Removing the Search destination and associated `BringIntoViewRequester` logic simplifies the state machine and reduces memory overhead on low-end hosts.
+
+### 2. Reconstructed Components
+*   **Anim & pressShrink:** **Correct.** Standard implementation.
+*   **NavButton (Bug - Compile Level):** Inside `graphicsLayer`, the property `scale` does not exist. 
+    *   **Fix:** Use `scaleX = pressScale` and `scaleY = pressScale`.
+*   **NavButton (Performance):** You are calling `animateColorAsState` on a static `charcoal` color. On low-end devices, running a 260ms animation every time this component recomposes (or even just initializing the animation state for a constant) is a waste of CPU cycles.
+    *   **Fix:** Pass `charcoal` directly to the `Surface` color parameter unless the color actually changes based on the `selected` state.
+*   **NavButton (Visuals):** The `iconPop` logic is well-reconstructed; the scale math ($0.88 \to 1.12$) provides a clear tactile distinction between unselected and selected states.
+*   **ExpandableSection:** **Correct.** Standard `AnimatedVisibility` usage.
+
+### 3. Softness & BROM Hierarchy
+**Correct.** 20dp radius creates a consistent M3 "Medium" container feel. Switching the BROM button to `FilledTonalButton` correctly establishes visual hierarchy by reserving the high-contrast "Error" fill for the critical "Kirim DA" action.
+
+### 4. Share Logic
+**Correct.** 
+*   **Privacy:** Since `LogMaskLogic.buildExport` is used for both file export and text sharing, there is no privacy regression. 
+*   **Thread Safety:** Performing the build on `Dispatchers.IO` before firing the Intent is correct to prevent UI jank on low-end hardware.
+
+### 5. DA Memory (Behavioral Risk)
+**Risk:** When loading the "Last DA" via `saveRecent`, simply having the URI is insufficient after a device reboot. 
+*   **Bug:** If `takePersistableUriPermission` was not called specifically on the `Uri` returned by the original `ActivityResult`, the `OutlinedButton` will throw a `SecurityException` when attempting to read bytes after a cold boot.
+*   **Fix:** Ensure the initial file picker logic includes `contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)`. The logic to clear the entry on read failure is a good fallback.
+
+### 6. Empty State & About Screen
+**Correct.** Reconstructing the `AboutScreen` using `SingleChoiceSegmentedButtonRow` is the correct Material 3 implementation for theme selection.
+
+---
+
+### Summary of Answers
+*   **(a) InteractionSource:** Yes, passing it to M3 `Surface` correctly propagates press interactions to `collectIsPressedAsState`.
+*   **(b) State-loss:** No state loss, but high risk of `SecurityException` if persistable permissions aren't handled during the *write* phase of the URI.
+*   **(c) Privacy:** Masking is identical to the file path; no regression.
+*   **(d) Deviations:** The `graphicsLayer` property naming (`scale` vs `scaleX/Y`) and the redundant color animation are the only deviations.

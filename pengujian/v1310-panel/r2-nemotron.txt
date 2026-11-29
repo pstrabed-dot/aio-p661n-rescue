@@ -1,0 +1,8 @@
+**Final choice: (A) SLA key**  
+**Confidence: 88%**
+
+**Single strongest reason:**  
+Fact 4 definitively eliminates the standard DA-image-verification role (the modulus cannot verify the DA’s own PKCS#1 v1.5 signature). Counter-argument 1 then explains the “missing from other DAs” observation: the SLA key is *per-DA by design*, so each DA carries its own modulus. The remaining evidence (auth file’s SLA purpose, generic OAEP strings, auth file not signed by this modulus) is fully consistent with the modulus being the DA-embedded SLA public key used to verify the host’s challenge response.
+
+**One offline/device test that would settle it:**  
+**Offline:** Look up this exact modulus in mtkclient’s keyring (or the OEM’s DA-key database). If it appears as the `(n, d)` pair tagged for *this specific DA variant* under the SLA keys, (A) is confirmed; if it appears as an image-verification key for any payload, (B) or (C) gains ground. This directly tests the per-DA keyed design claimed in counter-argument 1.

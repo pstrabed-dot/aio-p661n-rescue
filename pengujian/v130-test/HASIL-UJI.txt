@@ -1,0 +1,33 @@
+HASIL UJI v130-test (rilis v1.3.0) — dijalankan 28 Nov 2026
+============================================================
+v130-test: 67 PASS / 0 FAIL (SEMUA UJI LULUS).
+
+Isi: A AppNavLogic (destinasi/alat/indeks fitur/pencarian/mode
+tema), B LogMaskLogic format laporan asli (SOC ID & ME ID byte
+terpisah spasi kini ter-mask — perbaikan audit C-B1), C parseGpt
+overflow entrySize (C-B2), D UpFwLogic DONT_CARE sesudah potongan
+penuh persis (C-B6), E lapisan protokol tulis DA (WriteCmd
+terpisah dari allowlist umum; checksum aditif + triplet potongan
+persis fixture acuan bedah scope-2; normalisasi SDMMC -> 1; nama
+status baru; UFS V2 200 byte), F ikatan source (penanda M3,
+warisan fungsional, versi 1.3.0/110, status ekor kedua bootToDa2,
+gerbang tahap DA2 metode tulis).
+
+Dua asersi harness v130 sendiri dikoreksi saat pengembangan
+(bukan produksi): (1) syarat "tiap alat >= 3 fitur" salah —
+indeks memang FORCE=1, FLASHER=6, BROM=12; diganti minimum per
+alat sesuai desain. (2) ekspektasi sisa mask "CD EF" salah —
+maskTail menyisakan tepat 4 karakter ("D EF"); diganti sesuai
+semantik masker.
+
+SUITE PENUH (run-suite-v130.sh, pohon final): 845 PASS / 0 FAIL
+dari 19 harness = 778 baseline v1.2.5 utuh + 67 baru.
+Per harness: brom 57, forcefastboot 19, lockbl 38, scatter 49,
+upfw 25, v027 59, v028 58, v030 16, v100 86, v101 47, v110 60,
+v111 32, v120 32, v121 48, v122 45, v123 29, v124 53, v125 25,
+v130 67.
+
+Satu-satunya perubahan asersi lama di bundel ini: v125-test R6
+pin versi 1.2.5/109 -> 1.3.0/110 (DIPERBARUI mengikuti rilis,
+ditandai di tempat; semantik asersi sama). Tidak ada asersi
+perilaku yang dibalik.

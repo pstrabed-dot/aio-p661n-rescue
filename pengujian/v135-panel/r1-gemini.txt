@@ -1,0 +1,53 @@
+This analysis is based on the regression between App v1.2.4 and v1.3.4, where the failure moved **earlier** in the sequence following the introduction of explicit USB state management (Control Transfers) and more aggressive packet fragmentation.
+
+### 1. Ranked Root-Cause Hypotheses
+
+| Rank | Hypothesis | Supporting Observation | Killing Observation |
+| :--- | :--- | :--- | :--- |
+| **1** | **Control Transfer Interference (The "Fragile Stack" Theory)** | v1.2.4 (no control transfers) reached `SETUP_HW_INIT_PARAMS`. v1.3.4 (with `SET_INTERFACE`/`CLEAR_FEATURE`) fails at `EnvParams`. | N/A (This is the strongest correlation). |
+| **2** | **USB Data-Toggle Desync via `SET_INTERFACE`** | `SET_INTERFACE` resets toggles on the host side. If the DA (which just booted) doesn't expect a reset or handles the Control Request incorrectly, the next OUT packet is ignored/NAKed. | `0xC0` read succeeds (IN works), but OUT wedges later. However, toggles are per-endpoint. |
+| **3** | **Packetization/DMA Underrun (Split Writes)** | v1.2.4 merged SYNC (16 bytes) and worked. v1.3.4 splits into 12+4 and 12+20. The DA's DMA might expect the payload in the same URB as the header. | v1.3.4 successfully sends the SYNC (12) + SYNC (4) and the Env Header (12). Only the Env Payload (20) fails. |
+| **4** | **Host-Side Timeout + Recovery Poisoning** | v1.3.4 shortened timeout to 2s. If the DA was busy (e.g., initializing UART for `log_channel=1`), the host's `CLEAR_FEATURE` recovery on a busy pipe likely crashed the DA's USB ISR. | v1.2.4 had 5s and still eventually failed at the next step, suggesting 2s isn't the *only* issue. |
+| **5** | **Watchdog/Keep-Alive (The 20s Death)** | The DA detaches at T+20s consistently regardless of activity. This indicates a hardware/firmware watchdog. | This explains the death, but not the OUT-endpoint wedge (NAK-ing) occurring at T+5s. |
+
+---
+
+### 2. Analysis and Test/Fix Proposals
+
+#### Cause A: Control Transfer Interference (`SET_INTERFACE` / `CLEAR_FEATURE`)
+**Reasoning:** Many MediaTek DAs use a primitive, poll-based USB stack. Sending a `SET_INTERFACE` or `CLEAR_FEATURE` while the DA is in its "XFlash Sync Loop" can trigger a stack re-initialization or an interrupt-handler state that the DA is not programmed to exit. The fact that `CLEAR_FEATURE` returned -1 during recovery proves the DA's Control Endpoint handler has died.
+*   **Fix:** Remove all `SET_INTERFACE` and `CLEAR_FEATURE` calls between `0xC0` and the SYNC sequence. Follow the PC reference: just start writing Bulk.
+*   **Confirmation:** If the OUT-wedge moves back to `SETUP_HW_INIT_PARAMS` or passes entirely, this was the cause.
+
+#### Cause B: Packetization (Single vs. Split `bulkTransfer`)
+**Reasoning:** Android’s `bulkTransfer` translates to a single synchronous URB. Writing 12 bytes (Header) then 20 bytes (Payload) results in two distinct USB packets (or sequences of packets) with an EOT (End of Transfer) in between. If the MT6833 DA logic uses a DMA length trigger based on the 12-byte header's `length` field, it may "hang" if the payload isn't part of the same transaction buffer.
+*   **Fix:** Merge the 12-byte header and N-byte payload into a single `byte[]` and send via one `bulkTransfer` call.
+*   **Confirmation:** If the 20-byte `EnvParams` payload is accepted immediately, this is confirmed.
+
+#### Cause C: Data-Toggle Mismatch (Android Host API)
+**Reasoning:** The Preloader and DA are technically different firmware stages. When the DA jumps, the host's toggle for the OUT endpoint might be `1`, but the DA stack resets it to `0`. Android's `UsbDeviceConnection` does not always reset toggles cleanly unless the device is re-enumerated.
+*   **Fix:** If (and only if) removing Control Transfers doesn't work, perform a single `CLEAR_FEATURE(ENDPOINT_HALT)` on the OUT endpoint *immediately* after the `0xC0` read, but *before* the first SYNC write, to force both sides to toggle `0`.
+*   **Confirmation:** Log the toggle state or observe if the very first SYNC write (12 bytes) NAKs.
+
+#### Cause D: The 20-Second Watchdog
+**Reasoning:** The DA is likely waiting for a specific "Security/Handshake" or "Keep-Alive" that isn't happening, or it's timing out because the `log_channel=1` (UART) is blocking because the UART buffer is full (no one is reading the physical TX pin).
+*   **Fix:** Revert `log_channel` to `0` (None) or `2` (USB) if the protocol supports it, but more importantly, ensure the `SETUP_ENVIRONMENT` and `SETUP_HW` happen within the first 5 seconds.
+*   **Confirmation:** DA stays alive past 20s once the SYNC conversation completes.
+
+---
+
+### 3. Proposed Minimal Fix Set (Next App Version)
+
+Ranked by ROI and evidence-based necessity:
+
+1.  **[CRITICAL] Eliminate "Attach-Time" Control Transfers:** Remove the `CLEAR_FEATURE` and `SET_INTERFACE` calls introduced in v1.2.5. The Preloader-to-DA transition on MediaTek does not require (and usually forbids) these if the connection is shared.
+2.  **[CRITICAL] Atomic Packet Writes:** Re-implement the merged buffer strategy.
+    *   `byte[] buffer = new byte[12 + payload.length];`
+    *   `System.arraycopy(header, 0, buffer, 0, 12);`
+    *   `System.arraycopy(payload, 0, buffer, 12, payload.length);`
+    *   `bulkTransfer(outEndpoint, buffer, buffer.length, 5000);`
+3.  **[HIGH] Increase Timeout:** Revert the 2000ms timeout to 5000ms. If the DA is performing internal eMMC/UFS fencing during `SETUP_ENVIRONMENT`, 2 seconds is insufficient on low-end hardware (Itel P55).
+4.  **[MEDIUM] Log Channel Reversion:** Set `log_channel = 0` (Disabled) to ensure the DA doesn't block on a UART TX stall.
+5.  **[RECOVERY STRATEGY] No-Op Recovery:** If a `bulkTransfer` returns -1, **do not** issue a Control Transfer (`CLEAR_FEATURE`). Instead, close the connection and prompt the user to force-restart. On this specific SoC, a wedged OUT endpoint is usually a DA crash that a Control Transfer cannot fix and only exacerbates.
+
+**Expected Outcome:** By merging the transfers and removing the interfering Control requests, the host will align with the `mtkclient` behavior that is known to work, bypassing the fragile state management of the MT6833 DA1 USB stack.

@@ -1,0 +1,61 @@
+Uji offline v1.2.1 — bundel perbaikan SEND_DA (F1–F3 dari
+bedah references/bedah-send-da-0x2000.md) + tambahan menu
+command (rename "Perintah" -> "command" + gerbang konfirmasi
+CommandGuardLogic) — 28 Nov 2026
+Harness: TestMain.kt (di folder ini) dikompilasi bersama
+DaInspectorLogic.kt + CommandGuardLogic.kt PRODUKSI v1.2.1
+yang sama (bukan tiruan) dengan kotlin-compiler-embeddable
+2.0.20 (JVM, tanpa Android), lalu dijalankan sebagai
+TestMainKt dengan argumen berkas NYATA:
+  args[0] = ~/workspace/rea-cases/da-diablosat/MT6833_2.bin
+  args[1] = source produksi BromClient.kt
+Hasil: 47/47 PASS, 0 FAIL (log mentah: out/run.log).
+
+Yang dibuktikan harness ini:
+- A1 oracle ekstraksi: parser produksi atas MT6833_2.bin
+  nyata -> tuple (addr 0x00200000, len 334360, sig_len 256),
+  offset 14812, entry hw 0x6833, sha256 payload DA1 =
+  df4640211d9212131a7fce484c7eb7a4eccbb3c12444b01889e0e34c9e4749c8.
+- A2 format log F2: baris hasil memuat "0x6833",
+  "334360 byte @0x00200000 (sig 256 byte)", "771152", dan
+  tidak ada sisa '%'.
+- A3 regresi aliran byte: aliran perangkat disimulasikan
+  (gema 3 parameter be32 + status u16 LE asli) direplikasi
+  operasi byte readStatus()/writeEcho32() produksi persis —
+  urutan LAMA menghasilkan status palsu 0x2000 (juga saat
+  status asli 0x1D0D), urutan BARU membaca status asli
+  (0x0000 dan 0x1D0D) dan mengonsumsi aliran sampai habis;
+  gema rusak ditolak. Catatan: BromClient terikat
+  android.hardware.usb sehingga I/O-nya tidak bisa
+  dijalankan di JVM — A3 mereplikasi urutan bacanya
+  byte-per-byte dan A4 mengikatnya ke source produksi.
+- A4 source: badan sendDaImage memakai writeEcho32( tepat
+  3x sebelum pernyataan status tahap parameter dan tidak
+  ada write(be32( tersisa; literal format F2 utuh satu
+  literal di source (bentuk lama "+ " hilang); jumpDa (F3)
+  membaca readStatus() sesudah gerbang matchesAddress dan
+  menuntut status ekor 0.
+- A5 klasifikasi CommandGuardLogic: set_active:a/b,
+  flashing lock, flashing unlock, erase (+berparameter),
+  format (+berparameter), wipe, -w, flash:boot DIGERBANG;
+  getvar:*, reboot, reboot-bootloader, reboot-recovery,
+  devices TIDAK; tidak peka huruf/spasi tepi; teks
+  peringatan slot menyebut "gagal boot"; judul+teks ada
+  untuk semua kategori digerbang dan null untuk yang aman;
+  GUARDED_EXACT_IDS utuh.
+
+Suite PENUH pada tree final v1.2.1 (semua harness
+dikompilasi ulang melawan source produksi final; runner:
+hidden_files/run-suite-v121.sh): brom 57, forcefastboot 19,
+lockbl 38, scatter 49, upfw 25, v027 59, v028 58, v030 16,
+v100 86, v101 46, v110 60, v111 32, v120 32, v121 47 —
+TOTAL 624 PASS / 0 FAIL.
+Catatan runner: (1) beberapa harness mencetak total dalam
+formatnya sendiri ("== vXXX-test: N PASS, 0 FAIL ==" /
+"TOTAL: N cek") sehingga ringkasan runner tidak selalu
+menangkap angkanya — angka di atas dihitung dari baris
+PASS/FAIL mentah tiap out/run.log. (2) Set berkas v100-test
+di runner v121 ditambah BromReadOnlyLogic.kt (ketergantungan
+LinecodeLogic sejak v1.1.0; run-suite-v120.sh di disk belum
+memuatnya walau HASIL-UJI v120 mencatat penambahannya) —
+hasil v100 tetap 86/86.

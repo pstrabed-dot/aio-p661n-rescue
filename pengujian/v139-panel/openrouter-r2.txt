@@ -1,0 +1,52 @@
+### FRICTION 1 — CATA Nuance
+**Position: Consistent with Theory (A). Does not weaken it; actively strengthens the "pre-auth security whitelist" model.**
+
+**Reasoning:**  
+The dispatcher behavior you are observing is exactly what a **pre-authentication security gate** looks like. `SLA_ENABLED_STATUS` (query: "is the gate locked?") is the *canonical* pre-auth command—it *must* be answerable without credentials, otherwise the host cannot decide which auth flow to execute. `GET_PARTITION_TBL_CATA` (query: "give me the partition map") is a **data-exfiltration** command. In a secure boot chain, partition topology (especially CATA, which describes the secure world layout) is classified as **sensitive metadata**. Returning `UNSUPPORTED_DEVCTRL` (0xC0010004) or `AUTH_FAIL` (0xC0010003) for CATA while answering SLA status is not a contradiction—it is the **enforcement of the security policy**. The dispatcher whitelist contains exactly one entry: `SLA_ENABLED_STATUS`. Theory (A) predicts this asymmetry; Theory (B) or a generic "DA2 broken" theory does not.
+
+**Verdict:** Theory (A) **confirmed**. The CATA failure is the expected behavior of a correctly implemented pre-auth gate.
+
+---
+
+### FRICTION 2 — GET_DEV_FW_INFO Before Dummy SET
+**Position: REJECT the proposal.**
+
+**Reasoning:**  
+1.  **Protocol Correctness:** `GET_DEV_FW_INFO` (Fetch Challenge) is semantically step 2 of the **mutual authentication handshake** (Host: "Give me nonce", DA: "Here is nonce", Host: "Sign it", DA: "Verify"). The dummy path (`SET_REMOTE_SEC_POLICY` with 256 zero bytes) is explicitly the **"I have no private key, please accept null credentials"** fallback. In the reference implementations (mtkclient `handle_sla`, Penumbra `sla_enable`), the fallback path **short-circuits the handshake entirely**. It never requests a challenge because it has nothing to sign. Injecting `GET_DEV_FW_INFO` creates a **protocol state violation**: you are asking for a challenge you have no intention of answering.
+2.  **Attack Surface / Wedge Risk:** If the DA2 dispatcher is stateful (tracks "challenge issued" -> "awaiting signature"), issuing `GET_DEV_FW_INFO` transitions the SLA state machine to `AWAITING_SIGNATURE`. Following it with a dummy `SET_REMOTE_SEC_POLICY` (which implies `SIGNATURE = 0`) may be treated as a **failed signature verification** rather than a "no-key fallback," potentially triggering lockout counters or permanent wedge.
+3.  **Experimental Hygiene:** The Round 1 plan is a **single-variable probe** (Variable: Does dummy SET unblock partition reads?). Adding a diagnostic `GET_DEV_FW_INFO` introduces a second variable (Variable: Does challenge fetch break the fallback path?). If the experiment fails, you cannot distinguish "dummy SET doesn't work" from "challenge fetch poisoned the session."
+
+**Verdict:** **Rejected.** Stick to the reference-implementation fallback flow: `SLA_STATUS` -> `SET_REMOTE_SEC_POLICY(dummy)`.
+
+---
+
+### FRICTION 3 — 500 ms USB Timeout for SET_REMOTE_SEC_POLICY
+**Position: REJECT the short timeout. Keep proven framing/timeouts (10s read / 5s write).**
+
+**Reasoning:**  
+1.  **Framing Identity is Decisive:** The DEVICE_CTRL transport framing (Ctrl Msg -> Status -> Subcmd -> Status -> Param -> Status) is **byte-identical** to the DA1 `SET_CHECKSUM_LEVEL` exchange that has **already succeeded** on this exact hardware/DA/host stack with standard timeouts. The USB bulk endpoints, max packet sizes, and host controller driver (xHCI) behavior are identical. Changing timeouts for a *subcommand payload change only* (checksum level bytes vs 256 zero bytes) is cargo-cult engineering.
+2.  **Wedge Etiology:** The historical wedges originated from `SETUP_ENVIRONMENT`—a **synchronization/conversation probe** (likely triggering DRAM init, watchdog config, or security engine boot). That is a **heavyweight asynchronous operation** on the DA side. `SET_REMOTE_SEC_POLICY` is a **lightweight synchronous verification** (memcmp RSA sig / check policy struct). There is no architectural reason for it to stall longer than a standard USB control transfer.
+3.  **Risk of False Negatives:** A 500 ms timeout on a USB bulk endpoint is **dangerously aggressive** for embedded targets. If the DA2 handler takes a cache miss, handles an interrupt, or simply processes the 256-byte memcmp in a slow loop (common in unoptimized boot ROM C code), the host will abort the transfer (`URB_SHORT_NOT_OK` / `ETIMEDOUT`), leaving the DA in an undefined half-received state—**creating the very wedge you fear**.
+4.  **Mitigation Exists:** The Round 1 plan already includes "attempt partition reads **regardless of auth outcome**." If the SET call times out or errors, the experiment proceeds to the read phase. The standard timeout simply ensures the host gives the DA every chance to reply *before* we declare the auth step dead.
+
+**Verdict:** **Rejected.** Use the proven 10s/5s timeouts. The short timeout solves a problem that doesn't exist (devctrl framing wedge) and creates a real one (premature abort on slow memcmp).
+
+---
+
+### FINAL Q1 VERDICT
+**Verdict: (A) handle_sla / SET_REMOTE_SEC_POLICY is the gate.**  
+**Confidence: 95%** (Up from 90%. Friction 1's CATA asymmetry is a strong positive predictor for the pre-auth whitelist model; Frictions 2 & 3 rejections remove experimental noise).
+
+### SHIP DECISION
+**YES. Ship the planned implementation as the next device experiment.**
+
+**Implementation Spec (Final):**
+1.  `DEVICE_CTRL` -> `SLA_ENABLED_STATUS` (Read).
+2.  If status != 0: `DEVICE_CTRL` -> `SET_REMOTE_SEC_POLICY` (Param: 256 zero bytes).
+    *   **Framing:** Standard DEVICE_CTRL sequence.
+    *   **Timeouts:** Standard (10s Rx / 5s Tx).
+    *   **No** `GET_DEV_FW_INFO`.
+3.  Log raw status bytes of SET response (success / 0xC0010003 / other).
+4.  **Immediately proceed** to `GET_PACKET_LENGTH` -> Partition Read attempts (GPT / UFS LUNs), **ignoring** the SET_REMOTE_SEC_POLICY result.
+
+This is the minimal, reference-faithful, single-variable probe required to validate Theory (A).

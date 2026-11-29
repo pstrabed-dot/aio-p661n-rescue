@@ -1,0 +1,5 @@
+1. **LIKELY, ~75% confidence.** The DA1 is 32-bit ARM, so the relevant protection pattern is P1 (ARM32). P1 is absent. P3 is an AArch64 sequence; its single occurrence in a 32-bit binary is almost certainly a coincidental data match, not a compiled mitigation. The build date (2025-02-11) is near public disclosure, but MediaTek’s fix deployment date for Transsion-customized V5 DAs is unknown. The hash check is enforced (expected), but the critical `boot_to` address validation remains unverified.
+
+2. **The P3 hit is a false positive / coincidental data match.** P3 is defined as an AArch64 instruction encoding (`stp x0, x1, [sp, #0x20]...`). In a verified 32-bit ARM DA1, it cannot represent executable mitigation code. The scanner’s “any pattern ⇒ not vulnerable” heuristic is unreliable when patterns are architecture-mismatched.
+
+3. **Static analysis of the `boot_to` command handler:** disassemble the `boot_to` dispatch in DA1 and check whether the host-supplied load address argument is used directly (vulnerable) or ignored/forced to `0x40000000` (patched). This single code inspection resolves applicability without any device interaction.

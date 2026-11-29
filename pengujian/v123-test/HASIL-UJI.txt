@@ -1,0 +1,29 @@
+HASIL UJI v123-test — regresi handshake v1.2.2 (banner "READY") + obat flush
+============================================================================
+Tanggal: 28 Nov 2026. Runner: hidden_files/run-suite-v123.sh (suite penuh 16 harness).
+
+v123-test: TOTAL: 29 PASS / 0 FAIL — SEMUA UJI LULUS
+Isi: R0 jangkar READY_BANNER produksi = ASCII "READY" (52 45 41 44 59);
+R1 skenario A (banner di kabel saat connect): logika v1.2.2 GAGAL 5/5 dengan
+byte per percobaan PERSIS log perangkat (52 45 41 44 59), logika v1.2.3 lolos
+percobaan 1; R2 skenario B (banner terlambat, tiba di tengah percobaan 1):
+v1.2.2 gagal 5/5 (byte sama), v1.2.3 lolos percobaan 2 lewat flush sela
+percobaan; R3 jalur bersih tanpa banner: kedua logika lolos percobaan 1;
+R4 regresi semantik RxFifo fase DA (subset inti S4 v122); SRC ikatan source
+(flushRxStale ada + rx.drain + bulkTransfer; handshake memanggilnya >= 2x,
+pertama sebelum loop; J2/J3/J4 utuh).
+
+Catatan model: draf awal harness menggemakan byte persiapan 0xA0 juga —
+itu menciptakan jeda gema satu byte yang tidak pernah terlihat di log
+perangkat mana pun; model dikoreksi (byte persiapan tanpa gema, konsisten
+dengan acuan mtkclient yang tak pernah membaca gema byte itu). Koreksi
+MODEL simulasi, bukan perubahan produksi; dua FAIL awal berasal dari sini
+dan hilang sesudah model dibetulkan. Tidak ada asersi harness lama yang
+dibalik di bundel ini.
+
+SUITE PENUH pada pohon final: 700 PASS / 0 FAIL
+(brom 57, forcefastboot 19, lockbl 38, scatter 49, upfw 25, v027 59,
+v028 58, v030 16, v100 86, v101 47, v110 60, v111 32, v120 32,
+v121 48, v122 45, v123 29). Format total antar-harness berbeda
+(harness lama mencetak "== <nama>: N PASS, 0 FAIL =="); angka diambil
+dari out/run.log masing-masing harness + hitungan baris FAIL = 0 semua.

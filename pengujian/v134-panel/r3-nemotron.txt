@@ -1,0 +1,27 @@
+**1. NAV** – Correct. Search removal is intentional; no stale deep-link refs remain.
+
+**2. RECONSTRUCTED COMPONENTS**  
+- `Anim` constants: correct.  
+- `Modifier.pressShrink`: correct *if* the passed `interactionSource` is the same one fed to a clickable parent (e.g., `Surface`).  
+- `NavButton`: **Bug** – `Surface(color = animateColorAsState(…, tween 260ms))` and `fillMix` (tween 180ms) introduce undocumented animations; the manifest says “rebuilt to documented constants” (only three springs). **Fix:** either document these tweens or replace with spring specs.  
+- `ExpandableSection`: correct.
+
+**3. SOFTNESS** – Correct.
+
+**4. BROM HIERARCHY** – Correct.
+
+**5. SHARE** – Correct. Sharing masked text via `ACTION_SEND` is equivalent to the file export; no privacy regression.
+
+**6. DA MEMORY** – **Potential state-loss bug**: `loadRecent` returns a URI string, but `takePersistableUriPermission` must be called *again* after process death (the persisted grant survives, but the app must re-declare it via `ContentResolver.takePersistableUriPermission(uri, flags)` before `openInputStream`). The change says “existing saveRecent/loadRecent (SharedPreferences + takePersistableUriPermission)” – if `loadRecent` doesn’t re-take the permission, the read will fail and the entry is cleared, losing the user’s DA. **Fix:** ensure `loadRecent` (or the button’s click handler) calls `takePersistableUriPermission` before reading.
+
+**7. EMPTY STATE** – Correct.
+
+**8. ABOUT SCREEN** – No diff shown; assume faithful.
+
+---
+
+### Focused Answers
+**(a)** Yes. `Surface(onClick, interactionSource)` emits `PressInteraction` to that source, so `collectIsPressedAsState` works.  
+**(b)** See #6 above – missing re-grant of persistable permission after process death causes silent failure and data loss.  
+**(c)** Acceptable. Masked text is identical to the file export; sharing via chooser does not increase exposure.  
+**(d)** Yes – `NavButton` adds two undocumented tweens (color 260 ms, fillMix 180 ms) while the manifest claims fidelity to the three spring constants only.

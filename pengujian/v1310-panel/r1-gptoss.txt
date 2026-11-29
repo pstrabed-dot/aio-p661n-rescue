@@ -1,0 +1,17 @@
+**Answer:** **(B) the modulus is an image/download‑verification key (the USR_RSA_VFY / version‑check cluster), not the SLA‑gate verification key.**  
+
+**Confidence:** **≈ 70 %**  
+
+**Strongest reason** – *contextual placement.*  
+The only region of the DA2 binary that contains the modulus is a data cluster whose neighbouring strings are explicitly about image handling and version checks (`USR_RSA_VFY`, “downloaded img ver … < otp ver …”, “hw ver check pass”, etc.). The same cluster does **not** appear in the other 12 MT6833 DA files, even though those files also contain the SLA‑handler strings (`devc_set_remote_sec_policy`, …). If the modulus were the public key that the device uses to verify the OAEP‑encoded challenge for the SLA gate, that key would be expected to be present in *every* DA that implements the SLA flow. Its absence from the other DA2 images therefore argues that it is unrelated to the SLA gate and instead belongs to the firmware‑image verification subsystem.  
+
+**One concrete offline test to discriminate the options**  
+
+1. **Collect a signed firmware image** (e.g., a `.img` or `.bin` that the DA is supposed to flash) that carries an RSA‑PKCS#1‑v1.5 signature block (the same format used by the “USR_RSA_VFY” code).  
+2. **Verify the signature** with the public modulus extracted from the DA2 at offset 0x646C4 (using the public exponent 65537 and the appropriate hash algorithm that the image‑verification code expects – typically SHA‑256).  
+
+*If the verification succeeds*, the modulus is being used for image verification → **Option B** is confirmed.  
+
+*If verification fails* (and a separate test with a captured legitimate `SET_REMOTE_SEC_POLICY` payload succeeds when verified against the same modulus), that would indicate the key is the SLA verification key → **Option A** (or C).  
+
+Thus a single offline RSA‑signature verification of a known‑good image payload is sufficient to decide which role the embedded modulus actually serves.

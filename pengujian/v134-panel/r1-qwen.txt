@@ -1,0 +1,35 @@
+### (a) Verdict: Option TWO
+
+Drop to two buttons (Home | Tentang). The current 3-button nav with a 16dp gap and 64dp squares creates visual clutter on a narrow low-end screen. Reducing to two buttons allows them to be larger (72dp), more tappable, and visually centered without the awkward "floating cluster" look. Search is redundant because users rarely "search" in a utility app with only ~10 distinct tools; they know what they did. Deep-link capability is preserved: tapping a tool card on Home expands the specific section (e.g., "Flash partition" or "Linecode Tahap 1") directly. The Log remains a global strip, avoiding duplicate navigation states. This maximizes the "fewest visible things" constraint.
+
+### (b) Refinements
+
+1. **Home "Contextual Quick Actions"**
+   Replace static tool cards with **one dominant primary button** that changes based on connection state. If disconnected: "Connect Device" (full width). If in Fastboot: "Start Flash". If in BROM: "Send DA". Remove the grid of cards.
+   *Simplicity Net:* -3 static cards, +1 dynamic CTA.
+   *Risk:* Logic for state detection must be robust to avoid flicker on low-end CPU.
+
+2. **LogPanel Soft Expansion**
+   Change the log strip from a rigid border to a gradient fade into the background. When expanded, use a bottom sheet behavior anchored to the nav bar (if nav is 2 buttons, sheet occupies center space) rather than a full-screen overlay.
+   *Simplicity Net:* -1 visual border line, +fluidity.
+   *Risk:* Bottom sheet on API 23+ may have slight lag; ensure `animateContentSize` is applied to height only, not width.
+
+3. **Tool Section "Default Open" Logic**
+   In Flasher/BROM, auto-expand the section relevant to the current mode once per session. E.g., if device enters BROM, expand "Kirim DA" automatically the first time. Subsequent taps collapse it.
+   *Simplicity Net:* -1 mandatory tap for common flow, +state tracking overhead (negligible).
+   *Risk:* User might not notice the auto-expansion; ensure a subtle "Recent" label appears briefly.
+
+4. **Button Hierarchy "Ghosting"**
+   For non-primary actions (e.g., "Disconnect", "Export Log"), use *tonal* style (semi-transparent fill) instead of outlined. Outlined buttons feel "sharp" and less soft. Tonal feels like part of the surface.
+   *Simplicity Net:* +visual softness, -visual weight.
+   *Risk:* Contrast on dark charcoal must remain WCAG AA compliant; test on OPPO A37f screen brightness.
+
+5. **Status Banner → Inline Chip**
+   Remove the distinct "Status Banner" card on Home. Integrate connection status as a small, non-intrusive chip *inside* the top app bar (right of title). This frees vertical space for the main CTA.
+   *Simplicity Net:* -1 card container, -1 tap to view status.
+   *Risk:* Top bar space is tight on small screens; chip text must truncate gracefully (e.g., "Connect...").
+
+6. **Empty State "Breathing"**
+   When no device is connected, show a single, large, high-quality illustration of a phone with a gentle, 2-second pulse animation (alpha 0.8→1.0→0.8, no scale) in the center of the empty space. No text other than "Menunggu perangkat..."
+   *Simplicity Net:* -3 lines of instruction text, +emotional reassurance.
+   *Risk:* Continuous animation on low-end GPU. Mitigate by running the pulse only when the app is in foreground and paused logic is active.

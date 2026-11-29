@@ -1,0 +1,52 @@
+Uji offline perbaikan v0.27 (audit total) — 27 Nov 2026
+Harness: TestMain.kt (di folder ini) dikompilasi bersama DaInspectorLogic.kt
++ GroupMethodLogic.kt + TargetCheckLogic.kt + FlashSession.kt PRODUKSI
+yang sama (bukan tiruan) dengan kotlin-compiler-embeddable 2.0.20
+(JVM, tanpa Android), lalu dijalankan sebagai TestMainKt.
+Hasil: 59/59 PASS, "SEMUA UJI LULUS".
+
+Bagian 1 — extractDa1 (perbaikan ①) terhadap berkas NYATA
+~/workspace/rea-cases/da-diablosat/MT6833_2.bin (771.152 byte):
+- kontainer v4, entri HW 0x6833; DA1 = region offset 14812,
+  panjang 334360, addr 0x00200000, sig 256 — angka yang sama dengan
+  bedah statis independen (python struct) atas berkas yang sama.
+- byte hasil PERSIS irisan berkas pada offset region; region DA2
+  (addr 0x40000000) tidak terpilih; MT6833_1.bin juga terekstrak wajar.
+- negatif: tecno.auth (GFH) -> null; byte acak -> null; kontainer
+  terpotong 200 byte -> null; alamat tanpa region -> null.
+
+Bagian 2 — odm/odm_dlkm di Metode Grup (perbaikan ②):
+- paket dengan odm: slotted 9, odmComplete=true, rencana 23 langkah
+  (odm_a/odm_b/odm_dlkm_a/odm_dlkm_b ada).
+- paket tanpa odm: slotted 7 inti, missingSlotted TETAP kosong
+  (paket TIDAK ditolak), plan.missingOdm=[odm, odm_dlkm], 19 langkah.
+- paket hanya odm: missingOdm=[odm_dlkm], langkah odm ada.
+
+Bagian 3 — gerbang Lock BL aturan odm (perbaikan ②):
+- sesi grup + odm lengkap -> lulus; sesi grup + odm kurang + tanpa
+  pernyataan -> tepat [ODM_UNVERIFIED], tidak lulus; + pernyataan
+  user -> lulus (jalur pernyataan); perilaku lama tanpa sesi grup
+  utuh; konstruksi LockGateState lama (tanpa field baru) utuh.
+
+Bagian 4 — parser getvar product (perbaikan ③):
+- "P661N"/"p661n"/"itel P661N-GL"/" P661N " -> MATCH;
+  "MT6833"/"k6833v1_64" -> MISMATCH; ""/null -> UNKNOWN;
+  baris log MISMATCH/UNKNOWN sesuai bunyi jujurnya.
+
+Bagian 5 — FlashSession round-trip berkas (perbaikan ④):
+- start/step/end/clear di berkas temp: urutan & status langkah
+  tercatat; tanpa END = terputus; start baru menimpa; baris rusak
+  di tengah dilewati tanpa merontokkan catatan.
+
+Harness lama (semua dijalankan ulang sesudah perubahan v0.27):
+- upfw-test 25/25 PASS (catatan: perlu folder /tmp/upfw-test ada;
+  kegagalan pertama murni FileNotFoundException jalur temp itu,
+  bukan logika — sesudah folder dibuat, SEMUA UJI LULUS).
+- lockbl-test 38/38 PASS (36 uji lama: 2 cek disesuaikan ke
+  spesifikasi v0.27 — set berslot kini 9 dengan odm opsional —
+  + uji missingOdm baru; sisanya tidak berubah).
+- forcefastboot-test 19/19 PASS.
+- scatter-test 49/49 PASS.
+- brom-test 57/57 PASS (DaInspectorLogic berubah aditif:
+  extractDa1 tidak mengubah jalur inspeksi lama).
+Total keseluruhan: 247 cek PASS, 0 FAIL.

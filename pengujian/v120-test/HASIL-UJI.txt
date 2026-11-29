@@ -1,0 +1,49 @@
+Uji offline v1.2.0 — bundel "Kirim DA via preloader" (gerbang
+Kirim DA klasik per tahap sesi + prasyarat T3a dari lompatan
+klasik) — 28 Nov 2026
+Harness: TestMain.kt (di folder ini) dikompilasi bersama
+LinecodeLogic.kt + BromReadOnlyLogic.kt + DaPatchLogic.kt +
+DaInspectorLogic.kt PRODUKSI v1.2.0 yang sama (bukan tiruan)
+dengan kotlin-compiler-embeddable 2.0.20 (JVM, tanpa Android),
+lalu dijalankan sebagai TestMainKt dengan argumen berkas NYATA:
+  args[0] = ~/workspace/rea-cases/da-diablosat/MT6833_2.bin
+  args[1] = ~/workspace/rea-cases/da-diablosat/MT6833_1.bin
+Hasil: 32/32 PASS, 0 FAIL (log mentah: out/run.log).
+
+Yang dibuktikan harness ini (matriks gerbang brief v1.2.0):
+- (g) Ikatan hash: konstanta terpin persis fd05df0a…; berkas
+  MT6833_2.bin NYATA cocok, MT6833_1.bin nyata tidak; digest
+  streaming per potongan 64 KiB == hash utuh == nilai terpin
+  (pemeriksaan atas SELURUH isi kontainer); potongan awalan
+  berkas terpin TIDAK lolos (bukan cek parsial).
+- (a) PRELOADER + DA terpin -> classicDaVerdict ALLOWED,
+  canSendClassicDa true.
+- (b) PRELOADER + DA lain -> PRELOADER_PINNED_ONLY,
+  canSendClassicDa false.
+- (c) BROM: aturan lama persis — file mana pun ALLOWED; tanpa
+  file NO_FILE; handshake belum OK NO_SESSION; stage null /
+  DA_MODE NO_SESSION; preloader tanpa file NO_FILE (file dicek
+  sebelum hash); preloader handshake belum OK NO_SESSION.
+- (d) PRELOADER tidak membuka Linecode: unlockHwCodeForT1
+  (PRELOADER, 0x989) = null; canRunT1 dari bacaan preloader
+  false; sesudah lompatan klasik pun canRunT2 &
+  canSendDaInLadder tetap false.
+- (e) Lompatan klasik membuka T3a: canRunT3a true sesudah
+  onClassicDaJumped; terkunci lagi sesudah T3a lolos; putus
+  sesi DA membuat T3a bisa diulang dari lompatan klasik yang
+  sama (classicDaJumped bertahan, seperti daJumped).
+- (f) T3b tetap khusus tangga: jalur klasik + T3a lolos ->
+  canRunT3b false & canBackup false (canRunT3b kini menuntut
+  t2Passed secara struktural); regresi jalur tangga penuh
+  (T1->T2->daJumped->T3a) tetap membuka T3b & Backup; putus
+  BROM menggugurkan semuanya termasuk classicDaJumped.
+
+Suite PENUH pada tree final v1.2.0 (semua harness dikompilasi
+ulang melawan source produksi final; runner:
+hidden_files/run-suite-v120.sh): brom 57, forcefastboot 19,
+lockbl 38, scatter 49, upfw 25, v027 59, v028 58, v030 16,
+v100 86, v101 46, v110 60, v111 32, v120 32 — TOTAL 577 PASS /
+0 FAIL.
+Catatan runner: set berkas v100-test ditambah BromReadOnlyLogic.kt
+(ketergantungan yang masuk sejak v1.1.0 lewat unlockHwCodeForT1;
+HASIL-UJI v100 asli mencatat set era v1.0) — hasilnya 86/86.

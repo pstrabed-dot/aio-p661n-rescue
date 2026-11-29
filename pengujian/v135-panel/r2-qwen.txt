@@ -1,0 +1,95 @@
+This is a critical intervention for the MediaTek XFlash DA workflow. The previous consensus was strong, but the specific implementation details in this "Consolidated Fix Plan" contain significant logical traps and misunderstandings of USB transaction ordering.
+
+Here is the attack on the v1.3.5 plan, item by item, followed by the specific verdicts and the solution to the Data Toggle dilemma.
+
+### Item-by-Item Attack
+
+#### F1. Remove attach-time cleanup (CLEAR_FEATURE/SET_INTERFACE)
+**Attack:**
+This is the **correct** primary fix, but the reasoning in the prompt ("exactly like the references") is slightly misleading regarding *why* it works. The issue isn't just that references don't do it; it's that the DA (Download Agent) firmware in the preloader/DA state is a minimal, stateless-state machine. It does not implement the standard USB Control Endpoint (EP0) handlers for `CLEAR_FEATURE` or `SET_INTERFACE` in the way a standard Android device does.
+*   **What breaks:** If you actually *send* `CLEAR_FEATURE` to a DA that doesn't expect it, the DA might interpret the SETUP packet as the start of a bulk operation or simply ignore it. However, the *host* side waits for a Status Stage ACK. If the DA is in a weird state to begin with, this wait causes the timeout that eats into your 2000ms window.
+*   **Insufficiency:** If the DA is already wedged (stalled) *before* the 0xC0 sync, removing the cleanup doesn't fix the wedge. But per the consensus, the failure moved *earlier* (from SETUap_HW to EnvParams) only when cleanup was added. This implies the cleanup itself is causing the wedge or exposing a timing race. Removing it restores the v1.2.4 behavior.
+*   **Evidence:** In the next log, we should see the `0xC0` sync byte written successfully, followed immediately by the `SETUP_ENVIRONMENT` header. If the DA is still stalled, the failure will occur at the *first* bulk write, not during a control transfer.
+
+**Verdict: KEEP.** This is the single most important change. The "fresh connection" path for PID 0x2001 is a different driver mode (standard USB device) and likely *does* support EP0 control transfers, so keeping cleanup there is safe and correct.
+
+#### F2. Delete CLEAR_FEATURE recovery; retry once after 100ms
+**Attack:**
+This is **dangerous** and likely **insufficient**.
+*   **What breaks:** If the DA endpoint is in a NAK (Not Acknowledge) state because it's busy (e.g., flashing SPI, erasing NOR), a 100ms pause is arbitrary. The DA might be mid-erase (which can take seconds). A retry after 100ms will just hit the same NAK.
+*   **Critical Flaw:** You are using **USB API `bulkTransfer`** on Android. Unlike Linux libusb, Android's `UsbDeviceConnection.bulkTransfer()` **blocks** until the transfer completes or times out. You cannot do "100ms pause" in the middle of a blocked call. You must *return* from the call, sleep, and call again.
+*   **Better Approach:** If a write fails (timeout or short write), **do not retry immediately**. The DA might be processing. Instead, **read from the IN endpoint** to drain any status/diagnostic bytes the DA might have queued. MediaTek DAs often send status codes on the IN endpoint. If the IN read returns 0 bytes (timeout), *then* retry the write. This ensures the host RX path is flushed before re-attempting TX, which recovers some toggle/state desyncs.
+
+**Verdict: MODIFY.** Replace "100ms pause" with "Attempt to read 1 byte from IN endpoint (short timeout, e.g., 10ms) to drain status, then retry." If the read also fails, retry the write. This is more robust than a blind sleep.
+
+#### F3. Restore 5000ms timeout + 15s hard deadline
+**Attack:**
+The 15s deadline is **too tight** for a full sync conversation on slow devices or when the DA is performing internal flash operations.
+*   **Insufficiency:** The sync phase involves multiple packets: `SETUP_ENVIRONMENT`, `SETUP_HW`, `SYNC_SIGNAL`, etc. Each packet has a header + payload. If the DA is slow to process each (e.g., updating internal state), 15s could be exhausted before you even finish the first few packets.
+*   **Risk:** If the hard deadline hits mid-conversation, you abort. The DA is now left in a partially configured state. The next attempt will likely fail unless you perform a full device reset (unavailable).
+*   **Recommendation:** Set the hard deadline to **30 seconds** for the entire sync phase. 15s is too aggressive for a "dead DA" scenario where you want to give it a chance to recover from NAKs.
+
+**Verdict: MODIFY.** Keep 5000ms per-transfer timeout. Change hard deadline to **30s**.
+
+#### F4. Per-transfer timing logs
+**Attack:**
+This is **essential** and **correct**.
+*   **What it proves:** If the log shows `write_header: 2ms` but `write_payload: 4998ms` (timeout), the DA is accepting the header but stalling on the payload. This points to a DA-side buffer overflow or processing hang *after* the header is received.
+*   **No flaw here.** This is pure diagnostic value.
+
+**Verdict: KEEP.**
+
+#### F5. Do NOT merge header+payload
+**Attack:**
+This is **correct** and aligns with the references.
+*   **Why:** Merging changes the USB transaction size. Some DA firmware has a fixed-size RX buffer that processes headers and payloads differently. Splitting ensures the DA's state machine processes the header (which may trigger a context switch in the DA) before receiving the payload. Merging might cause the DA to treat the whole block as a single payload, ignoring the header semantics.
+
+**Verdict: KEEP.**
+
+---
+
+### The Data Toggle Dilemma: The Missing Link
+
+The panelist noted that **host data-toggle continuation** is not the sole culprit because references work without cleanup. However, if F1 alone is insufficient (i.e., the DA is *still* wedged after removing cleanup), the cause is likely a **Data Toggle Desync** caused by a previous failed transfer in the *preloader* phase or a previous DA session.
+
+Android USB Host API does **not** have `clear_halt()` or `toggle_reset()`. You **cannot** force the data PID (P0/P1) to reset via the API.
+
+**How to resync toggles WITHOUT control transfers?**
+
+You cannot *reset* the toggle, but you can **drain the endpoint** to force acknowledgment.
+
+**The Solution: Pipe Clearing via IN Reads**
+
+If the OUT endpoint is wedged (NAKing or ignoring PD0/PID1), the most likely cause is that the DA has sent a response (or error) on the **IN endpoint** that the host has not read. The USB spec requires that if a device sends data on IN, the host must acknowledge it. If the host doesn't read it, the device may stop sending on IN and start NAKing on OUT.
+
+**Additional Host-Side Step:**
+After **every** failed OUT write, or **before** every critical OUT write in the sync phase, perform a **non-blocking read** from the IN endpoint.
+
+1.  **Why it works:**
+    *   It drains any pending status/error bytes from the DA.
+    *   It forces the host's USB stack to send an IN endpoint handshake (ACK) if data is present, re-synchronizing the handshake state.
+    *   It is a **bulk transfer**, not a control transfer. It does not interfere with the DA's preloader assumptions.
+    *   It consumes no "control" resources but uses the existing bulk IN pathway.
+
+2.  **Implementation:**
+    ```java
+    // Before writing a critical sync packet (e.g., SETUP_ENVIRONMENT header)
+    byte[] inBuffer = new byte[64];
+    int bytesRead = connection.bulkTransfer(inEndpoint, inBuffer, inBuffer.length, 10); // 10ms timeout
+    if (bytesRead > 0) {
+        log.debug("Drained in_ep: " + bytes.toString());
+    } else if (bytesRead < 0) {
+        log.debug("IN endpoint timeout/NAK during drain");
+    }
+    // Now perform the OUT write
+    ```
+
+This step is **safe** because:
+*   If the DA has no data, the read times out quickly (10ms), adding minimal latency.
+*   If the DA has data, it is likely status info that the DA expects to be read.
+*   It does **not** issue SETUP packets, so it won't trigger the "unknown control request" behavior that poisons the DA.
+
+### Consolidated Revision for v1.3.5
+
+1.  **F1 (KEEP):** Remove all `CLEAR_FEATURE` and `SET_INTERFACE` calls from the DA session attach path.
+2.  **F2 (MODIFY):** On bulk write failure, **do not

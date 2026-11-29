@@ -1,0 +1,39 @@
+**Position after the new facts** – **Option A (the modulus is the SLA‑only public key)**  
+
+**Confidence:** **≈ 78 %**  
+
+---
+
+## Why the new evidence tips the scale to **A**
+
+| Piece of evidence | What it tells us about the role of the modulus |
+|-------------------|-----------------------------------------------|
+| **1.  The modulus does **not** verify DA‑1 or DA‑2’s trailing 256‑byte signatures with RSA‑PKCS#1 v1.5 (SHA‑256 / SHA‑1 / MD5).** | All known MTK “image‑verification” keys are used **exactly** in that way: the DA is signed with a PKCS#1 v1.5 RSA signature that the boot ROM checks. If the modulus cannot verify those signatures, it cannot be the image‑verification key. |
+| **2.  The auth‑file’s own 256‑byte field is **not** a signature made with this modulus.** | The auth file is not signed by the same key; instead it is signed by a higher‑level key (the OEM/CA). This is consistent with the auth file being the *SLA* artifact that the device will later use to **verify the host’s policy blob**, not to sign the DA itself. |
+| **3.  The modulus is surrounded by strings like `USR_RSA_VFY`, `OTP-version`, `image-version`.** | Those strings are generic library identifiers that appear wherever the RSA verification library is linked – they do **not** prove that the modulus is used for image signing. In the BROM the same library also services the SLA OAEP‑decrypt path, so adjacency is ambiguous. |
+| **4.  “handle_sla is per‑DA keyed by design”** – different DAs can embed different SLA moduli. | This explains why the same modulus is missing from the other 12 DA images that also contain the SLA‑handler code. The absence of the modulus in other DAs is *expected* for an SLA‑only key and does **not** support the “image‑verification” hypothesis. |
+| **5.  The auth file’s purpose in the BROM flow is SLA.** | The BROM‑stage flow that consumes the auth file is *exactly* the SLA challenge/response: the host signs (or encrypts) a policy blob, the device uses the public key in the auth file to verify/decrypt it. The modulus therefore belongs to that flow, not to image signing. |
+
+Taken together, the decisive point is **(1)**: the modulus cannot verify the DA’s own signature with the standard PKCS#1 v1.5 scheme that is the only documented way MTK devices authenticate the boot image. Without that ability it cannot be the “image‑verification key”.  
+
+Since there is no remaining evidence that the modulus ever signs anything, the most parsimonious explanation is that it is **solely the public key used for Secure Launch Authentication (SLA)**.
+
+---
+
+## The single decisive test that would flip the verdict
+
+**Capture a real host‑policy blob (the “policy payload” that the host sends during the SLA handshake) and attempt an RSA‑OAEP decryption with the embedded modulus.**  
+
+* If the OAEP decryption yields the expected policy structure (e.g., a correctly formatted TLV or a known constant), the modulus is **definitely the SLA verification key**, confirming the **A** assignment (and ruling out any image‑verification role).  
+* If OAEP decryption fails (or produces nonsense) **and** the same modulus can be demonstrated to verify the DA’s trailing signature using RSA‑PKCS#1 v1.5, then the modulus would have a dual role (option C).  
+
+Because OAEP decryption is the exact operation the BROM performs for SLA, success would lock the modulus to that function and make any claim of it being an image‑signing key untenable.
+
+---
+
+### TL;DR
+
+- The modulus **fails** to verify the DA’s own PKCS#1 v1.5 signature → cannot be the image‑verification key.  
+- All other clues (per‑DA SLA keys, auth‑file purpose, generic string clusters) point to an SLA‑only role.  
+- **Final answer:** **A – the modulus is the SLA public key only** (≈ 78 % confidence).  
+- **Flip‑test:** RSA‑OAEP decrypt a captured host‑policy blob with the modulus; success confirms SLA‑only, failure (combined with a PKCS#1 v1.5 verification success) would flip the answer to **C**.

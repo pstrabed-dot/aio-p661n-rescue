@@ -1,0 +1,14 @@
+You are an independent expert reviewer on MediaTek Download Agent internals. Answer from the evidence given; do not invent facts. Question: does the published "Carbonara" exploit plausibly apply to the specific DA1 described below, enough to justify prioritizing (a) reverse engineering of its boot_to handler and (b) a carefully gated device experiment?
+
+FACTS:
+- Carbonara (documented by the Penumbra project, implemented in Penumbra and mtkclient): DA1's boot_to command in XFlash (V5) and XML (V6) Download Agents accepts a host-supplied load address without bounds checks. A crafted boot_to writes attacker data at an arbitrary address in DA1's own memory, including the slot where DA1 stores the reference SHA-256 hash of DA2. Overwriting that stored hash with the hash of a modified DA2 makes DA1 accept the modified DA2. MediaTek's fix: newer DA builds ignore the host address in boot_to and force the DA2 load address 0x40000000.
+- Penumbra's carbonara.rs is_vulnerable() heuristic: it scans the DA1 binary for three byte patterns it calls protection patterns; if ANY pattern is present it reports NOT vulnerable. Patterns: P1 = 01 01 54 E3 01 14 A0 E3 (ARM32 encodings), P2 = 08 00 A8 52 FF 02 08 EB (AArch64), P3 = 06 9B 4F F0 80 40 02 A9 (AArch64).
+- Target DA: a Transsion-customized AllInOne DA (XFlash/V5 protocol), build date 2025-02-11, for MT6833. DA1 is 32-bit ARM code, load address 0x00200000, size 334,360 bytes. Its DA2-hash slot layout matches the published V5 description exactly (the stored SHA-256 sits 0x30 bytes before the "MMU MAP: VA" string; verified by extraction: the slot contains the SHA-256 of the stock DA2).
+- Pattern scan of this exact DA1 binary: P1 absent, P2 absent, P3 present exactly once, at DA1 offset 9070.
+- Device evidence: this DA1 does enforce the DA2 hash check (uploading a patched DA2 to the stock DA1 returned DA_HASH_MISMATCH 0xC0070004). There is NO device evidence yet about whether its boot_to honors arbitrary load addresses.
+- Carbonara was known to Chimera Tool before its public documentation (Penumbra docs, 2025); MediaTek's fix shipped in some DA builds at an unknown date.
+
+Answer three things, briefly:
+1) Applicability verdict: LIKELY / UNLIKELY / INDETERMINATE, plus a confidence percentage.
+2) How should the single P3 hit inside a 32-bit ARM DA1 be interpreted, given P3 is an AArch64 instruction sequence?
+3) Name the single most decisive OFFLINE check that would resolve applicability.

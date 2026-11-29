@@ -1,0 +1,42 @@
+HASIL UJI v1.3.4 — suite penuh pada tree final (run-suite-v134.sh)
+================================================================
+TOTAL SUITE: 1020 PASS / 0 FAIL (23 harness)
+
+Per harness:
+  brom-test           57 PASS / 0 FAIL
+  forcefastboot-test  19 PASS / 0 FAIL
+  lockbl-test         38 PASS / 0 FAIL
+  scatter-test        49 PASS / 0 FAIL
+  upfw-test           25 PASS / 0 FAIL
+  v027-test           59 PASS / 0 FAIL
+  v028-test           58 PASS / 0 FAIL
+  v030-test           16 PASS / 0 FAIL
+  v100-test           86 PASS / 0 FAIL
+  v101-test           47 PASS / 0 FAIL
+  v110-test           60 PASS / 0 FAIL
+  v111-test           32 PASS / 0 FAIL
+  v120-test           32 PASS / 0 FAIL
+  v121-test           48 PASS / 0 FAIL
+  v122-test           45 PASS / 0 FAIL
+  v123-test           29 PASS / 0 FAIL
+  v124-test           53 PASS / 0 FAIL
+  v125-test           25 PASS / 0 FAIL
+  v130-test           57 PASS / 0 FAIL
+  v131-test           27 PASS / 0 FAIL
+  v132-test           39 PASS / 0 FAIL
+  v133-test           55 PASS / 0 FAIL
+  v134-test           64 PASS / 0 FAIL
+
+Catatan:
+- Harness lama (brom s.d. v030, v100/v101/v110/v111) memakai format
+  banner sendiri; hitungan di atas dibaca langsung dari run.log
+  masing-masing (grep PASS/FAIL), bukan dari flag ringkasan runner.
+- v134-test run pertama: 63 PASS / 1 FAIL — cek "Hubungkan tonal"
+  cacat logika substring ("Button(onClick..." adalah substring
+  dari "FilledTonalButton(onClick..."). Cek diperbaiki (negasi
+  memakai indentasi persis baris lama), run ulang standalone
+  dengan perintah identik runner: 64 PASS / 0 FAIL.
+- Penurunan hitungan v130 (86->57), v131 (38->27), v132 (50->39),
+  v133 (66->55) = asersi fitur pencarian/deep-link yang PENSIUN
+  bersama penghapusan fiturnya (diminta user, selamat debat
+  panel) + pin versi — diungkapkan per item di STATUS.md.

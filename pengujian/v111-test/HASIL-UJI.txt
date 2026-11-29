@@ -1,0 +1,37 @@
+Uji offline v1.1.1 — bundel perbaikan handshake (gema terbalik,
+SET_LINE_CODING, retry Port.py) — 28 Nov 2026
+Harness: TestMain.kt (di folder ini) dikompilasi bersama
+BromReadOnlyLogic.kt + CdcAcm.kt PRODUKSI v1.1.1 yang sama (bukan
+tiruan) dengan kotlin-compiler-embeddable 2.0.20 (JVM, tanpa
+Android), lalu dijalankan sebagai TestMainKt.
+Hasil: 30/30 PASS, 0 FAIL (log mentah: out/run.log).
+
+Yang dibuktikan harness ini:
+- Gema handshake TERBALIK (akar masalah v1.1.0, terbukti dari foto
+  perangkat user): expectedHandshakeEcho A0->5F, 0A->F5, 50->AF,
+  05->FA; invert benar untuk semua 256 nilai byte dan tidak pernah
+  identik byte kirim.
+- Rencana kedua varian: byte KIRIM tidak berubah (BROM A0 0A 50 05;
+  PRELOADER A0 + A0 0A 50 05 di kabel); gema yang diharapkan pada
+  langkah bergema = 5F F5 AF FA di kedua varian; langkah pra-kirim
+  PRELOADER tetap tanpa gema.
+- Kontrak driver tersimulasi: jawaban invert DITERIMA, jawaban
+  identik DITOLAK (kedua varian) — kebalikan persis perilaku cacat
+  v1.1.0.
+- Kebijakan retry: HANDSHAKE_MAX_ATTEMPTS = 5 (Port.py retries=5),
+  jeda 25 ms (rentang 10-50 ms).
+- Payload SET_LINE_CODING 921600 8N1 dari mesin CdcAcm:
+  00 10 0E 00 00 00 08; konstanta permintaan kontrol 0x20/0x22,
+  wValue DTR|RTS = 0x03, request type 0x21, CLASS_COMM 0x02.
+- Regresi gerbang v1.1.0: varian per PID dan readOnlyTestAllowed
+  (BROM & PRELOADER true, DA_MODE false) tidak berubah.
+
+Suite PENUH pada tree final v1.1.1 (semua harness dikompilasi ulang
+melawan source produksi final): brom 57, forcefastboot 19,
+lockbl 38, scatter 49, upfw 25, v027 59, v028 58, v030 16,
+v100 86, v101 46, v110 60, v111 30 — TOTAL 543 PASS / 0 FAIL.
+Catatan: asersi basi v028 (kebijakan pre-v1.1.0 "preloader tidak
+diizinkan uji baca-saja") diperbarui ke kebijakan yang sengaja
+dibalik sejak v1.1.0, dengan komentar pembalikan di TestMain.kt —
+itulah sebabnya suite kini hijau penuh (di v1.1.0 asersi itu masih
+gagal 1 sebagai kebijakan lama).

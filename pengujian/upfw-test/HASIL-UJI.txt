@@ -1,0 +1,27 @@
+Uji offline logika Up FW v0.20 — 27 Nov 2026
+Harness: TestMain.kt (di folder ini) dikompilasi bersama UpFwLogic.kt produksi
+dengan kotlin-compiler-embeddable 2.0.20 (JVM, tanpa Android), lalu dijalankan.
+Hasil: 25/25 PASS, "SEMUA UJI LULUS".
+
+vbmeta (header AVB sintetis 256 byte, flags awal 0):
+- patchHeader: flags menjadi 3 (BE offset 120, bytes [0,0,0,3])
+- tepat 1 byte berubah dari aslinya; header asli tidak berubah
+- non-AVB ditolak (null); readFlags 0 -> 3 benar
+- VbmetaPatchingInputStream pada image 1000 byte: ukuran sama, flags terpatch,
+  byte lain identik, file sumber tidak berubah
+
+sparse (sintetis: blkSz 4096, RAW 3 + FILL 2 (0xAABBCCDD) + DONT_CARE 1 + RAW 2
++ CRC32, total 8 blok; maxDl uji 15000 byte):
+- peekIsSparse true; parseSparse: blkSz/totalBlks/expandedSize benar, 4 chunk
+  data (chunk CRC32 dibuang sesuai desain)
+- planSparsePieces: 2 potongan [12356, 8244] byte, semua <= maxDl,
+  startBlock berurutan [0, 6] tanpa celah, total blok = 8
+- serialisasi tiap potongan: ukuran aktual == rencana; ekspansi gabungan
+  semua potongan (RAW/FILL/DONT_CARE diterapkan ke cakram virtual) ==
+  ekspansi image asli, byte-per-byte
+- maxDl < 1 blok RAW -> rencana null (gagal jujur); file raw ditolak parser
+
+YANG TIDAK diuji offline (jujur): protokol USB/fastboot fisik, penerimaan
+potongan sparse oleh fastbootd/bootloader P661N, reboot-fastboot +
+penyambungan ulang di perangkat, dan patch vbmeta terhadap vbmeta asli
+P661N. Semua itu hanya bisa dibuktikan user di perangkat.

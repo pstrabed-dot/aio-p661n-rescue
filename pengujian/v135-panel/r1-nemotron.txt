@@ -1,0 +1,99 @@
+### Ranked Root-Cause Hypotheses
+
+#### 1. **Data-Toggle Desync Induced by Attach-Time `CLEAR_FEATURE(ENDPOINT_HALT)` on OUT** (Highest Confidence)
+*   **Mechanism:** The DA1 boots with fresh toggle state (DATA0 for next OUT). The host USB stack retains the toggle state from the Preloader phase (last SEND_DA/JUMP_DA OUT ended on DATA1). The app's attach-time `CLEAR_FEATURE(ENDPOINT_HALT)` on OUT forces the *device* toggle to DATA0 (spec mandates reset on clear halt), but the *host* controller toggle remains at DATA1. The first real payload (SYNC_SIGNAL header) is sent by host as DATA1; DA1 expects DATA0 -> DA1 NAKs/STALLs silently or drops packet. Host retries (DATA1) -> permanent desync. The "successful" writes (SYNC, CMD, PARAM_HEADER) are likely **PING/ZERO-LENGTH** or very short transfers that complete in the host controller FIFO without hitting the wire toggle check, or the host stack lies about "success" for the header writes. The 20-byte EnvParams payload is the first transfer large enough to expose the desync (split into multiple MAXP packets, toggle flips mid-transfer).
+*   **Supporting Evidence:**
+    *   PC references do **ZERO** control transfers post-0xC0.
+    *   Failure moved *earlier* in v1.2.5 exactly when `CLEAR_FEATURE` was added.
+    *   `CLEAR_FEATURE` on OUT returned 0 at attach (device accepted it) but -1 later (device dead/stall).
+    *   DA detaches at T+20s (watchdog) because host never successfully delivers payloads.
+*   **Killing Evidence:** If a USB trace (Wireshark/USBpcap on a PC pass-through) shows host sending DATA1 for first OUT packet after 0xC0 while DA expects DATA0.
+
+#### 2. **DA1 RX Watchdog / "Host Silent" Timeout (20s Hard Limit)**
+*   **Mechanism:** DA1 starts a 20s timer on JUMP_DA. If it receives no *valid* USB RX packets (correct toggle, correct format) within 20s, it tears down USB and reboots/exits. The attach-time control transfers (50-100ms) + host processing delay + toggle desync (Hypothesis 1) mean DA sees zero valid OUT packets. It dies at T+20s regardless of host activity.
+*   **Supporting Evidence:**
+    *   DA detaches at **exactly +20s** in *every* run, even "user waited" runs.
+    *   PC flows keep DA alive for minutes -> PC host delivers valid packets immediately.
+*   **Killing Evidence:** If we fix toggle (Hyp 1) and DA stays alive >20s.
+
+#### 3. **DA1 Crash on `SETUP_ENVIRONMENT` Params Content (log_channel=1 vs 2)**
+*   **Mechanism:** DA1 firmware has a bug: `log_channel=1` (UART) requires UART clock/init which hasn't happened yet (HW_INIT_PARAMS comes *next*). DA crashes/halts USB stack when processing EnvParams. The OUT stall is the DA crashing mid-packet.
+*   **Supporting Evidence:**
+    *   v1.2.4 (log_channel=2/USB) *passed* SETUP_ENVIRONMENT status read (DA accepted it). v1.2.5+ (log_channel=1) fails *at* EnvParams payload write.
+    *   References use `log_channel=1` but on PC (different DA build? or PC host handles crash differently?).
+*   **Killing Evidence:** References use identical `log_channel=1` bytes and succeed. If DA crashes, it wouldn't ACK the PARAM_HEADER (12 bytes) write *before* the payload. The log shows PARAM_HEADER write **succeeded**.
+
+#### 4. **Android `bulkTransfer` Timeout Semantics / False Stall Detection**
+*   **Mechanism:** 2000ms timeout is too short for DA flash init. `bulkTransfer` returns -1 (timeout), app calls `CLEAR_FEATURE(ENDPOINT_HALT)` recovery. The DA *was* still processing (NAKing), the Clear Halt aborts its state machine. The retry then hits a truly wedged endpoint.
+*   **Supporting Evidence:**
+    *   v1.2.4 used 5000ms and got *further* (passed SETUP_ENV status).
+    *   App recovery `CLEAR_FEATURE` returns -1 second time (device gone).
+*   **Killing Evidence:**
+    *   PC references use short timeouts (libusb default ~1s-5s) and never clear halt mid-flow.
+    *   The SYNC packet header (12B) write *also* stalls on manual retry 7s later -> endpoint is dead, not just busy.
+
+#### 5. **DA1 Requires Explicit IN Read (Status/ACK) After Every OUT Pair (Flow Control)**
+*   **Mechanism:** DA1 implements strict stop-and-wait. It sends a status packet on IN after every CMD+PARAM pair. Host *must* read it before sending next CMD. App writes SYNC->CMD->PARAM_HEADER->PARAM_PAYLOAD back-to-back on OUT without reading IN. DA1 RX FIFO fills / state machine wedges.
+*   **Supporting Evidence:**
+    *   Protocol spec: "reads a status packet expecting SYNC_SIGNAL" after each pair.
+    *   App code: "single status read after each cmd+param pair" -> but logs show 3 OUT writes (SYNC, CMD, PARAM_HDR) before *any* IN read attempt.
+*   **Killing Evidence:**
+    *   References (mtkclient/Penumbra) use **exact same packetization/order** and succeed.
+    *   References *do* read status after each pair. If the app code *actually* does the read (log says "expecting"), but the *log snippet* shows writes succeeding, the reads might be happening async. **Critical Check:** Does the app *actually* issue the IN read *before* writing PARAM_PAYLOAD? The log says "Writes then succeed for: SYNC... SETUP_ENV... PARAM_HEADER. The 20-byte EnvParams PAYLOAD write then stalls". If the read for SETUP_ENV status was *not* issued before PARAM_PAYLOAD, this is the cause.
+
+#### 6. **Android Host Stack Bug: `SET_INTERFACE` Resets Endpoint Context / Halts DMA**
+*   **Mechanism:** `SET_INTERFACE alt=0` on an already-configured interface causes Android USB host stack to re-initialize endpoint rings/queues, losing toggle or stalling DMA.
+*   **Supporting Evidence:** PC refs don't do it. Added in v1.2.5.
+*   **Killing Evidence:** `CLEAR_FEATURE` alone (Hyp 1) is sufficient to explain toggle reset. `SET_INTERFACE` is redundant noise.
+
+---
+
+### Host-Side Changes to Test/Fix & Next-Run Log Evidence
+
+| Rank | Hypothesis | Host-Side Change (Test/Fix) | **Confirming Log Evidence (Next Run)** | **Killing Log Evidence (Next Run)** |
+| :--- | :--- | :--- | :--- | :--- |
+| **1** | **Toggle Desync (Clear Halt)** | **REMOVE** attach-time `CLEAR_FEATURE(ENDPOINT_HALT)` OUT/IN and `SET_INTERFACE`. **ONLY** open `UsbDeviceConnection`, claim interface. Start sync immediately. | 1. EnvParams Payload write **succeeds** (returns 20).<br>2. SETUP_ENV Status IN read **succeeds** (returns 12+4 bytes, status=0).<br>3. DA stays alive **> 20s**. | 1. EnvParams write still stalls/times out.<br>2. DA still detaches at T+20s. |
+| **2** | **DA 20s Watchdog** | (Implicitly fixed by Hyp 1 fix). If Hyp 1 fixed but DA still dies at 20s: Send a dummy `PING` / `NOP` cmd immediately after 0xC0 to kick watchdog. | DA stays alive **> 60s** (time for full flash). | DA dies at T+20s despite successful SYNC/ENV writes. |
+| **3** | **DA Crash (log_channel)** | Revert `EnvParams.log_channel = 2` (USB Logging) in `SetupEnvironment` params. | EnvParams write succeeds, Status read returns OK. | EnvParams write still stalls (proves crash not cause). |
+| **4** | **Timeout / False Stall** | Increase `syncPhaseWriteTimeoutMs` to **5000** (match v1.2.4). **REMOVE** writeRaw recovery `CLEAR_FEATURE` retry logic entirely (never clear halt on DA session). | Write returns 20 (success) after >2000ms but <5000ms. | Write still returns -1 at 2000ms *and* 5000ms (hard stall). |
+| **5** | **Missing IN Read (Flow Ctrl)** | **Enforce Strict Sequencing:** `Write(SYNC) -> Read(Status) -> Write(CMD) -> Write(PARAM_HDR) -> Write(PARAM_PAYLOAD) -> Read(Status) -> ...` Verify code matches this *exactly*. Add assert: `bytesRead == expectedStatusLen` before next OUT. | App logs show: `Wrote SYNC`, `Read Status OK`, `Wrote CMD`, `Wrote PARAM_HDR`, `Wrote PARAM_PAYLOAD`, `Read Status OK`. | App logs show writes piling up before first read (current behavior). |
+| **6** | **SET_INTERFACE Poison** | Covered by Hyp 1 fix (remove all control transfers). | N/A | N/A |
+
+---
+
+### Minimal Fix Set for Next App Version (v1.3.5)
+
+**Ordered by Expected Value / Risk Ratio:**
+
+#### 1. **Nuclear Option: Remove All Attach-Time Control Transfers** (Fixes Hyp 1, 6)
+*   **Change:** Delete `clearHalt(epOut)`, `clearHalt(epIn)`, `setInterface(alt=0)` from `DaSession.attach()`.
+*   **Reason:** PC references work without them. They are the *only* structural difference pre-SYNC. `CLEAR_FEATURE` on OUT is the smoking gun for toggle desync.
+*   **Constraint Check:** Zero cost, zero reads added, fits 20s window.
+
+#### 2. **Enforce Strict Request-Response Sequencing** (Fixes Hyp 5)
+*   **Change:** Refactor `XFlashSync` loop: `writePacket(cmd) -> writePacket(paramsHeader) -> writePacket(paramsPayload) -> readPacket(status)`. **Block** on `readPacket` *before* next `writePacket`.
+*   **Reason:** Protocol spec demands it. References do it. Current log implies "fire-and-forget" OUT writes.
+*   **Constraint Check:** Adds mandatory reads (spec compliant), fits 20s window (DA responds fast).
+
+#### 3. **Restore Write Timeout to 5000ms & Remove Recovery Clear-Halt** (Fixes Hyp 4)
+*   **Change:** `syncWriteTimeoutMs = 5000`. In `writeRaw`: on timeout (-1), **throw IOException / return false immediately**. **Do not** call `clearHalt` + retry.
+*   **Reason:** v1.2.4 (5000ms) worked further. Recovery `clearHalt` on a live DA kills the session (Hyp 1/4 interaction).
+*   **Constraint Check:** 3 packets * 5s = 15s worst case. Fits 20s window.
+
+#### 4. **Set `log_channel = 2` (USB) in EnvParams** (Mitigates Hyp 3)
+*   **Change:** `EnvParams[1] = 2`.
+*   **Reason:** v1.2.4 (log_channel=2) passed SETUP_ENV status. v1.2.5+ (log_channel=1) fails at EnvParams payload. Safest default until DA UART init sequence understood.
+*   **Constraint Check:** Byte change only.
+
+#### 5. **Immediate Post-0xC0 "Keepalive" Read Poll** (Mitigates Hyp 2)
+*   **Change:** After reading 0xC0, enter a tight loop (max 500ms total) polling IN endpoint (short read, 64B) *before* sending SYNC. Discard data. Ensures IN pipe flowing, kicks DA watchdog.
+*   **Reason:** Guarantees host IN endpoint is primed and DA sees host active.
+*   **Constraint Check:** < 500ms overhead.
+
+---
+
+### Summary of Expected Outcome (v1.3.5)
+1.  **Attach:** Clean `claimInterface` only. Host/Device toggles aligned (Host=DATA1 from Preloader, Device=DATA1 from Preloader->DA handover context, or both reset to DATA0 by DA boot - **critical**: DA boot *must* inherit toggle or reset both. Removing Clear Halt ensures Host doesn't desync).
+2.  **Sync:** Strict Write-Read-Write-Read. 5s timeouts. No poison recovery.
+3.  **EnvParams:** `log_channel=2`.
+4.  **Result:** SYNC -> SETUP_ENV -> Status OK -> HW_INIT -> Status OK -> DA Alive > 20s.

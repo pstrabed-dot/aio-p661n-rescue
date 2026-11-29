@@ -1,0 +1,31 @@
+**P1. NAV → TWO buttons: KEEP.**
+Peak simplicity. Eliminating the Search destination reduces choice fatigue and emphasizes the primary rescue functions. The charcoal geometry is already established; sticking to two buttons makes the UI feel intentional rather than crowded on the A37f's small screen.
+
+**P2. SEARCH PRESERVED: KILL.**
+Complexity creep. A ModalBottomSheet for "Search" on a low-end A37f is a jank-trap. If the app is streamlined, the user doesn't need to search for 3-4 tools. This violates "Full Simple" by adding a redundant interaction layer.
+
+**P3. SOFTNESS SWEEP: KEEP.**
+24dp radius and tonal separation eliminate the "cheap" boxy look. Removing dividers reduces visual noise, adhering to the "Not Stiff" and "Quiet Screens" filters without sacrificing usability.
+
+**P4. SMOOTHNESS: KEEP.**
+Crucial for the A37f. Deferring composition of collapsed sections prevents the "stutter" when opening heavy tool screens. This is a mandatory performance win for a device with weak CPU/RAM.
+
+**P5. EMPTY STATES: KEEP.**
+Reduces cognitive load. Replacing varied text with one consistent "Sambungkan" state provides a clear, singular goal for the user across all tools, fitting the "Status text is evidence" requirement perfectly.
+
+**P6. BROM "Lanjutan" TRIM: KEEP.**
+Progressive disclosure at its best. Nesting "Debug" items prevents choice paralysis. It keeps the focus on the recovery flow while keeping professional diagnostic tools exactly one tap away.
+
+**P7. STATUS-DRIVEN PRIMARY: KEEP.**
+Guides the user through the state machine. By highlighting only the *current* required action, it prevents accidental clicks on "Kirim DA" before the device is even detected. Pure safety-first design.
+
+**P8. EXPORT FLOW: KILL.**
+Surprise behavior. Auto-triggering a heavy System Share Intent while the app is potentially managing a USB connection is a recipe for an OOM crash on a 2GB RAM device. Export must remain a deliberate, manual user action.
+
+***
+
+### (i) The Nav Outcome
+KILL P2 and stick to a pure **TWO-button nav**. Adding a Search icon/sheet is "fake simplicity"—it hides complexity rather than removing it. This user's core loop is Tool → Log → Export. A search function for a handful of tools is bloat. The live log strip already handles the "current status" need; adding more UI "to help find things" suggests the Home screen failed its job.
+
+### (ii) Missed Stiff/Janky Elements
+The **"Collapsible log strip above nav on EVERY screen"** is a vertical space killer on the A37f (16:9 aspect ratio). It creates a "sandwich" effect with the TopAppBar and Nav. It should be a **persistent floating bubble** or a **bottom sheet handle** to reclaim screen real estate for the actual tool buttons.

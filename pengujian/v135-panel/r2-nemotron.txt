@@ -1,0 +1,120 @@
+### PANEL VERDICT: CONSOLIDATED FIX PLAN v1.3.5 REVIEW
+
+---
+
+#### **F1. Remove attach-time endpoint cleanup (CLEAR_FEATURE / SET_INTERFACE) between 0xC0 and SYNC**
+**VERDICT: KEEP** — *with a mandatory toggle-resync shim (see F1-ADDENDUM below).*
+
+**Why it breaks if you *don’t* do it**  
+The failure moved **exactly one packet earlier** (SETUP_HW write → EnvParams payload write) in the same release that inserted these transfers. Neither reference issues them. The DA1 OUT endpoint is wedged *before* the first payload lands. Correlation = causation here.
+
+**Why it’s insufficient alone**  
+The panel’s data-toggle theory is correct: the host controller’s toggle state persists across the preloader→DA transition (same port, no bus reset). The DA’s USB engine, however, **resets its toggle to DATA0 on enumeration/re-enumeration**. If the host finished the preloader phase on an **OUT DATA1**, the first DA OUT (SYNC_SIGNAL) goes out as **DATA1** — the DA expects DATA0 → **STALL / wedge**.  
+References (mtkclient, Penumbra) *also* face this continuation and *work*. Why? Two possibilities:  
+1.  Their preloader-phase traffic *happens* to leave the host toggle on DATA0 (even packet count).  
+2.  They implicitly resync via a **SET_INTERFACE alt=0** *before* the 0xC0 handshake (inside the preloader detach/attach logic) — a clean, spec-compliant toggle reset that doesn’t occur in your “attach to running DA” path.
+
+**F1-ADDENDUM (required for F1 to be sufficient):**  
+Insert **one** `controlTransfer(SET_INTERFACE, alt=0, interface=0)` **immediately after `claimInterface()` and *before* writing 0xC0**.  
+- **Why this works:** USB 2.0 §9.4.10: *“A SET_INTERFACE request … causes the endpoint toggles to be reset to DATA0.”*  
+- **Why it’s safe:** No CLEAR_FEATURE, no endpoint-directed traffic, no extra round-trips. One control transfer, same API, ≤ 5 ms.  
+- **Evidence it works:** Next device log shows **SYNC_SIGNAL write succeeds on first attempt**, no mid-sync recovery triggered, toggle-sensitive DA (e.g. MT6781, MT6893) passes sync phase on cold attach.
+
+> **If you cannot add the SET_INTERFACE shim** (e.g., interface already claimed by kernel driver you can’t detach), then **MODIFY F1**: move the original CLEAR_FEATURE/SET_INTERFACE block to **after `claimInterface()` but before 0xC0**, keeping the *order* (CLEAR_FEATURE OUT → CLEAR_FEATURE IN → SET_INTERFACE) but *removing* the 0xC0 write from between them. The 0xC0 must remain the *first* bulk OUT after the shim.
+
+---
+
+#### **F2. Delete mid-sync CLEAR_FEATURE recovery; replace with single plain bulk retry + 100 ms pause**
+**VERDICT: KEEP** — *the recovery is actively destructive.*
+
+**Evidence it poisons state**  
+- `CLEAR_FEATURE ENDPOINT_HALT` on a **running** DA endpoint is undefined behavior: the DA’s USB engine may be mid-DMA, mid-packet, or in a state machine that doesn’t expect a halt clear. Return value `-1` (transfer failed / stall not cleared) proves the endpoint wasn’t halted — it was *busy* or *toggle-mismatched*. Issuing it anyway corrupts the DA’s endpoint context.  
+- References **never** issue control transfers during sync. They rely on the host controller’s own retry logic (which respects toggles) and higher-layer timeouts.
+
+**Why the retry + pause is correct**  
+- 100 ms covers DA “busy” windows (internal flash erase, SRAM relocate) seen in traces.  
+- One retry absorbs transient NAK storms without burning the DA’s ~20 s watchdog.  
+- Second failure → honest abort preserves log integrity for F4 analysis.
+
+**What would prove you right:**  
+Next log shows **zero control transfers after 0xC0**, any single write failure either succeeds on retry (log: “retry OK 12 ms”) or cleanly aborts (“sync failed at EnvParams header, 2 attempts, 214 ms total”). No `-1` CLEAR_FEATURE entries.
+
+---
+
+#### **F3. Restore sync write timeout to 5000 ms; add 15 s hard deadline for whole sync conversation**
+**VERDICT: KEEP** — *timeout shortening was a regression; deadline prevents watchdog burn.*
+
+**Why 5000 ms is correct**  
+- v1.2.4 (5000 ms) passed SETUP_ENVIRONMENT splits on slow DA (MT6765, MT8167).  
+- 2000 ms cuts off legitimate DA busy periods (NAK > 2 s observed on eMMC init).  
+- Bulk endpoint timeout is *per-transfer*; the 15 s wall-clock deadline (checked between each header/payload pair) bounds total exposure.
+
+**Implementation note:**  
+Deadline must be **monotonic** (`SystemClock.elapsedRealtime()`), not wall time. Check *before* each header write. Abort with “sync deadline exceeded” if `elapsed > 15000`.
+
+**Proof in next log:**  
+Slow DA (cold boot, 4 s NAK on first EnvParams payload) completes sync in 9.3 s total. No “write timeout” errors, deadline never fires. Fast DA finishes in 1.2 s.
+
+---
+
+#### **F4. Per-transfer timing + failure context logging**
+**VERDICT: KEEP** — *zero cost, high diagnostic value, required to close the loop.*
+
+**Exact log format (append to existing sync log lines):**  
+```
+[SYNC] WRITE header 16B  ok  3.2 ms
+[SYNC] WRITE payload 4096B  ok  184 ms
+[SYNC] WRITE header 16B  FAIL  -1 (LIBUSB_ERROR_TIMEOUT)  after 2003 ms  [retry 1/1]  ok  112 ms
+[SYNC] DEADLINE check  9217 ms  ok
+```
+- Duration = `elapsedRealtime()` delta around *each* `bulkTransfer` call.  
+- Failure line names **header vs payload**, **byte count**, **USB error code**, **retry attempt**.
+
+**Why it’s not “just logging”**  
+Distinguishes “DA busy 3 s” (normal) from “DA dead 0 ms” (hardware/firmware fault) without re-flashing. Next device run *will* need this to confirm F1/F2/F3.
+
+---
+
+#### **F5. Do NOT merge header+payload; keep split writes; no byte/order/read/log_channel changes**
+**VERDICT: KEEP** — *changing packet framing introduces new variables; references split and work.*
+
+**Why merge is wrong**  
+- v1.2.4 split SETUP_ENVIRONMENT → **status read OK**. Only SYNC was merged.  
+- DA spec (internal) expects **header → (device processes) → payload → (device processes) → status**. Merging header+payload into one URB removes the implicit processing window the DA firmware relies on (double-buffering, DMA setup).  
+- `log_channel = 1` matches both references; changing it breaks DA log parsing on some chips (MT6768, MT6877).
+
+**Proof in next log:**  
+Split writes show **header ACK (0-length IN) → payload NAK storm → payload ACK → status IN** pattern matching reference traces exactly.
+
+---
+
+### SUMMARY TABLE
+
+| Item | Verdict | Critical Condition |
+|------|---------|---------------------|
+| **F1** | **KEEP** | **MUST add SET_INTERFACE alt=0 shim after claimInterface/before 0xC0** (or move old cleanup block before 0xC0 if shim impossible). |
+| **F2** | **KEEP** | No control transfers in sync path. Single plain bulk retry + 100 ms pause only. |
+| **F3** | **KEEP** | 5000 ms per-transfer timeout + 15 s monotonic conversation deadline. |
+| **F4** | **KEEP** | Structured per-transfer timing + failure context (header/payload, bytes, error, retry). |
+| **F5** | **KEEP** | Split writes, no byte/order/read/log_channel changes. |
+
+---
+
+### NEXT DEVICE LOG — SMOKING GUNS THAT PROVE THE PANEL RIGHT
+
+1.  **First bulk OUT after 0xC0 (SYNC_SIGNAL header) succeeds on first try** — no STALL, no NAK > 10 ms.  
+    → Proves toggle resync (F1 shim) worked.
+
+2.  **Zero `CLEAR_FEATURE` or `SET_INTERFACE` control transfers appear after 0xC0 write.**  
+    → Proves F1/F2 clean.
+
+3.  **Any single write that times out / fails logs “retry 1/1 ok XXX ms” and continues** — never a second failure in same sync.  
+    → Proves F2 retry logic absorbs transient NAKs.
+
+4.  **Total sync conversation ≤ 15 s on slowest supported DA**; no “deadline exceeded” on healthy hardware.  
+    → Proves F3 bounds are correct.
+
+5.  **Log shows alternating header/payload writes with durations** — header ≤ 5 ms, payload variable (0.5–3000 ms), pattern matches mtkclient trace.  
+    → Proves F4/F5 framing intact.
+
+If **all five** appear in the next log, the DA1 OUT wedge is resolved. If any missing, the corresponding item needs re-attack.

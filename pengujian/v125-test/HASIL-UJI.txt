@@ -1,0 +1,10 @@
+Harness v125-test — dijalankan 28 Nov 2026 melawan pohon final v1.2.5.
+TOTAL: 25 PASS / 0 FAIL (SEMUA UJI LULUS).
+R1 EnvParams produksi == byte acuan (2,1,1,0,0); nilai lama channel=2 berbeda tepat di byte log_channel.
+R2 Host baru vs perangkat acuan: rantai tuntas, stream payload identik byte-per-byte, SYNC dua transfer.
+R3 Model wedge (bentuk log 155055): host lama mereproduksi kegagalan persis di SETUP_HW_INIT_PARAMS; host baru tuntas (F1 yang bekerja, halt-clear tercatat tidak menolong model wedge — jujur di asersi).
+R4 Model halt transien: pemulihan F3 menyelamatkan host baru (tepat 1x clear), host lama mati di titik sama.
+R5 Anggaran waktu sinkron 17500 ms < 20000 ms masa hidup DA.
+R6 Ikatan source: daInterface, clearEndpointHalts di attach, CLEAR_FEATURE (0x02,0x01,addr), pemulihan writeRaw, writePacket SYNC + timeout sempit, ringkasan TX/RX, dua titik attach MainActivity, versi 109/1.2.5.
+Suite penuh (run-suite-v125.sh): 17 harness warisan semua hijau dari run.log segar di pohon final (753 cek) + v125 25 = 778 PASS / 0 FAIL, 18 harness.
+Catatan proses: eksekusi suite pertama terputus restart runtime di tengah kompilasi v125; hasil per-harness diverifikasi ulang dari run.log di disk (semua segar & hijau), lalu v125 dijalankan ulang tersendiri sampai tuntas. TIDAK ada asersi lama yang dibalik di bundel ini.

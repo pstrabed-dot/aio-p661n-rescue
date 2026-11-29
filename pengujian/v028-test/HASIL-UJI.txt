@@ -1,0 +1,56 @@
+Uji offline fitur v0.28 (konversi Riset Gelombang 5) — 27 Nov 2026
+Harness: TestMain.kt (di folder ini) dikompilasi bersama BromReadOnlyLogic.kt
++ DaInspectorLogic.kt + BrickDiagnosisLogic.kt PRODUKSI yang sama (bukan
+tiruan) dengan kotlin-compiler-embeddable 2.0.20 (JVM, tanpa Android),
+lalu dijalankan sebagai TestMainKt.
+Hasil: 58/58 PASS, "SEMUA UJI LULUS".
+
+Bagian 1 — Pelabelan tahap (fitur 1):
+- Penjelasan tahap BROM/PRELOADER/DA_MODE/MTK_OTHER/NOT_MTK tidak kosong.
+- Preloader memuat kalimat wajib: "fastboot/ADB mungkin masih bisa
+  dijangkau; BROM belum tercapai" + saran Vol Down / Panduan Masuk BROM.
+- readOnlyTestAllowed: hanya BROM yang true; PRELOADER/DA_MODE/dll false.
+
+Bagian 2 — Panduan Masuk BROM (fitur 2):
+- Tepat 4 metode terurut: ① Vol Down SAJA (berlabel "BELUM teruji di unit
+  user"), ② Vol Up+Down boot key resmi (mencatat GAGAL 2x penangkapan OTG
+  di unit user), ③ hapus preloader infoOnly ("TIDAK disediakan aplikasi
+  ini", tanpa langkah, menyebut satu-arah + 0xC0060003), ④ crash preloader
+  "TERBUKTI GAGAL". Hanya #3 yang infoOnly.
+
+Bagian 3 — Diagnosis Kelas Brick (fitur 3):
+- Tepat 13 kelas, id persis daftar gelombang 5 §1, semua field terisi.
+- Red State: AppTarget NONE + jalan terbukti AMT. Orange State: dinyatakan
+  BUKAN brick. "System destroyed": dicatat istilah Xiaomi, dirujuk ke Red
+  State. Mati total tanpa USB: NONE + chip-off. Salah preloader: chip-off
+  UFS. FRP: hanya arahan sah, tanpa bypass. NVRAM: backup milik unit
+  sendiri. Kelas fastboot -> FASTBOOT_WIZARD; mati BROM -> BROM_TEST.
+
+Bagian 4 — Basis hash DA dikenal (fitur 4) vs berkas NYATA:
+- 8 entri, hash 64-hex unik. SHA-256 dihitung dari berkas di disk
+  (rea-cases/da-diablosat 5 berkas, user/files 2 berkas, da-gelombang5
+  1 berkas Oppo) — SEMUA cocok dengan sha256sum independen DAN dikenali
+  basis dengan jenis yang benar (3 P661N_CANDIDATE, 3 KNOWN_GENERIC,
+  2 WRONG_VENDOR). Entri Oppo berlabel "LABEL BOHONG".
+- lookup toleran huruf besar/spasi; hash asing -> null; vektor uji
+  SHA-256 string kosong cocok (e3b0c442...).
+
+Harness lama (dikompilasi & dijalankan ulang sesudah perubahan v0.28):
+- brom-test 57/57 PASS, upfw-test 25/25 PASS, lockbl-test 38/38 PASS,
+  scatter-test 49/49 PASS, forcefastboot-test 19/19 PASS,
+  v027-test 59/59 PASS.
+Total keseluruhan: 247 lama + 58 baru = 305 cek PASS, 0 FAIL.
+
+Build: gradle assembleRelease --offline --no-daemon, BUILD SUCCESSFUL.
+APK: versionCode 28 / versionName "0.28", 11.411.478 byte,
+SHA-256 756c360ec6f6cd37f3eac1090a9a625b8852c7aaf32f0af69391190ccea13693,
+sertifikat penanda tangan cc21a5a22b5cbbd04a2e9b018d1ceebfb1dd340cf86cfae00c0b191adf377f22
+(identik v0.23-v0.27 — terpasang sebagai pembaruan).
+
+ADDENDUM v1.1.1 (28 Nov 2026): satu asersi harness ini — "tahap
+preloader: uji baca-saja TIDAK diizinkan" (kebijakan era v0.28) —
+DIPERBARUI ke kebijakan yang sengaja dibalik sejak v1.1.0: Tes
+Read-Only diizinkan dari sesi preloader (bukti perangkat: HP sehat
+hanya memunculkan preloader; mtkclient memulai sesi dari port itu).
+Komentar pembalikan ada di TestMain.kt pada asersi tersebut. Sisa
+asersi harness tidak berubah.

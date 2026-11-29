@@ -1,0 +1,33 @@
+**P1 – NAV → TWO buttons (Beranda + Tentang) – delete Search**  
+**KILL** – Hiding Search behind a non‑nav icon adds a hidden discovery step. The user now must guess the top‑app‑bar icon, increasing mental load and violating the “full simple” rule.
+
+**P2 – SEARCH PRESERVED, DEMOTED to a sheet**  
+**KILL** – A sheet is a modal overlay that obscures the live log and requires an extra tap. It is invisible until discovered, so the capability is harder to reach than a permanent nav item.
+
+**P3 – SOFTNESS SWEEP (24 dp radius, FilledTonal secondary)**  
+**MODIFY** – 24 dp everywhere makes touch targets too large on the low‑end device and clashes with Material 3’s recommended 16 dp for cards. FilledTonal secondary buttons lose contrast on dark mode; keep them outlined for accessibility.
+
+**P4 – SMOOTHNESS (lazy‑compose collapsed sections)**  
+**KEEP** – Lazy composition reduces initial work and memory on the A37f. With stable keys the one‑time expand cost is negligible and respects the “no jank” filter.
+
+**P5 – SINGLE EMPTY STATE for all tools**  
+**MODIFY** – A universal “Sambungkan perangkat via OTG” strips tool‑specific guidance (e.g., “Masukkan file .img”). The loss of contextual hints outweighs the visual simplification; keep a brief per‑tool line.
+
+**P6 – BROM “Lanjutan” TRIM (nest under “Debug”)**  
+**MODIFY** – Nesting adds a navigation level, forcing an extra tap for advanced users who often need those entries. Group them visually with a divider instead of a sub‑screen to keep the count low yet maintain discoverability.
+
+**P7 – STATUS‑DRIVEN PRIMARY (dynamic button style)**  
+**MODIFY** – Switching a primary button’s visual weight mid‑flow confuses users and may cause mis‑taps. Preserve a single primary style; indicate connection state with a disabled or tonal variant, not by swapping prominence.
+
+**P8 – EXPORT FLOW (auto‑open share sheet)**  
+**KILL** – Immediately launching the share sheet removes the user’s choice to inspect the file first and can trigger accidental sharing. The extra step is unnecessary; let the user invoke the share intent manually.
+
+---
+
+### Nav outcome attack (≤80 words)  
+Two centered buttons plus a hidden search sheet are **not** simpler than the original three‑button bar. The user now must locate an invisible icon for search, and the missing Log button forces a swipe or extra tap to view live logs—exactly the element they monitor constantly. The net effect is a hidden step, not a reduction in visible UI.
+
+---
+
+### Remaining stiffness / jank not addressed (≤60 words)  
+The floating navigation overlay still sits atop content, forcing layout recompositions when scrolling and potentially obscuring the live‑log strip on the low‑end device. Also, the always‑visible log strip adds vertical height, causing the main tool area to shrink and scroll more on small screens. Both issues breach the “soft & smooth” filters.

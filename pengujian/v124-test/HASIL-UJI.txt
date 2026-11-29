@@ -1,0 +1,55 @@
+HASIL UJI v124-test — rantai DA otomatis pasca-lompatan + sesi basi + status
+ekor sabar + keandalan tangkapan (bundel v1.2.4)
+============================================================================
+Tanggal: 28 Nov 2026. Runner: hidden_files/run-suite-v124.sh (suite penuh
+17 harness, semua dikompilasi ulang melawan source produksi final).
+
+v124-test: TOTAL: 53 PASS / 0 FAIL — SEMUA UJI LULUS
+Isi:
+- S1 simulasi percakapan DA1 pasca-0xC0 di atas framing PRODUKSI
+  (DaSessionLogic buildPacket/parsePacketHeader/le32/buildEnvParams/
+  validateCommand/parseEmmcInfo + RxFifo produksi): urutan perintah host
+  persis acuan XFlash (SYNC_SIGNAL -> SETUP_ENVIRONMENT ->
+  SETUP_HW_INIT_PARAMS -> GET_CONNECTION_AGENT -> SET_CHECKSUM_LEVEL ->
+  GET_PACKET_LENGTH -> GET_EMMC_INFO), info storage terparse, TIDAK ADA
+  BOOT_TO sebelum/selama info storage (DA2 bukan langkah segera), semua
+  opcode posisi-perintah lolos allowlist.
+- S2 kontainer nyata MT6833_2.bin: DA1 334360 byte @0x00200000 offset 14812
+  sig 256; DA2 421980 byte @0x40000000 offset 349172; prepareLadderPair
+  (hash terpin) Ready; pasangan ter-patch konsisten. Field versi header
+  kontainer = 4 (versi format AllInOne — BUKAN penentu keluarga protokol;
+  koreksi asersi awal harness yang menuntut 5, lihat komentar di TestMain).
+- S3 larian 2 log 144342: logika lama mereproduksi kegagalan tulis ke
+  transport mati; attachSessionIsStale produksi membuang sesi basi ->
+  attach segar -> tulis lolos; tabel kebenaran kepemilikan + gerbang
+  shouldAutoRunDaChain.
+- S4 status ekor lambat (jam virtual, kedatangan t=3500 ms): batas lama
+  2000 ms mereproduksi -1 (0xFFFFFFFF larian 1); konstanta produksi
+  JUMP_TRAILING_STATUS_TIMEOUT_MS = 6000 membacanya 0x0000.
+- S5 keandalan tangkapan (CatchLogic produksi): tabel shouldRetryCatch
+  (retry dalam jendela / perangkat lepas / percobaan habis / jendela
+  kedaluwarsa); simulasi tangkapan utuh — percobaan 1 terbakar 3000 ms
+  (model blokir SET_LINE_CODING 14:39:50) gagal, retry dalam jendela
+  lolos di percobaan 2; model lama tanpa retry gagal pada skenario sama;
+  jendela kedaluwarsa berhenti jujur sesudah 1 percobaan; heldSessionIsStale
+  + skenario gerbang lama/baru; konstanta AUTO_DETECT_POLL_MS=100,
+  SETUP_WATCHDOG_MS=400, CATCH_WINDOW_MS>=6000.
+- S6 ikatan source: BromClient (timeout ekor sabar, setupLineCodingBounded
+  + watchdog, setupLineCoding asli tetap ada), DaSessionClient
+  (isAttachedToBrom), MainActivity (gerbang rantai otomatis, syncSession +
+  readStorageInfo dalam alur Kirim DA, peekRx(1500) hilang dari jalur itu,
+  invalidateStaleDaSession >= 4 pemasangan, daSessionBromOwner >= 2,
+  disconnect menggugurkan sesi attach, connectAttempt + shouldRetryCatch,
+  polling CatchLogic + heldSessionIsStale).
+
+Pembalikan asersi harness lama di bundel ini (dengan penanda di tempat):
+- v121 A4/F3', v122 SRC/J2, v123 SRC/J2: bentuk panggilan "readWordBE()"
+  polos -> "readWordBE(BromReadOnlyLogic.JUMP_TRAILING_STATUS_TIMEOUT_MS)"
+  (perubahan (d) v1.2.4; semantik J2 — BE, selalu dibaca — tidak berubah).
+Tidak ada asersi perilaku lain yang dibalik.
+
+SUITE PENUH pada pohon final: 753 PASS / 0 FAIL
+(brom 57, forcefastboot 19, lockbl 38, scatter 49, upfw 25, v027 59,
+v028 58, v030 16, v100 86, v101 47, v110 60, v111 32, v120 32,
+v121 48, v122 45, v123 29, v124 53). Baseline v1.2.3 = 700; bundel ini
+menambah 53 tanpa mengurangi satu pun.

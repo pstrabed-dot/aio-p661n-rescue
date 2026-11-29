@@ -1,0 +1,41 @@
+Uji offline v1.1.0 — bundel preloader (sesi preloader untuk Tes
+Read-Only, gerbang T1 struktural, akumulator penampakan watch mode)
+— 28 Nov 2026
+Harness: TestMain.kt (di folder ini) dikompilasi bersama file
+logika murni PRODUKSI v1.1.0 yang sama (BromReadOnlyLogic.kt +
+LinecodeLogic.kt) dengan kotlin-compiler-embeddable 2.0.20
+(JVM, tanpa Android), lalu dijalankan sebagai TestMainKt.
+Hasil: 60/60 PASS, 0 FAIL (log mentah: out/run.log).
+
+Yang dibuktikan harness ini:
+- Varian handshake: BROM_PIDS persis daftar mtkclient Port.py
+  [0x3, 0xF200, 0xD1E9, 0xD1E2, 0xD1EC, 0xD1DD]; PID 0x0003 ->
+  BROM, PID 0x2000 -> PRELOADER, PID non-daftar lain -> PRELOADER.
+- Rencana byte: BROM = A0 0A 50 05 semua bergema (perilaku lama
+  persis); PRELOADER = 0xA0 tanpa gema + A0 0A 50 05 bergema
+  (urutan kabel A0 A0 0A 50 05, meniru Port.py run_handshake).
+- Gerbang tahap: connectAllowed & readOnlyTestAllowed hanya
+  BROM/PRELOADER; DA_MODE/MTK_OTHER/NOT_MTK ditolak.
+- Gerbang T1: unlockHwCodeForT1(BROM, 0x989) = 0x989;
+  unlockHwCodeForT1(PRELOADER, 0x989) = null — sesi preloader
+  secara struktural tidak bisa membuka T1 (canRunT1 false).
+- Pelabelan laporan: buildReport(PRELOADER) menyebut
+  "Preloader (PID 0x2000)" dan label tahap menyatakan "Bukan
+  BROM"; buildReport(BROM) tidak berubah; kegagalan baca
+  dinyatakan apa adanya (tidak ada vonis karangan).
+- Akumulator penampakan: attach/detach per peristiwa dengan cap
+  sampel, first-seen dipertahankan saat muncul ulang,
+  attachCount, urutan snapshot menurut first-seen, peristiwa
+  serentak deterministik, duplikat satu sampel dihitung satu,
+  reset mengosongkan.
+- Regresi parser read-only: parseHwCodeResponse,
+  parseTargetConfigResponse (bit SBC/SLA/DAA), parseJumpDaReply.
+
+Suite PENUH pada tree final yang sama (semua harness lama
+dijalankan ulang): 512 PASS / 1 FAIL dari 513 cek — brom 57,
+forcefastboot 19, lockbl 38, scatter 49, upfw 25, v027 59,
+v028 57/58, v030 16, v100 86, v101 46, v110 60. Satu-satunya
+FAIL adalah asersi harness v028 "tahap preloader: uji baca-saja
+TIDAK diizinkan" — kebijakan era v0.28 yang sengaja dibalik
+bundel v1.1.0 (kebijakan baru diasersikan lulus di harness ini:
+readOnlyTestAllowed(PRELOADER) = true). Bukan cacat build.

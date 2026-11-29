@@ -1,0 +1,16 @@
+**(a) Verdict: Option TWO — drop to two buttons (Beranda + Tentang).**  
+Search was a crutch for buried sections; FULL SIMPLE demands fixing the burying, not keeping the crutch. Removing the middle button eliminates a nav destination, a tap target, and a maintenance surface. Deep-linking moves into Home: tool cards stay visible; each tool’s first section is expanded by default; less-likely sections stay one chevron tap away. The LogPanel strip remains universal — zero-tap log access/export from any tool screen, preserving the user’s core loop without navigation. Simplicity net: −1 button, −1 destination, −deep-link debt, +forced Home clarity.
+
+**(b) Proposals (ranked)**
+
+1. **Home flattening** — Show only three tool cards (Force Fastboot, Flasher, BROM) expanded by default. Collapse “Info perangkat” & “Riwayat” permanently; warning card stays conditional. *Simplicity net: −2 persistent sections, faster tool entry, no added elements.*
+
+2. **Flasher section merge** — Replace three “Full Flash” method cards with one expandable “Full Flash” entry containing the three methods. Default visible: Flash Partition, Bootloader, Full Flash (collapsed). *Simplicity net: −2 top-level sections, +1 tap for full-flash choice.*
+
+3. **BROM advanced trim** — Reduce “Lanjutan” accordion from 7 to 3 entries: Diagnosis Brick, Panduan, Cek DA & Auth. Move Read-Only Test, Linecode 1/2, Info Firmware into a nested “Debug” sub-accordion (collapsed). *Simplicity net: −4 visible advanced entries, debug kept reachable.*
+
+4. **LogPanel spring + haptic** — Expand/collapse with 300ms spring (existing `Anim` family), add `VibrationEffect.createPredefined(EFFECT_TICK)` on expand. Export button in expanded state uses primary fill. *Simplicity net: same UI, +fluid feel, +confirmation, no visual addition.*
+
+5. **Universal empty state** — Every tool screen (Force Fastboot, Flasher, BROM) shows centered “Sambungkan perangkat via OTG” + 24dp USB icon in tonal container when disconnected. Replaces blank/ambiguous states. *Simplicity net: −guesswork, +1 clear prompt per screen.*
+
+6. **Export → share sheet** — After “Export log (masked)” writes file, immediately launch `ACTION_SEND` share sheet with timestamped filename (`P661N-log-20250615-1430.txt`). *Simplicity net: −1 manual share tap, same button.*
