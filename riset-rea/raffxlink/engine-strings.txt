@@ -1,0 +1,4475 @@
+Android
+r27c
+12479018
+__cxa_finalize
+__cxa_atexit
+__register_atfork
+JNI_OnLoad
+memcpy
+free
+memcmp
+close
+lstat
+__errno
+memset
+rmdir
+malloc
+link
+rename
+getpid
+memmove
+read
+realloc
+calloc
+__android_log_write
+__android_log_buf_write
+__system_property_get
+getauxval
+open
+pthread_setspecific
+pthread_getspecific
+strlen
+ioctl
+poll
+sched_yield
+fcntl
+pread
+syscall
+pthread_key_create
+pthread_key_delete
+getenv
+gettid
+getcwd
+lseek64
+dl_iterate_phdr
+mmap
+munmap
+fstat
+realpath
+stat
+strerror_r
+readlink
+write
+writev
+abort
+clock_gettime
+fsync
+mkdir
+dirfd
+closedir
+unlink
+openat
+fdopendir
+readdir
+unlinkat
+clock_nanosleep
+getrandom
+dlsym
+posix_memalign
+__sF
+fprintf
+fflush
+pthread_rwlock_wrlock
+pthread_rwlock_unlock
+pthread_rwlock_rdlock
+fwrite
+libdl.so
+LIBC
+libc.so
+liblog.so
+@PLOG	304	legacyscatter.originalInvalidArgumentsnativeRunCommand0123456789ABCDEF@5
+@PLOG	301	legacyInvalidSignatureMT6785/Helio G90MT6781/Helio G96transaction.plan@PLOG	302	legacyMT6761/Helio P22
+NotNulTerminatedMTK_BLOADER_INFOCallFloatMethodAGET-SYS-PROPERTYMT6799/Helio X30Invalid hex in nHandshake failed{invalid syntax}.debug_types.dwo\
+$FindClass resultMT6757/Helio P20MT6758/Helio P30
+RPMB read failedMT6765/Helio P35java/lang/String'
+get_object_class
+Invalid hsession             at preloader_backupCallShortMethodAcontrol transfer.debug_macro.dwoMT6797/Helio X25MT6789/Helio G99WRITE-PARTITIONSMT6779/Helio P90Write file errorbulk IN pipelineInvalid hex in dBuffer too smallpenumbra::devicePTv33vTPMPT33TPMPARTITION TABLE
+IsAssignableFrom
+0123456789abcdef
+@PLOG	303	legacyInvalidImageTypeMT6755/Helio P10EMMC_BOOT1_BOOT2scatter-downloadMT6771/Helio P60PTv11vTPMPT11TPMnativeHasSessionMT6763/Helio P23
+EMMC-GP2
+DToolAuth@PLOG	30BlExtCfg
+userdataUFS-LUA4da2_basePRESERVECOMPLETEUFS_LUA2
+EMMC_GP3EMMC-ENDDA READYplatformbulk URBextern "bulk OUTEMMC_GP4key_sizeq
+@shutdownUFS_LUA0
+UFS-LUA2EMMC-GP3UFS-LUA7ssr_base
+EMMC_GP1EMMC-GP1UFS-LUA0UFS-LUA3
+UFS-LUA1UFS-LUA5ThreadId
+SYNCUFS_LUA7EMMC-GP4RootCertMacrInfoFotaInfo
+MdSecCfgRSC filesej_basedownloadUNLOCKEDMauiInfoUFS_LUA4fastbootEppParam
+arg/infoposition
+DISABLED
+UFS_LUA3
+FileInfo
+RESERVEDUFS-LUA6BlSecKey
+NulErrorXML (V6)NoMemory
+UFS_LUA1UFS_LUA6./backupUFS_LUA5EMMC_GP2da2_size
+%8#88
+888.
+--97?3-=A--;--C/-G-E1-----5
+,((r(
+`AS(
+eIV7{
+AO7Y&T
+!!!!
+.2&6
+LZ:e!a
+BK9U
+O^8m
+2-222222."/
+.S4=
+47  
+.7  .
+:J.JJ
+JJJ$*
+J 42
+J<B@
+FJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ
+&8(J
+JJ>JJH
+JJJJJ
+CO9_$W
+"@PLOG	DA
+SECCFG UPDATED
+STATE: 
+SECCFG_RECOVERY: FAILED: 
+Unable to stat image for '
+&Committed native backup changed size: 
+ != 
+5Unable to attach Xiaomi security-mode thread to JVM: 
+"SLA authorization request failed: 
+2Unable to attach progress callback thread to JVM: 
+0Committed native backup changed before restore: 
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/android_logger-0.15.1/src/platform_log_writer.rs
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/slice/sort/shared/smallsort.rs
+Unknown Error: 
+RPMB info parsing error: 
+/rust/deps/hashbrown-0.17.1/src/raw.rs
+/home/runner/.cargo/git/checkouts/hacc-be74c1bb9a043b5a/e5a6812/src/da.rs
+Invalid storage response: 
+penumbra/engine/src/da/sla.rs
+Penumbra error: 
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/thread/id.rs
+memory allocation of 
+ bytes failed
+Unable to allocate SLA rnd: 
+)Unable to read prepared SLA credentials: 
+BOOTCTRL
+PARTITION: 
+OFFSET: 0x
+SLOT_COUNT: 
+ACTIVE_SLOT: 
+SUFFIX: 
+CRC: OK
+SLOT_A_PRIORITY: 
+SLOT_A_TRIES: 
+SLOT_A_SUCCESSFUL: 
+SLOT_A_BOOTABLE: 
+SLOT_A_VERITY: 
+SLOT_B_PRIORITY: 
+SLOT_B_TRIES: 
+SLOT_B_SUCCESSFUL: 
+SLOT_B_BOOTABLE: 
+SLOT_B_VERITY: 
+)Refusing to overwrite existing readback: 
+assertion `left 
+ right` failed: 
+  left: 
+ right: 
+/rust/deps/gimli-0.32.3/src/read/abbrev.rs
+Seccfg parsing error: 
+7Host file-system handler returned an invalid reply for 
+ : Android USB generation changed
+Skipping GPT partition '
+' with an overflowing end
+[RAFI USBFS] kernel rejected 
+ KiB URB; falling back to 
+ KiB
+3Android USB transport failed during bulk OUT after 
+ bytes (
+.); frame cannot be replayed across a reconnect
+CMD:SET-RSC
+Invalid acknowledgment: 
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/sys/random/linux.rs
+libunwind: %s - %s
+DW_EH_PE_funcrel pointer encoding not supported
+ERASE COMPLETE
+PARTITION: 
+BYTES: 
+8Discarding stale Android DA session (session generation 
+, current generation 
+Selected partition '
+' has no scatter image
+penumbra/engine/src/da/xml/flash.rs
+Device init failed: 
+"Missing authorized V5 payload for 
+Firmware Upgrade plan 
+ length overflow
+Partition '
+-' is too small for BootControl initialization
+(Native backup path escaped its sandbox: 
+1Unable to remove failed publication reservation '
+Postflight partition '
+#' is smaller than its flashed image
+/Xiaomi BROM SLA requires a 32-byte SoC ID, got 
+'Firmware Upgrade native backups exceed 
+ bytes
+GFH parsing error: 
+Method not found: 
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/iter/traits/exact_size.rs
+penumbra/core/src/core/bootctrl.rs
+#Unable to duplicate Android USB FD 
+ for native ownership: 
+#GPT current_lba equals backup_lba (
+); accepting vendor metadata
+,Android USB snapshot is stale (requested FD 
+ generation 
+, published 
+ generation 
+Partition '
+' is too small for BootControl
+penumbra/core/src/core/storage/pmt.rs
+1Android usbfs bulk OUT failed before completion: 
+Live 
++ does not span the physical device capacity
+penumbra/engine/src/da/xml/patch.rs
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sha2-0.10.9/src/core_api.rs
+getSavedFloatRegister
+ENGINE: 
+FLASH_UPDATE_VERSION: 
+CHECKSUM_LEVEL: NONE
+LAYOUT_CHANGED: 
+PAYLOADS: 
+&Unable to read V6 Download Only plan: 
+*Unable to create temporary output beside '
+assertion `left 
+ right` failed
+  left: 
+ right: 
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/num-bigint-0.4.8/src/biguint.rs
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/alloc/src/collections/btree/map/entry.rs
+Partition '
+' not found
+GPT entry 
+& lies outside advertised usable range 
+; accepting vendor layout
+%MTK handshake did not converge after 
+ attempts (stage 
++Android usbfs bulk OUT made no progress at 
+ bytes
+Failed to parse hex XML tag `
+XFlash error: 
+Carbonara error: 
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/sys/sync/rwlock/futex.rs
+libunwind: malformed DW_CFA_def_cfa DWARF unwind, reg too big
+RECORD_FILE_STATUS: 
+RECORD_FILE_RAW: 
+RECORD_FILE_SUMMARY: 
+Unable to resolve image for '
+%Unable to create activity GlobalRef: 
+'Unable to allocate SLA purpose string: 
+'DA file path escapes its allowed root: 
+IAndroid USB connection changed before native command start (requested FD 
+ generation 
+, active FD 
+ generation 
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cesu8-1.1.0/src/lib.rs
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/num/imp/dec2flt/parse.rs
+start byte index 
+& is not a char boundary; it is inside 
+ (bytes 
+ of string)
+end byte index 
+& is not a char boundary; it is inside 
+ (bytes 
+ of string)
+(Unsupported host file-system operation '
+ cancelled
+GPT entry 
+ overlaps another entry at 
+; accepting vendor layout
+Skipping GPT entry 
+ with reversed LBA range 
+&Android USB connection changed before 
+ (port FD 
+ generation 
+, published 
+ generation 
+&Android USB generation changed during 
+ after 
+/ byte(s); frame cannot cross device generations
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/io/impls.rs
+penumbra/engine/src/utils/analysis/thumb.rs
+ byte(s) completed
+thread '
+) panicked at 
+.Tag value would overflow tag encoding scheme: 
+libunwind: malformed DW_CFA_val_offset DWARF unwind, reg (%lu) out of range
+CIE version is not 1 or 3
+android/backend/mtk-jni/src/lib.rs
+WRITE COMPLETE
+PARTITION: 
+BYTES: 
+4Unable to create Firmware Upgrade backup directory '
+(Unable to resolve native backup folder '
+SAVED; RAW=
+; SUMMARY=
+[FWUP/V6] DONE 
+V6 Download Only failed: 
+&Unable to stat V6 Download Only plan: 
+Invalid SLA server response: 
+1Native backup directory is not a real directory: 
+2FLASH-UPDATE source file changed after preflight: 
+!Readback size mismatch: received 
+ bytes, expected 
+/home/runner/.cargo/git/checkouts/hacc-be74c1bb9a043b5a/e5a6812/src/preloader/pl.rs
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/num-bigint-0.4.8/src/biguint/convert.rs
+ERR!UNSUPPORTED
+penumbra/core/src/device.rs
+penumbra/core/src/core/storage/gpt.rs
+Invalid GPT entry count: 
+OK@NOT-EXISTS
+COUNT: 
+STAGE: 
+CHANGED: 
+GPT_CHANGED: 
+Auth Error: 
+Handshake mismatch: expected 
+, got 
+"unexpected error during closedir: 
+_Unwind_Resume() can't return
+libunwind: malformed DW_CFA_def_cfa_sf DWARF unwind, reg too big
+Can't binary search on variable length encoded data.
+3[SCATTER/V6] Engine: CMD:WRITE-PARTITIONS v1.0 
+ selected payload(s)
+!Unable to allocate SLA password: 
+"Invalid Xiaomi BROM SLA response: 
+Unsupported reboot mode '
+5'. Use: normal | home-screen | fastboot | meta | test
+&Duplicate V6 Download Only partition: 
+IAPK/JNI SLA bridge mismatch: useManualBromSlaForSelectedDa() is missing: 
+Parse failed for input: 
+Unsupported host callback '
+' version '
+OK@0x0
+penumbra/core/src/core/auth/local_keyring.rs
+penumbra/engine/src/da/scatter.rs
+Refusing to shrink GPT from 
+ to 
+ bytes
+Partition 
+ not found
+ (errno 
+, phase 
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/../../backtrace/src/symbolize/gimli/lru.rs
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std_detect/src/detect/os/linux/auxvec.rs
+ro.arch
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/uuid-1.26.1/src/rng.rs
+Invalid value: 
+getULEB128
+BOOTCTRL NOT CHANGED
+[FWUP] record-file: 
+CDOWNLOAD ONLY COMPLETE
+ENGINE: XML/V6 WRITE-PARTITIONS
+PARTITIONS: 
+Flash write failed: 
+1Optional firmware signature has an invalid size: 
+>FLASH-UPDATE requested size of an unauthorized firmware file: 
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.18/src/util/pool.rs
+Invalid JValue type cast: 
+. Actual type: 
+Null pointer deref in 
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/num-bigint-0.4.8/src/biguint/power.rs
+penumbra/engine/src/preloader/protocol.rs
+1Storage user area is too small for GPT metadata: 
+ bytes
+Android usbfs bulk OUT failed: 
+Partition '
+' has an invalid fixed size
+Partition '
+' address is not block aligned
+Transsion DA SLA tag `
+` has invalid length: expected 
+, got 
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/alloc/src/collections/btree/navigate.rs
+/rust/deps/addr2line-0.25.1/src/function.rs
+7Sequence length would overflow length encoding scheme: 
+libunwind: malformed DW_CFA_offset_extended DWARF unwind, reg too big
+FDE has zero length
+_Unwind_GetTextRelBase
+3Live seccfg size is outside the safe backup range: 
+ bytes
+/MUTATION_STARTED.txt
+3Firmware Upgrade succeeded but Auto Relock failed: 
+8XML DA requested a file not selected for Download Only: 
+)Unable to read Xiaomi BROM SLA response: 
+)Native backup target is a symbolic link: 
+0Native backup size mismatch before publication: 
+ != 
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/jni-0.21.1/src/wrapper/java_vm/vm.rs
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/num-bigint-0.4.8/src/biguint/subtraction.rs
+Penumbra v
+penumbra/engine/src/traits.rs
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/hex-0.4.3/src/lib.rs
+	XML tag `
+` empty
+penumbra/engine/src/storage/gpt.rs
+7Transsion DA SLA response is not XML challenge version 
+Expected live 
+, found 
+Preloader/Brom error: 
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/str/mod.rs
+*extension cannot contain path separators: 
+truncated uleb128 expression
+libunwind: unsupported .eh_frame_hdr version: %u at %lx
+BOOTCTRL UPDATED
+Unable to get JavaVM: 
+(Unsupported V5 Firmware Upgrade region '
+' for 
+-Input is larger than scatter partition: file=
+ bytes partition=
+ bytes
++Unsupported V6 Download Only plan version: 
+-Native backup directory escaped its sandbox: 
+Partition '
+' region '
+' is incompatible with 
+byte range starts at 
+ but ends at 
+&copy_from_slice: source slice length (
++) does not match destination slice length (
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/alloc/src/borrow.rs
+5DA upload exceeds the Firmware Upgrade backup limit: 
+ bytes
+-Primary GPT has vendor LBA metadata: current=
+ detected=
+ backup=
+4; accepting because CRC/structure validation follows
+GPT partition '
+' range overflows
+MEM:\0x0:0x
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/sys/pal/unix/time.rs
+unsupported arm64 register
+unsupported restore location for register
+getTableEntrySize
+BootControl unavailable: 
+/PGPT.before.bin
+Firmware Upgrade payload '
+' is empty
+Unable to sync readback: 
+Unable to publish readback '
+' -> '
+Firmware Upgrade plan 
+ is not UTF-8
+7Firmware Upgrade contains an unselected image path for 
+#DA supplied an absolute file path: 
+3FLASH-UPDATE may not modify firmware source files: 
+*incomplete utf-8 byte sequence from index 
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/getrandom-0.3.4/src/backends/use_file.rs
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/memchr-2.8.3/src/arch/all/twoway.rs
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/memchr-2.8.3/src/arch/all/mod.rs
+Unsupported host callback '
+penumbra/core/src/core/storage/ufs.rs
+Control IN transfer failed: 
+Invalid GPT entry size: 
+penumbra/engine/src/auth/local_keyring.rs
+OK@EXISTS
+XML error: 
+HeapBait error: 
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/memchr-2.8.3/src/arch/generic/packedpair.rs
+/rust/deps/rustc-demangle-0.1.27/src/legacy.rs
+/rust/deps/gimli-0.32.3/src/read/line.rs
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/../../backtrace/src/symbolize/gimli/stash.rs
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/io/io_slice/repr_iovec.rs
+byte index 
+ is not an OsStr boundary
+Invalid char lead: 
+truncated sleb128 expression
+DW_OP_piece not implemented
+Native panic contained: 
+"FIRMWARE UPGRADE COMPLETE
+ENGINE: 
+FLASH_UPDATE_VERSION: 
+SCATTER: 
+CHECKSUM_LEVEL: NONE
+HOST_CALLBACK_CONTRACT: 
+HOST_FILESYSTEM_OPS: 
+LAYOUT_CHANGED: 
+POSTFLIGHT_PARTITIONS: 
+AUTO_RELOCK: 
+SECCFG_POLICY: 
+AUTHORIZED_IMAGES: 
+NATIVE_BACKUP_BYTES: 
+NATIVE_BACKUP_RETAINED_BYTES: 
+BOOT_SLOT_POLICY: UNCHANGED
+BACKUP: 
+ANTI_ROLLBACK_BYPASS: NO
+1FIRMWARE UPGRADE FAILED
+PHASE: POSTFLIGHT
+ERROR: 
+CHECKSUM_LEVEL: NONE
+3Scatter source changed timestamp after review: got 
+, expected 
+BootControl switch failed: 
+Unable to stat backup '
+Live chip '
+-' does not contain a verifiable MT identifier
+"Unable to resolve scatter source '
+&Unable to stat Firmware Upgrade plan: 
+#Unable to request SLA credentials: 
+&Firmware Upgrade plan is truncated at 
+,Unable to forward native log to Android UI: 
+Published '
+,' but could not remove temporary hard link '
+=Firmware Upgrade cannot download virtual/reserved partition '
+5FLASH-UPDATE source file escaped the scatter folder: 
+GAPK/JNI SLA bridge mismatch: requestSlaCredentials(String) is missing: 
+Preloader parsing error: 
+ (errno 
+penumbra/engine/src/da/xml/exts.rs
+	XML tag `
+` not found
+Partition '
+' resolved to an invalid size
+Firmware Upgrade range for '
+%' is outside/aligned incorrectly for 
+: 0x
+..0x
+, capacity=0x
+, block=0x
+$[FWUP/XFLASH] live PGPT is invalid (
+c); a valid mirror GPT was found, but Firmware Upgrade requires prior recovery proof before using it
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/io/mod.rs
+evaluateExpression
+_Unwind_GetDataRelBase() not implemented
+	Command '
+4' is not implemented in the non-root Android backend
+9Timed out waiting for persistent DA session lock during '
+Protected partition '
+' changed size: live=
+ target=
+'Native backup path is a symbolic link: 
+-Firmware Upgrade address range overflows for 
++Unable to attach SLA server thread to JVM: 
++Unsupported Firmware Upgrade plan version: 
+ (os error 
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/jni-0.21.1/src/wrapper/objects/global_ref.rs
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/alloc/src/vec/spec_from_iter_nested.rs
+penumbra/engine/src/da/xml/protocol.rs
+3<?xml version="1.0" encoding="utf-8"?><da><version>
+</version><command>CMD:
+</command>
+penumbra/core/src/connection/mod.rs
+#CDC Set Control Line State failed: 
+Handshake failed after 
+ attempts.
+&Failed to claim CDC control interface 
+ through usbfs: 
+GPT partition '
+$' is outside the usable device range
+Reserved partition '
+ ' has no valid tail address/size
+Reserved partition '
+' is not block aligned
+$[FWUP/XFLASH] live SGPT is invalid (
+q); a valid primary GPT was found, but Firmware Upgrade requires prior recovery proof before using a degraded pair
+Parse error: 
++No kamakiri payload found for this HW code 
+"Failed to open device connection: 
+Kamakiri error: 
+android/backend/usbfs-core/src/policy.rs
+unwind_phase2
+malformed uleb128 expression
+unsupported restore location for float register
+[FWUP] Preflight: 
+, payload(s) authorized without image hashing
+.Scatter source changed size after review: got 
+, expected 
+/SGPT.target.bin
+/SGPT.after.bin
+Partition '
+' not found on device
+Download failed: 
+ Unable to allocate SLA purpose: 
+)V6 Download Only image path is empty for 
+KAPK/JNI SLA bridge mismatch: getPreparedSlaCredentials(String) is missing: 
+Firmware Upgrade plan 
+ contains NUL
+slice index starts at 
+ but ends at 
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/alloc/src/raw_vec/mod.rs
+penumbra/core/src/connection/port.rs
+Skipping GPT partition '
+' with an invalid LBA range
+$CDC Set Line Coding short transfer: 
+ bytes
+Failed to parse XML tag `
+penumbra/engine/src/da/xflash/patch.rs
+penumbra/engine/src/utils/patching.rs
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/num/wrapping.rs
+Invalid bool encoding: 
+libunwind: malformed DW_CFA_register DWARF unwind, reg2 too big
+DW_EH_PE_aligned pointer encoding not supported
+getSavedRegister
+_Unwind_GetDataRelBase
+Image timestamp for '
+' changed after review: got 
+, expected 
+Image size for '
+)' changed or exceeds its partition: file=
+	 planned=
+ partition=
+*internal error: entered unreachable code: 
+Protected backup '
+' changed size before restore
+.Unable to read selected Xiaomi security mode: 
+0Unsupported V5 Firmware Upgrade operation_type '
+' for 
+Postflight partition '
+' is missing after FLASH-UPDATE
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/sys/sync/once/futex.rs
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/panicking.rs
+OS Error: 
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/num-bigint-0.4.8/src/biguint/monty.rs
+(Unable to read Android USB descriptors: 
+Skipping GPT partition '
+' with an overflowing size
+[RAFI USBFS] 
+# at 0 bytes; same-generation retry 
+ (RX queue 
+	 URB(s), 
+ KiB)
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/slice/mod.rs
+Transsion DA SLA `
+` has invalid length: expected 
+, got 
+I/O Error: 
+getRegister
+FDE is really a CIE
+Scatter platform '
+' does not match live chip '
+$Scatter partition size changed for '
+': plan=
+	 scatter=
+format-range-
+&Unable to back up protected partition 
+Unable to stat scatter '
+SAVE_FAILED; RAW=
+; SUMMARY=
+/COMMIT_PGPT mirror readback validation failed: 
+ file is required
+-Firmware Upgrade partition count is invalid: 
+%Refusing to overwrite native backup: 
+ index out of bounds: the len is 
+ but the index is 
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/num-bigint-0.4.8/src/biguint/shift.rs
+/Android usbfs RX queue exceeds scratch buffer: 
+ bytes
+#Android usbfs control IN overflow: 
+ bytes
+Connection Error: 
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/alloc/src/string.rs
+&failed to generate random data: errno=
+, flags=
+REBOOT COMPLETE
+MODE: 
+6Firmware Upgrade backup directory must be a new path: 
+Scatter storage '
+' does not match live storage '
+CFLASH-UPDATE attempted to write outside its virtual backup folder: 
+-BootControl initialization read-back failed: 
+invalid utf-8 sequence of 
+ bytes from index 
+penumbra/core/src/core/storage/emmc.rs
+penumbra/engine/src/utils/analysis/arm.rs
+Exploit error: 
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/path.rs
+libunwind: malformed DW_CFA_expression DWARF unwind, reg too big
+$Scatter source is no longer a file: 
+(Unable to install core diagnostic sink: 
+Output path has no file name: 
++Unable to attach SLA prompt thread to JVM: 
+1Invalid Firmware Upgrade partition name at index 
+#Invalid Xiaomi BROM security mode: 
+1Invalid V6 Download Only partition name at index 
+JNIEnv null method pointer for 
+Skipping GPT partition '
+' outside the user area (end=0x
+	, size=0x
+Duplicate GPT partition name '
+' at entry 
+-; keeping it for stock-Penumbra compatibility
+Unsupported GPT header size: 
+ (sector size: 
+0Android USB connection changed while binding FD 
+ (generation 
+ -> 
+GETBAITED
+penumbra/engine/src/utils/xml.rs
+GPT partition name '
+' is empty or too long
+Partition '
+' overlaps the following layout
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/slice/index.rs
+Attempting to write 
+ bytes
+libunwind: malformed DW_CFA_offset_extended_sf DWARF unwind, reg too big
+Device build failed: 
+1Unable to create Firmware Upgrade backup parent '
+'Unable to create native backup folder '
+(COMMIT_SGPT readback validation failed: 
+(COMMIT_PGPT readback validation failed: 
+&Unable to resolve optional signature: 
+-Unsupported Firmware Upgrade operation_type '
+' for 
+'V6 Download Only plan size is invalid: 
+ bytes
+>FLASH-UPDATE file-system operation escaped its backup folder: 
+Scatter partitions overlap: 
+ [0x
+) and 
+ at 0x
+Boot control parsing error: 
+/rust/deps/miniz_oxide-0.8.9/src/inflate/core.rs
+Android usbfs 
+ overflow (
+f bytes reported); packet was truncated and the DA stream is no longer recoverable
+reconnect required
+[RAFI USBFS] 
+ after 
+B valid queued IN byte(s); preserving progress with RX queue depth 
+* v6 payload range is outside the container
+GPT partition '
+' is empty or unaligned
+9internal error: entered unreachable code: str::from_utf8(
+) = 
+" was expected to have 1 char, but 
+ chars were found
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/../../backtrace/src/symbolize/gimli.rs
+/rust/deps/gimli-0.32.3/src/read/index.rs
+Invalid tag encoding: 
+unknown pointer encoding
+getSLEB128
+DW_OP_deref_size with bad size
+9FIRMWARE UPGRADE FAILED
+PHASE: NATIVE_TRANSACTION
+ERROR: 
+ENGINE: 
+CHECKSUM_LEVEL: NONE
+Image size for '
+' is invalid: file=
+ scatter_partition=
+@Firmware Upgrade cannot download virtual/reserved/layout entry '
+!Unable to stat preserved seccfg: 
+ Unable to read SLA credentials: 
+ file not found: 
+ DA supplied an empty file path: 
+Field not found: 
+Field already set: 
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/alloc/src/collections/btree/node.rs
+penumbra/core/src/core/devinfo.rs
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/memchr-2.8.3/src/arch/all/packedpair/mod.rs
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/slice/sort/stable/quicksort.rs
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/panicking.rs
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/../../backtrace/src/symbolize/gimli/elf.rs
+5fatal runtime error: failed to initiate panic, error 
+, aborting
+memory allocation of 
+G bytes failed
+skipping backtrace printing to avoid potential recursion
+during phase1 personality function said it would stop here, but now in phase2 it did not stop here
+libunwind: unsupported .eh_frame_hdr at %lx: need at least 4 bytes of data but only got %zd
+DETECTED
+MODE: 
+PORT: 
+SESSION: 
+APreserved seccfg cannot be restored across a size change: backup=
+ target=
+ bytes
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/jni-0.21.1/src/wrapper/jnienv.rs
+Protected backup '
+' is 
+ bytes, expected 
+BootControl was invalid (
+); safe initialization failed: 
+Unable to open input file: 
+)BootControl initialization write failed: 
+Unable to allocate SLA hrid: 
+<Firmware Upgrade contains image metadata without a path for 
+RAPK/JNI Xiaomi mode bridge mismatch: selectedXiaomiBromSecurityMode() is missing: 
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/fmt/mod.rs
+Image parsing error: 
+Throw failed with error code 
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/io/borrowed_buf.rs
+Partition '
+' NEEDRESIZE range is inverted
+!failed to generate DA SLA nonce: 
+Duplicate GPT partition '
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/sync/once.rs
+*could not retrieve random bytes for uuid: 
+setRegister
+4FIRMWARE UPGRADE FAILED
+PHASE: SECCFG_POLICY
+ERROR: 
+CHECKSUM_LEVEL: NONE
+Changed-layout partition '
+&' is not selected for Firmware Upgrade
+Backup path is not UTF-8: 
+*Unable to probe prepared SLA credentials: 
+*Invalid prepared SLA credential response: 
+"Firmware Upgrade plan has invalid 
+%Input is larger than partition: file=
+ bytes partition=
+ bytes
+$Firmware Upgrade image is empty for 
+Postflight size mismatch for '
+': device=
+	 scatter=
+NAPK/JNI SLA bridge mismatch: requestManualBromSlaResponse(String) is missing: 
+range end index 
+" out of range for slice of length 
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crc32fast-1.5.2/src/specialized/aarch64.rs
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/jni-0.21.1/src/wrapper/strings/java_str.rs
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/alloc/src/vec/mod.rs
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/num-bigint-0.4.8/src/bigint/shift.rs
+penumbra/core/src/connection/backend/android_fd_backend.rs
+Control OUT transfer failed: 
+Skipping active GPT entry 
+ with an empty name
+Android usbfs bulk IN failed: 
+[RAFI USBFS] 
+ before OUT completion at 
+ bytes; retry 
+5Live GPT contains an invalid or duplicate partition '
+Unknown chip with HW code: 
+      [... omitted 
+ frame
+ ...]
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/io/io_slice.rs
+Hcannot access a Thread Local Storage value during or after destruction: 
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/sys/io/error/unix.rs
+libunwind: malformed DW_CFA_restore_extended DWARF unwind, reg too big
+DW_EH_PE_textrel pointer encoding not supported
+DWARF opcode not implemented
+Backup '
+' changed size: got 
+, expected 
+Scatter size is invalid: 
+ bytes
+/PGPT.after.bin
+INVALID_RECORD: received 
+ bytes; expected 
+!Postflight address mismatch for '
+': device=0x
+ scatter=0x
+WPostflight resizable userdata does not fill the range before the reserved tail: device=
+	 minimum=
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/android_logger-0.15.1/src/arrays.rs
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/android_logger-0.15.1/src/lib.rs
+getrandom
+penumbra/engine/src/da/xflash/protocol.rs
+Failed to claim USB interface 
+ through usbfs: 
+[RAFI USBFS] 
+ after 
+3 valid IN byte(s); preserving exact progress on FD 
+ GEN 
+!Short BootControl read: expected 
+ bytes, got 
+CMD:BOOT-TO
+penumbra/engine/src/da/xflash/exts.rs
+penumbra/engine/src/da/xflash/flash.rs
+9No compatible DA found in the provided file for hw code: 
+/rust/deps/rustc-demangle-0.1.27/src/lib.rs
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/thread/local.rs
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/time.rs
+aborting due to panic at 
+6Unsupported borrow operation: reader does not support 
+libunwind: malformed DW_CFA_val_expression DWARF unwind, reg too big
+DETECTED
+MODE: 
+PORT: 
+Erase failed for '
+Unable to read file timestamp: 
+#Unable to allocate SLA public key: 
+Unable to allocate SLA socid: 
+7Unable to attach Xiaomi BROM SLA prompt thread to JVM: 
+&Duplicate Firmware Upgrade partition: 
+FFirmware Upgrade format-on-upgrade flag is only valid for seccfg, not 
+Partition '
+' has no storage region
+Firmware Upgrade plan 
+	 exceeds 
+ bytes
+5Unable to remove incomplete Firmware Upgrade backup '
+/rust/deps/addr2line-0.25.1/src/line.rs
+start byte index 
+' is out of bounds for string of length 
+range start index 
+" out of range for slice of length 
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/bstr/mod.rs
+Invalid character 
+ at position 
+Null pointer in 
+[RAFI USBFS] 
+ at 
+ bytes; retry 
+penumbra/engine/src/error.rs
+Reserved partition '
+ ' exceeds the physical user area
+XML CMD:
+; phase=
+; expected=
+; got=
+ bytes
+; first 
+ byte(s) hex=[
+]; ascii=[
+String parse error: 
+!Error while reading from file at 
+unknown register
+[SCATTER/V6] SEND 
+ bytes)
+Invalid Android USB FD: 
+)Native backup key was already committed: 
+/dev/urandom
+"[RAFI USBFS] transport lost on FD 
+ generation 
+!); waiting for MTK re-enumeration
+Failed to select interface 
+ alt 
+ through usbfs: 
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/md5-0.8.1/src/lib.rs
+Unsupported DA SLA profile: 
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/slice/iter.rs
+/rust/deps/addr2line-0.25.1/src/unit.rs
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/../../backtrace/src/backtrace/libunwind.rs
+DW_EH_PE_datarel is invalid with a datarelBase of 0
+Unknown DWARF encoding for search table.
+_Unwind_GetTextRelBase() not implemented
+Unable to stat input file: 
+Unable to read scatter '
+(Unable to make image path relative for '
+!Unable to copy transaction plan: 
+[FWUP/V6] SEND 
+ bytes)
+HNative DA requested a file not authorized by the Firmware Upgrade plan: 
+'Unable to select Xiaomi BROM SLA mode: 
+Firmware image '
+' changed size: got 
+, expected 
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/alloc/src/fmt.rs
+/home/runner/.cargo/git/checkouts/hacc-be74c1bb9a043b5a/e5a6812/src/common/gfh/file.rs
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/num-bigint-0.4.8/src/biguint/addition.rs
+penumbra/engine/src/device.rs
+USB discovery failed: 
+</da>
+0Android usbfs bulk IN failed before completion: 
+)MTK USB candidate found but open failed: 
+Protocol Error 
+Penumbra Error: 
+#Invalid signature length: expected 
+, got 
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/sys/thread/unix.rs
+Cannot open file at 
+libunwind: malformed DW_CFA_GNU_negative_offset_extended DWARF unwind, reg too big
+BACKUP: 
+/SGPT.before.bin
+	Payload '
+' expands to 
+ bytes but target holds 
+[SCATTER/V6] DONE 
+Output path is not UTF-8: 
+!Unable to allocate SLA raw data: 
+.Unable to attach SLA readiness thread to JVM: 
+Firmware image '
+' changed timestamp: got 
+, expected 
+3Optional firmware signature is not a regular file: 
+&Unable to remove incomplete readback '
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/str/lossy.rs
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/slice/sort/unstable/quicksort.rs
+CDC Set Line Coding failed: 
+BootControl partition '
+' disappeared
+Skipping GPT partition '
+' with an overflowing address
+#GPT usable-LBA window is inverted (
+); accepting vendor metadata
+/Secondary GPT has vendor LBA metadata: current=
+ backup=
+4; accepting because CRC/structure validation follows
+- v6 payload length is shorter than its prefix
+1Firmware Upgrade does not support storage region 
+ for '
+(Both live GPT copies are invalid: PGPT: 
+; SGPT: 
+/rust/deps/rustc-demangle-0.1.27/src/v0.rs
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/simple-xml-0.1.10/src/lib.rs
+libunwind: malformed DW_CFA_register DWARF unwind, reg too big
+libunwind: malformed DW_CFA_def_cfa_register DWARF unwind, reg too big
+BOOTCTRL INITIALIZED
+READ COMPLETE
+PARTITION: 
+BYTES: 
+FILE: 
+SECCFG update failed: 
+Image for '
+' escapes the scatter folder: 
+.bin
+Shutdown failed: 
+7Native DA requested a file outside the scatter folder: 
+Unable to write '
+(Unable to install Android SLA fallback: 
+:Unable to attach Xiaomi BROM SLA detection thread to JVM: 
+!Invalid SLA credential response: 
+ path is empty
+Firmware Upgrade selected '
+' without an image file
+"Native backup path is not a file: 
+Partition '
+' storage '
+&' does not match transaction storage '
+Scatter block size is invalid: 
+ bytes
+4Unable to reserve a unique temporary output beside '
+	.partial-
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/io/cursor.rs
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/fmt/num.rs
+[RAFI USBFS] 
+ before IN completion; retry 
+ (RX queue 
+	 URB(s), 
+ KiB)
+[RAFI USBFS] 
+ after 
+1 valid OUT byte(s); continuing from exact offset 
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/block-buffer-0.10.4/src/lib.rs
+Partition '
+' address range overflows
+Firmware Upgrade range for '
+' overflows
+Live GPT partitions '
+' and '
+	' overlap
+Live GPT sector size 
+ does not match DA block size 
+GPT partitions '
+' and '
+	' overlap
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/simple-xml-0.1.10/src/split_unquoted.rs
+panicked at 
+thread panicked while processing panic. aborting.
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/../../backtrace/src/symbolize/mod.rs
+_Unwind_Resume
+libunwind: malformed DW_CFA_undefined DWARF unwind, reg too big
+CIE ID is not zero
+"[FWUP] Backup: preserving seccfg (
+ bytes)
+Readback failed: 
+Selected partition '
+3' is not marked is_download=true in the XML scatter
+	gen=
+"Native backup path has no parent: 
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crc32fast-1.5.2/src/baseline.rs
+DA parsing error: 
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/num-bigint-0.4.8/src/biguint/multiplication.rs
+OK!EOT
+DA extensions failed to start: 
+)Android usbfs could not reap a cancelled 
+( URB (reap-after-disconnect capability: 
+/); transport poisoned to preserve memory safety
+BootControl reports 
+& slot(s); A/B switching is unavailable
+9Android usbfs bulk IN failed after partial logical frame 
+ bytes: 
+; reconnect required
+	; offset=
+ bytes
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/cell/once.rs
+Attempting to read 
+ bytes
+CIE start does not match
+Backup '
+"' changed timestamp before restore
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/jni-0.21.1/src/wrapper/signature.rs
+Scatter platform '
+-' does not contain a verifiable MT identifier
+/Unable to parse XML scatter for Download Only: 
+Unable to read 
+&Unable to resolve MainActivity class: 
+$Unable to read SLA server response: 
+-V6 Download Only partition count is invalid: 
+JAPK/JNI SLA bridge mismatch: sendSlaAuthorizationRequest(...) is missing: 
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/num/imp/dec2flt/decimal_seq.rs
+end byte index 
+' is out of bounds for string of length 
+/dev/random
+;Invalid number or type of arguments passed to java method: 
+penumbra/engine/src/exploit/linecode.rs
+: Status is 0x
+local Transsion XML SLA v
+ verifier formula is not proven
+.bin
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/alloc/src/str.rs
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/ops/function.rs
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/str/pattern.rs
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/io/buffered/bufwriter.rs
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/thread/current.rs
+8Encoded sequence length exceeded preallocation limit of 
+ bytes (needed 
+ bytes)
+Decoded UTF-8 value 
+ is not a valid character
+8[SESSION] Waiting for persistent DA session lock during 
+,Unable to persist FLASH-UPDATE record-file: 
+/PGPT.target.bin
+Unable to restore 
+Firmware Upgrade payload '
+' has no authorized path
+ERROR
+&Unable to read Firmware Upgrade plan: 
+#Unable to stat completed readback: 
+!Unable to allocate SLA username: 
+'Firmware Upgrade plan size is invalid: 
+ bytes
+/Unable to inspect optional firmware signature '
+JavaVM null method pointer for 
+error dropping java str: 
+/rust/deps/miniz_oxide-0.8.9/src/inflate/output_buffer.rs
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/num-bigint-0.4.8/src/big_digit.rs
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/num-bigint-0.4.8/src/biguint/division.rs
+,[RAFI USBFS] kernel rejected RX queue depth 
+; falling back to 
+ in-flight URB(s)
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/mem/maybe_uninit.rs
+*Short Android usbfs control OUT transfer: 
+ bytes
+HACC error: 
+Custom error: 
+libunwind: malformed DW_CFA_val_offset_sf DWARF unwind, reg too big
+getEncodedP
+DW_OP_fbreg not implemented
+&Scatter requests irreversible target '
+.'; OTP/RPMB are excluded from Firmware Upgrade
+Enter DA mode failed: 
+Reboot failed: 
+Unable to open backup '
+Unable to flush readback: 
+,Unable to request Xiaomi BROM SLA response: 
+.Unable to allocate Xiaomi BROM SLA challenge: 
+4Optional firmware signature escapes scatter folder: 
+NAndroid USB connection was detached before native command start (requested FD 
+ generation 
+, active generation 
+)Unsupported host transfer checksum mode '
+Fixed userdata leaves 
+. unallocated bytes and boundary_check is false
+/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sha1-0.10.7/src/lib.rs
+Protocol Error: 
+android/backend/usbfs-core/src/transfer.rs
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/sys/fs/unix.rs
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/ffi/os_str.rs
+libunwind: malformed DW_CFA_same_value DWARF unwind, reg too big
+ERR!infopara
+args
+dtbocodeERR:pgptsgptjintfor<u128metaKindhridmut kind/
+NONEbootAUTHPGPTEMMCSomelocktrue&gt;Sgpttest -> (I)VUARTSGPTshimNonenameSYNChost     is home(I)Jmiscarg2mode&lt; as dyn i128arg1rpmbPgptPRELOADERraffprjkt_android
+CRASH TRIGGERED
+TARGET: BROMPenumbra crash is unavailable while the device is already in DA mode. Reboot to Preloader and try again.
+abBootControl slot must be 'a' or 'b'init-if-invalidUNKNOWNproberebootbootctrl-infobootctrl-setuploadread-flasherase-partitionerasescatter-firmware-upgradescatter-download-v6write-flashInputPartition name is emptyOutput file path is empty
+ addr=0x
+ size=0x
+	 section=
+unlockseccfg action must be 'unlock' or 'lock'LOCKEDSHUTDOWN COMPLETEAndroid persistent session mutex is poisonedcrash[FWUP] Preflight: parsing immutable Firmware Upgrade plan v2[FWUP] BUILD: SPFT-V5-TRANSACTION-4[FWUP] BUILD: SPFT-V6-TRANSACTION-6XFlash/V5 DA cannot run an XML/V6 Firmware UpgradeXML/V6 DA requires an XML scatter for Firmware Upgrade[FWUP] Engine: native XFlash/V5 Firmware Upgrade transaction[FWUP] Engine: one CMD:FLASH-UPDATE v2.0 transaction (XML/V6)[FWUP] Runtime payload checksum: NONE[FWUP] Preflight: partition layout is unchanged[FWUP] Preflight: partition layout migration detectedXFLASH/V5XML/V6N/ANOPREFLIGHT.txt[FWUP] Auto Relock: OFF; preserving original seccfg[FWUP] Auto Relock: ON; preserving seccfg for recovery, then formatting only after postflightSECCFG-PRESERVE.binNATIVE-ENGINE-BACKUPrecord-file.binrecord-file.txtNOT_RECEIVED[FWUP] Engine: starting native transactional Firmware Upgrade./scatter.xmlXML/V6 FLASH-UPDATE 2.0[FWUP] Recovery: V5 transaction was rejected before mutation; seccfg is unchangedSECCFG_RECOVERY: NOT_REQUIRED_PRE_MUTATION
+[FWUP] Recovery: V5 native migration preserves seccfg; no recovery write is requiredSECCFG_RECOVERY: NOT_REQUIRED_V5_PRESERVED
+SECCFG_RECOVERY: NOT_REQUIRED
+SECCFG_RECOVERY: COMPLETE
+FAILED.txt
+FIRMWARE UPGRADE FAILED
+PHASE: PROTECTED_BACKUP
+ERROR: FLASH-UPDATE migrated protected data without publishing a recovery backup
+CHECKSUM_LEVEL: NONE
+HOST_FILESYSTEM_OPS: 
+NATIVE_BACKUP_BYTES: 
+NATIVE_BACKUP_RETAINED_BYTES: 
+[FWUP] Postflight: refreshing and validating the migrated partition table[FWUP] seccfg policy: original seccfg remained untouched by the V5 transaction[FWUP] seccfg policy: restoring original seccfg after postflightPostflight passed but Auto Relock target seccfg is unavailable[FWUP] Auto Relock: formatting seccfg after successful postflightSECCFG_RECOVERY: FAILED_DURING_PRESERVE_POLICY
+SECCFG_RECOVERY: UNAVAILABLE
+XML/V6 FLASH-UPDATEXFLASH_NATIVESPFT_V1_REAL_FSOFFFORMATSUCCESS.txt[FWUP] Recovery: V5 native migration left seccfg untouchedAuto Relock was requested but live seccfg is unavailableFirmware Upgrade plan contains no selected payloadsUnable to read the live partition table before Firmware Upgrade[FWUP] Recovery: restoring the exact-size preserved seccfg backup[SCATTER/V6] Preflight: parsing Download Only selectionV6 Download Only requires an XML scatter[SCATTER/V6] CMD:WRITE-PARTITIONS completed successfullyV6 Download Only batch requires an active XML/V6 DA sessioncall_method obj argumentNewGlobalRefRegisterNatives@PLOG	201@PLOG	202@PLOG	209
+@PLOG	210	0x
+@PLOG	207
+@PLOG	208	0x
+@PLOG	203@PLOG	204@PLOG	205@PLOG	206@PLOG	217@PLOG	308	xflash_v5penumbra_mtk::devicepenumbra_mtk::da::xml::flasharg/target_filerecord-fileFLASH-UPDATE reported no changed protected section for a required migrationFLASH-UPDATE returned an invalid protected-data record countFLASH-UPDATE returned an invalid protected-data recordFLASH-UPDATE sent the protected record more than oncearg/source_fileFLASH-UPDATE completed without the required protected-data recordUnexpected upload callbackV5 Firmware Upgrade target adds a seccfg partition that is not liveV5 Firmware Upgrade target omits the live seccfg partitionFirmware Upgrade bootloader entries must be selected consistentlyV5 device mutation may have started
+SGPT readback does not match the target layout; primary GPT was not touchedCommitted PGPT/SGPT pair failed readback verificationV5 Firmware Upgrade seccfg payload bypasses the Auto Relock policyV5 Firmware Upgrade cannot relocate or resize seccfgV5 Firmware Upgrade seccfg is controlled by Auto Relock and cannot be a payloadV5 Firmware Upgrade currently requires GPT; PMT migration is blocked before mutationAndroid sparse image has an invalid headerAndroid sparse image has a truncated headerNo supported MTK USB port detected on the Android-authorized USB descriptorNo supported MTK USB port detected on supplied Android FDPersistent DA session disappeared before command executionFirmware Upgrade requires an active DA protocolUnable to read live storage geometryScatter source is not valid UTF-8Scatter source folder is unavailableRECORD_FILE_STATUS: N/A (XFLASH/V5)
+Firmware Upgrade backup parent is unavailablescatter.xmlbackup/V5 Firmware Upgrade layout was not preparedPreserved seccfg cannot be restored: target is unavailableUnable to make scatter path relativeAuthorized image escaped the scatter folder100V6 Download Only logger is still in useV6 Download Only logger lock poisoned
+@PLOG	307	legacy	0x7017
+@PLOG	305	legacy	0x
+@PLOG	306	legacy	0x
+@PLOG	301	new_security
+@PLOG	307	new_security	0x7017@PLOG	302	new_security@PLOG	303	new_security@PLOG	304	new_security@PLOG	305	new_security	0x0000
+@PLOG	306	new_security	0x
+JavaType::Method(_) should not come from parsing a method sig
+Unknown hardware code 0x
+Please report this hw code to the developers.Some features may not work correctly on this device.Firmware payload byte count overflowsFirmware Upgrade progress size overflows/MUTATION_STARTED.txtFirmware Upgrade progress lock poisonedNative backup map lock poisonedProtected backup byte count overflowsFormat byte count overflowsPersistent DA session was not createdPersistent DA session disappearedFile timestamp is outside the supported rangeFile timestamp predates the Unix epochDA pathAUTH pathpreloader pathNeither 'misc' nor 'para' partition foundBootControl initialization CRC verification failedNative backup path has no file nameScatter download target metadata is missing0XScatter download partition size is invalidAtomic output writer is already closedSLA mode lock is poisonedNative backup output is closedatomic output is closedSLA credential lock is poisonedSLA credentials are not availableCORRUPTonNativeLog(Ljava/lang/String;)VXFlash (V5)normalhomescreenhome-screen
+SESSION READY
+CHIP: 
+STORAGE: 
+BOOT MODE: 
+DA PROTOCOL: 
+HW CODE: 0x
+HW SUBCODE: 
+HW VERSION: 
+SW VERSION: 
+TARGET CONFIG: 0x
+MEID: 
+SOC ID: 
+SBC: 
+SLA: 
+DAA: 
+PARTITIONS: 
+PARTITION TABLE
+com/rafi/asyddiq/MainActivitynativeSetUsbFdnativeSetXiaomiAuthGenerationnativeConnectSession(IJLjava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;()ZnativeDisconnectSession()VnativeCancelIonativeRunGuiAction(IJLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;SDMMCBootControl initialization refused because the live GPT has no verified A/B pairBootControl initialization read-back mismatchRecovering poisoned Android session mutexBROMunknown Rust panicNative backup directory contains an unsafe componentinit_bootvendor_bootvbmetalkteesystemvendorLUALUotpFirmware Upgrade planmagicscatter pathscatter block sizescatter source sizescatter source timestamppartition countFirmware Upgrade plan has trailing dataFirmware Upgrade plan identity is incompletepartition nameimage pathoperation typeentry storagepartition addresspartition sizeimage sizeimage timestamppartition flags#Unknown Firmware Upgrade flags for 
+: 0x
+Firmware Upgrade plan magic is invalidselectedXiaomiBromSecurityMode()I//://Extensions: RPMB not initializedHost: Shutdown command exceptionGPT partition-array end overflow
+[Extensions: Upload ack is not OKDevice: Exceeded available range
+DA supplied an invalid file pathGPT declared header is truncatedGPT partition-array CRC mismatchSEC: DA list max entries reachedassertion failed: idx < CAPACITYDevice: NAND page program failedInvalid key derive output lengthLibrary: EMI info length invalidScatter download partition size is zeroScatter download partition name is invalidV6 Download Only planV6 Download Only plan has trailing dataV6 Download Only scatter identity is incompleteV6 Download Only plan magic is invalidbackupPostflight could not read the migrated partition tableUnable to reserve an atomic native-backup temporary fileSLA signer returned a non-hex signatureSLA signer returned an invalid signaturesendSlaAuthorizationRequest(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;OK:Malformed SLA server responseSLA server returned no responseuseManualBromSlaForSelectedDarequestSlaCredentials(Ljava/lang/String;)Ljava/lang/String;SLA username/password cannot be emptyMalformed SLA credential responsegetPreparedSlaCredentialsMalformed prepared SLA credential responseBROM_NEW_SECURITYrequestManualBromSlaResponseXiaomi BROM SLA response was cancelled or timed outXiaomi BROM SLA returned an invalid signer challengeERASE-PARTITIONERASE-FLASHFLASH-UPDATE`len` is out of boundsUnreachable: nul terminator was placed at `len`internal error: entered unreachable code: invalid Once stateUnreachable: we wrote a nul terminatorrecord.module_path() shouldn't contain nullbytesInteriorNulassertion failed: 0xD800 <= surrogate && surrogate <= 0xDFFFassertion failed: i + w <= bytes.len()
+PI73
+) as
+!$'+.158; {
+ { .. }, .. }..
+entity not foundpermission deniedconnection refusedconnection resethost unreachablenetwork unreachableconnection abortednot connectedaddress in useaddress not availablenetwork downbroken pipeentity already existsoperation would blocknot a directoryis a directorydirectory not emptyread-only filesystem or storage mediumfilesystem loop or indirection limit (e.g. symlink loop)stale network file handleinvalid input parameterinvalid datatimed outwrite zerono storage spaceseek on unseekable filequota exceededfile too largeresource busyexecutable file busydeadlockcross-device link or renametoo many linksinvalid filenameargument list too longoperation interruptedunsupportedunexpected end of fileout of memoryin progresstoo many open filesother erroruncategorized errorcalled `Option::unwrap()` on a `None` valuepanic in a destructor during cleanup==!=panic in a function that cannot unwind00010203040506070809101112131415161718192021222324252627282930313233343536373839404142434445464748495051525354555657585960616263646566676869707172737475767778798081828384858687888990919293949596979899
+attempt to calculate the remainder with a divisor of zero
+7t+`=
+,`+*0
+!K@4
+jaUOo
+$ + 3 < F(P([(g0s0
+I)I>QSQiQ
+b4jPjmj
+{+{M{p
+y]So
+Q^3-
+3o=q
+-^85
+5U]_n
+-;eU
+n6%!
+v,n%
+(W^j
+8#Xl
+Dk(s
+xuRCk
+lQ?2
+CV@@R
+r%kf
+5(Hf;
+U1(\Q
+?wo"|
+Hj`F
+zc%C1
+5u|&
+$m\,
+mSx@
+L|]C5;
+{[o>Z[
+(d$5V
+Skuz
+RVfQp
+"al]
+,)Ud
+wsj=
+^p8G
+^+ep
+Gv;?
+0U@H
+|jPZ
+<6Rj
+d4[I
+@OQ]=
+ieg!
+ih0sUr
+NdP#
+b}$l
+de2?/
+=->!Q
+OInH&
+v:k\
+uZF)
+labM
+Dw`z
+9QX*r
+)b"=s
+_R?Z}5
+A8?,
+'sv]U&
+~)p$w
++~xY6
+ ~/xs
+8>G#g$
+Ho^+
+8Z~H
+?/"=~Fr
+11eU%
+uRDZZ
+MFUL
+b!q&
+uu\T
+:R;uD
+C5yr
+Cb.2
+6A_p
+@v:k
+@aQY
+E@|o
+GQlN
+E9NF
+$_E^
+K)C_
+7Cxl2i5n
+g&yR?V
+aciL
+JIxX
+_p&&<Y.
+g)/l
+FiYW
+xu37
+6l3o
+A]DG
+^]dB
+Cupv
+k"!"
+=9tau
+	`M1k
+(+EW
+	.|]
+E='W
+DmeC
+.$*(
+7jU'9
+TfAX
+z8ji
+Vtube
+g~A> 
+z3zr
+\L.Y
+D.$~s
+G<x\
+`Bk|+
+T%k$
+"t*U
+iu+-
+wqBv/?
+<g9;c
+E}aj
+~cU4
+#d{H
+EcT3
+z^KD
+Wuser-provided comparison function does not correctly implement a total order..
+vH7B
+W4vC
+Osmessage
+errorNotFoundPermissionDeniedConnectionRefusedConnectionResetHostUnreachableNetworkUnreachableConnectionAbortedNotConnectedAddrInUseAddrNotAvailableNetworkDownBrokenPipeAlreadyExistsWouldBlockNotADirectoryIsADirectoryDirectoryNotEmptyReadOnlyFilesystemFilesystemLoopStaleNetworkFileHandleInvalidInputTimedOutWriteZeroStorageFullNotSeekableQuotaExceededFileTooLargeResourceBusyExecutableFileBusyDeadlockCrossesDevicesTooManyLinksInvalidFilenameArgumentListTooLongInterruptedUnsupportedUnexpectedEofOutOfMemoryInProgressTooManyOpenFilesUncategorizedRefCell already borrowed
+ n;^
+Qkkbal
+i]Wb
+9a&g
+MGiI
+wn>Jj
+#.zf
++o*7
+Z* ,	
+H$6t
+52F*
+	#jT$
+^6o}
+[-&LMb#{'
+w+OQvr
+R1h58
+SKyu
+)\ZEo^m/
+ru&o
+i8P/
+?(3w
+H*0"ZOW
+{kHw
+)T`D
+!AxU
+l!;b	F
+:1X:
+y9*O
+kM`~
+Vc0a
+dQy/
+lDa>
+7~8A
+C-Yn
+)`=`S
+Kp0qb
+@'B1`
+i&Ma.
+W/q#IX
+Xi#/H
+o21o
+"<~$B
+t#tvI
+]P4H
+yTu=
+Dx,2$E
+N5pB
+ P&7
+eVu#
+fp>x
+FAYz
+/<,o
+	\-,
+xSvf$
+Gi:%5
+3wl'
+M15I?
+_}4(
+JJK1
+zN,W
+/8R:5
+a]{?P
+O|%Z
++^yu
+ujQD
+L%-a
+^~<v
+Ho*[8'
+3Pzr)
+4JpI?=
+=dn"M,
+1icl
+:~dm1	
+#nyf
+AA40J6
+O?[4
+28~v
+5+eS
+l<}2l
+*}y9
+wsbdp
+pV }S
+H(VVH
+SIF2
+.Ncp
+'xR	-
+aq8D
+Jjw[Sc
+>5PJ>
+4R.=
+s1Y3JrMH]
+vARr5U)e
+~Yf,=M
+~g9A
+,fp!
+Q]XV
+f|TGm
+K=#R2&
+No%>M
+sK9gh
+\QSX9
+UNhkk%
+>vf,U
+[J4&
+7Of 
+E)nT
+n_<R
+Qa<}
+!{\a
+Dvlo
+qJK8
+wa=jv
+zQ3W
+o~,|zE
+5'g|
+`1/-
+CuaW
+?lk(
+k*WBjL
+Z{<c
+Ksa}?
+lR(g 
+_wWT+
+fqUn
+rucG
+aG0"
+.-mx
+Ny9<
+&f_:
+~`,G
+dX%g
+zB>z]
+.DZP(7'
+lva=
+'1C5
+:iEF
+PnN%
+2.n<
+8TRb
+zs}O
+g+{<
+xYiu
+u.@t
+ nZL
+F#47
+z]5T
+]#Ux
+;8O-
+GL7LH
+1]t$
+3R`w
+%-y5DQ
+Z.xgU
+N}zhA
+TM$	1;
+g{:P
+~viF
+Hh0u
+Jg$&
+9z\u@
+WVm.
+!Lb/
+SaR|
+NS+|
+}I$}l
+)EVs
+f#.~
+aC.B
+YBJ	
+@0\;
+h}{?
+d	)%
+=Kc,
+~.kg
+im]$
+t2%\
+5+WJ
+cO^c
+"V,u
+`Dx@
+Y5us
++#G%L
+gFiiN
+B"`@k
+R4|i
+(wPu@
+regex: thread ID allocation space exhaustedassertion failed: path.contains(&0)getrandom: this target is not supportederrno: did not return a positive valueunexpected situationRegion should existMTK_DOWNLOAD_AGENTREVEIVING DEV CTRL CMD(0x%x)<?xml version=BlInfoAntiCloneSctrlCertReserved1BromCfgBromSecCfgReserved2Reserved3ExpChkChipVerReserved4MultiSecCfgEppInfoEmiListCmemIdInfoCmemNorInfoDspInfoMauiSecMauiCodeKeyMauiSecureRoKeyMauiResourceKeySecureRoInfoDlPackageInfoFlashInfoArmBlInfoEmmcBootingInfoCbrRecordInfoConfidentialBinInfoCbrInfoMbaInfoBinaryLocationBootCertCtrlContentTypeNumTypeEndInvalidDataInvalidSizeInvalidMagicInvalidHeaderSizeInvalidImageGroupTooShortInvalidHeaderMagicInvalidTypeFileInvalidIdentifierFileLengthOverflowFileOffsetOutOfBoundsToolAuthDaHashNumTooLargeToolAuthBromVerifiedTooLargePartitionNameTooLongPartitionNameEmptyPartitionContentEmptyInvalidHeaderPartitionNotFoundGfhHeaderNotFoundBrlytMalformedZerocopy errorRegionCountTooSmallRegionCountTooLargeInvalidRegionRegionDataOutOfBoundsHash table capacity overflowOdd number of digitsInvalid string lengthFindClassExceptionCheckJNIEnv*JNIEnvNewStringUTFNewStringUTF resultDeleteLocalRefGetObjectClassCallBooleanMethodACallByteMethodACallCharMethodACallDoubleMethodACallIntMethodACallLongMethodACallVoidMethodACallObjectMethodAGetMethodIDGetMethodID resultjni::wrapper::objects::global_refDeleteGlobalRefGetJavaVMExceptionClearfrom_raw ptr argumentobjectbyteshortintlongfloatdoublevoidjni::wrapper::strings::java_strGetStringUTFCharsGetStringUTFChars resultReleaseStringUTFCharsrelease_string_utf_chars obj argumentjni::wrapper::java_vm::vmJavaVM*JavaVMGetEnvAttachCurrentThreadDetachCurrentThreadZBDFIJSVInvalid constructor return type (must be void)Java exception was thrownMutex already lockedJNI call failedThreadDetachedWrongVersionAlreadyCreatedOtherL;Dropping a GlobalRef in a detached thread. Fix your code if this message appears frequently (see the GlobalRef docs). Error detaching current thread: 
+Thread 
+ id=
+BooleanByteCharDoubleFloatIntLongShortVoidUnexpectedParseEoiCharacterBoundaryWrongJValueTypeInvalidCtorReturnInvalidArgListMethodNotFoundsigFieldNotFoundJavaExceptionJNIEnvMethodNotFoundNullPtrNullDerefTryLockJavaVMMethodNotFoundFieldAlreadySetThrowFailedParseFailedJniCallPrimitiveObjectArrayMethodTypeSignatureret
+743210/.-g
+,+*)('&%$#"!8 
+iPb`aQ
+mn|oRlv
+u\jSHc]AO
+assertion failed: out_pos + 3 < out_slice.len()assertion failed: (source_pos + 3) & out_buf_size_mask < out_slice.len()assertion failed: out_pos + 1 < out_slice.len()assertion failed: (source_pos + 1) & out_buf_size_mask < out_slice.len()assertion failed: out_pos + 2 < out_slice.len()assertion failed: (source_pos + 2) & out_buf_size_mask < out_slice.len()capacity overflow
+negative values are non-zeroassertion failed: len <= 1Tried to shrink to a larger capacityattempt to calculate with zero modulus!Cannot subtract b from a because b is larger than a.assertion failed: a_hi.is_empty()carry overflow during multiplication!assertion failed: m.data[0] & 1 == 1assertion failed: &digit_1 < big_baseassertion failed: &digit_2 < big_baseattempt to divide by zeropenumbra_mtk::preloader::protocolUSBLINUX2.0.0<command>CMD:START</command><command>CMD:END</command><result>ERR</result>CMD:STARTCMD:ENDarg/messageCMD:FILE-SYS-OPERATIONarg/keyarg/file_pathHost file-system path is emptyarg/checksumCHK_NOCMD:DOWNLOAD-FILEDOWNLOAD-FILE initial readyarg/packet_lengthDOWNLOAD-FILE chunk readyDOWNLOAD-FILE chunk completedcommandversionCMD:PROGRESS-REPORTOK!PROGRESS@CMD:UPLOAD-FILEOK@0xUPLOAD-FILE chunk readyOK
+ or OK@0x0
+command ACKpenumbra_mtk::da::xflash::protocol
+Status is not expected: 0x
+MEM://0x0:0x200000assertion failed: edge.height == self.node.height - 1MEM://0x0:0x0AUTO-DETECTYESpenumbra::connection::portNo bulk endpoints foundTry to reconnect cable againJNI-safe mode: returning the USB error to the Android app instead of terminating the processJNI-safe mode: returning the USB discovery error to the Android app instead of terminating the processargpenumbra_mtk::da::xml::extsstatusOKnoyesFailed to get extension ack response, continuing without extensionsExtensions did not reply, continuing without extensionsFailed to upload XML extensions, continuing without extensionsFailed to prepare XML extensions. Continuing without.Failed to get chip info, continuing without extensionsarg/resultUFSpenumbra_mtk::da::xflash::extsFailed to upload DA extensions, continuing without extensionsFailed to prepare DA extensionsassertion failed: src.len() == dst.len()DA.SLAENABLEDPenumbra Dummy SLA challengeONIMMEDIATEDA SLA signature rejected (dummy)!only Transsion XML SLA versions 1.0 through 6.0 are enabled in this buildPenumbra SLA challengepenumbra::connectionMTK port is requiredNo valid GPT header found!GPT header is truncatedGPT header end overflowGPT partition-array offset overflowGPT header-sector end overflowSGPT buffer starts before LBA zeroGPT header offset overflowSGPT partition array is outside the transfer bufferSGPT partition-array offset overflowmisc or paraBootControl address overflowInvalid BootControl magic or CRC32BootControl CRC verification failed after writeCore diagnostic sink lock is poisonedNo Android USB configuration descriptor available
+Data mismatch. Expected: 
+, Got: 
+initializingXML ACKNo fallback SLA signer is registeredCould not find any signerpenumbra::core::storage::gptPrimary GPT partition array overlaps its headerPartition entry is truncatedGPT partition array is out of bounds or overlaps its headerGPT header CRC mismatchGPT buffer is not aligned to its logical sector sizeInvalid GPT signatureTruncated UFS v2 responseInvalid UFS storage kindUFS response data too shortInvalid eMMC/SDMMC storage kindEmmc response data too shortAndroid usbfs has no IN transfer bufferbulk IN
+penumbra::connection::backend::android_fd_backendAndroid USB operation was cancelledAndroid usbfs bulk IN made no progress
+0[RAFI USBFS] DIRECT Android NONROOT - source FD 
+ owned FD 
+ GEN 
+ IF=
+ ALT=
+ IN=0x
+ OUT=0x
+ speed=
+ caps=0x
+ chunk=
+	 KiB rxq=
+ KiB
+Android USB generation sync
+[RAFI USBFS] rebound fd 
+ -> 
+, generation 
+ -> 
+BootControl has a fixed 32-byte wire representation_a_bassertion failed: self.capacity() >= buf.len()Neither 'misc' nor 'para' partition found.BootControl read-back mismatch after slot switchfailed to write the buffered dataCMD:DOWNLOAD-FILE^1@CMD:FILE-SYS-OPERATION^1@CMD:PROGRESS-REPORT^1@CMD:UPLOAD-FILE^1@assertion failed: edge.height == self.height - 1unavailablelow-speedfull-speedhigh-speedwirelesssuper-speedsuper-speed-plusunknownMT6750MT6570/MT8321MT6739/MT8765MT6768/MT6769, Helio G85MT6885/Dimensity 1000MT6873/Dimensity 800MT6983/Dimensity 9000MT6893/Dimensity 1200MT6877/Dimensity 900MT6833/Dimensity 700MT6853/Dimensity 720MT6855/Dimensity 8100MT6895/Dimensity 8200MT6897/Dimensity 8300MT6835/Dimensity 6100+MT6886/Dimensity 7200MT6989/Dimensity 9300MT6985/Dimensity 9200MT6878/Dimensity 7300/7300X/7360/7400/7400XMT6991/Dimensity 9400MT6993/Dimensity 9500MT6899/Dimensity 8400MT8167/MT8516MT8168MT8512MT8695usbfs unexpected URBUSBDEVFS_REAPURBNDELAYusbfs pollUSBDEVFS_SUBMITURBUSBDEVFS_SUBMITURB pipelineusbfs duplicate pipeline completionusbfs reaped foreign pipeline URBUSBDEVFS_REAPURBNDELAY pipelineusbfs pipeline pollPMT contained no usable partitionsNo valid MediaTek PMT table foundPMT scan buffer too smallTRACEDEBUGINFOWARNINGERRORFATALCustomSigning purpose not supported by local keyringEXT-ACK3AndroidFdUsbMTKPort { transport: usbfs-direct, fd: 
+, generation: 
+, cancel_generation: 
+, vid_pid: 
+, connection_type: 
+, is_open: 
+, poisoned: 
+, buffered_rx: 
+WRITE-PARTITIONWRITE-FLASHBromPreloaderDaREBOOTSET-BOOT-MODEAndroid USB transport is desynchronized; reconnect the device&RAFI BACKEND USBFS ANDROID NONROOT FD=
+ OWNED=
+ GEN=
+ IF=
+ ALT=
+ IN=0x
+ OUT=0x
+ SPEED=
+ CAPS=0x
+ CHUNK=
+K RXQ=
+Android USB connection changed before interface claimAndroid USB connection changed while opening the native transportcontrol INcontrol IN completioncontrol OUTcontrol OUT completionhandshake RXEXT-DA-CTXEXP-CALL-FUNCEXP-PATCH-MEMSET-HOST-INFOSECURITY-GET-DEV-FW-INFOSECURITY-SET-FLASH-POLICYSECURITY-SET-ALLINONE-SIGNATUREGET-HW-INFOREAD-PARTITIONREAD-FLASHPoisonErrorFASTBOOTANDROID-TEST-MODEMETAhakujoudaiAShort USB readInvalidUtf8EncodingLengthEncodingOverflowPreallocationSizeLimitneededlimitTagEncodingOverflowSEC: SLA challenge not completed. SLA must be completed before any proceedingEXT-SEJBOOT-TO1.1SET-RUNTIME-PARAMETERHOST-SUPPORTED-COMMANDSNOTIFY-INIT-HWImage ended before the declared transfer sizeXML parsing errorSLA fallback signer lock is poisonedSLA signer lock is poisonedLive storage is too small for the secondary GPT arrayLive storage is too small for GPTStorage is too small for GPTStorage is too small for backup GPTLive GPT physical size overflows the supported rangeStorage is too small for a protective MBRpartition_indexpartition_nameufs/idlocal signer received an unknown DA SLA challengeTranssion DA SLA public modulus not found in DA2UnchangedChangedEmptyDevDA SLA download pointer exceeds 32-bit payload formatDA SLA command pointer exceeds 32-bit payload formatMerged format range overflowsFormat range overflowspenumbra_mtk::da::xflash::patchwindow size must be non-zeroTranssion Customized<sla version="1.0"><sla version="2.0"><sla version="3.0"><sla version="4.0"><sla version="5.0"><sla version="6.0">rndfour bytes
+socid1.02.03.04.05.06.0protocol buffer overflowPENUMBRAV6P
+ARM7
+HAKU
+cmd_call_function
+cmd_patch_mem
+  base=0x%lx len=0x%lx
+  head @ 0x%lx
+  free_list.prev=0x%lx free_list.next=0x%lx
+  (free list empty)
+  free_list.next 0x%lx OUTSIDE heap [0x%lx-0x%lx]
+  [%d] 0x%lx INVALID
+  [%d] 0x%lx len=0x%lx prev=0x%lx next=0x%lx
+<?xml version="1.0" encoding="utf-8"?><host><version>1.0</version><command>CMD:DOWNLOAD-FILE</command><arg><checksum>CHK_NO</checksum><info>%s</info><source_file>%s</source_file><packet_length>0x%x</packet_length></arg></host>
+              @@@%%@@           
+                 @#+%%@         
+                 %%+==#         
+          %%#*+**+====*%%        
+        @#==========*%%         
+        #========#@            ***************************************************
+        %%#*======+#@           hakujoudai (heapb8 payload)
+          @*=======+%%          Copyright (c) 2026 Shomy, R0rt1z2
+     @%%%%%%%%+======+%@        SPDX-License-Identifier: AGPL-3.0-or-later
+   @%%%%*==============*%%     
+  %%#====-:........::====#@     !!! WARNING !!!
+@%%#==:......-=-=-..:...:==#@   THIS IS A FREE TOOL.
+@#=:.....:-=...:=+=:-....-=%%   IF YOU PAID FOR IT, YOU HAVE BEEN SCAMMED.
+%%+.......=+......:**......-#   THIS TOOL IS PROVIDED AS-IS WITHOUT WARRANTY.
+%%-.....=++......===:......%%   USE AT YOUR OWN RISK.
+@*......-++-....=+=:.......+@  ***************************************************
+ @*.......-=++=+++-......-%%  
+  @#:..................#*@   
+     %%+.............:#@    
+        %%#+:::::=*#%        
+"I'm in your heap, corrupting your chunks" - R0rt1z2 & shomy
+Fixing heap @ 0x%lx
+  heap range: [0x%lx - 0x%lx]
+  skipping invalid @ 0x%lx
+  first valid @ 0x%lx
+  Clearing DPC @ 0x%lx (0x%x bytes from key field)
+  last valid @ 0x%lx
+Heap fixed: head <-> 0x%lx ... 0x%lx <-> head
+CMD:EXP-CALL-FUNC
+CMD:EXP-PATCH-MEM
+OCTYPE
+CDATA[
+ersion
+ncoding
+tandalone
+da/arg/address
+xml: missing required nodes
+%s: scheduling call to 0x%lx
+mempatch.bin
+Download host file: %s
+Invalid arguments to download
+memory patch
+Failed to send download command
+Buffer too small: have %u, need %u
+Downloaded %u bytes for %s
+da/arg/length
+%s: patching %lu bytes at 0x%lx
+%s: download failed: 0x%lx
+HAKU
+ARM64
+%h$8
+`h"8
+Xaxa
+Ah`8
+Hb8b
+Xbxb
+T!|@
+bh!8
+ah"8
+Aha8
+*a @9d$@9?
+e,@9
+Sb(@9
+d0@9
+@9?<
+$hc8d
+h#8c
+h#8c
+i$8a
+Y`xb
+"i`8
+i`8?
+!i`8
+i`8?
+%4C4444
+cmd_call_function
+cmd_patch_mem
+  base=0x%lx len=0x%lx rem=0x%lx
+  head @ 0x%lx
+  free_list.prev=0x%lx free_list.next=0x%lx
+  (free list empty)
+  free_list.next 0x%lx OUTSIDE heap [0x%lx-0x%lx]
+  [%d] 0x%lx INVALID
+  [%d] 0x%lx len=0x%lx prev=0x%lx next=0x%lx
+<?xml version="1.0" encoding="utf-8"?><host><version>1.0</version><command>CMD:DOWNLOAD-FILE</command><arg><checksum>CHK_NO</checksum><info>%s</info><source_file>%s</source_file><packet_length>0x%x</packet_length></arg></host>
+              @@@%%@@           
+                 @#+%%@         
+                 %%+==#         
+          %%#*+**+====*%%        
+        @#==========*%%         
+        #========#@            ***************************************************
+        %%#*======+#@           hakujoudai (heapb8 payload)
+          @*=======+%%          Copyright (c) 2026 Shomy, R0rt1z2
+     @%%%%%%%%+======+%@        SPDX-License-Identifier: AGPL-3.0-or-later
+   @%%%%*==============*%%     
+  %%#====-:........::====#@     !!! WARNING !!!
+@%%#==:......-=-=-..:...:==#@   THIS IS A FREE TOOL.
+@#=:.....:-=...:=+=:-....-=%%   IF YOU PAID FOR IT, YOU HAVE BEEN SCAMMED.
+%%+.......=+......:**......-#   THIS TOOL IS PROVIDED AS-IS WITHOUT WARRANTY.
+%%-.....=++......===:......%%   USE AT YOUR OWN RISK.
+@*......-++-....=+=:.......+@  ***************************************************
+ @*.......-=++=+++-......-%%  
+  @#:..................#*@   
+     %%+.............:#@    
+        %%#+:::::=*#%        
+"I'm in your heap, corrupting your chunks" - R0rt1z2 & shomy
+Fixing heap @ 0x%lx
+  heap range: [0x%lx - 0x%lx]
+  skipping invalid @ 0x%lx
+  first valid @ 0x%lx
+  Clearing DPC @ 0x%lx (0x%x bytes from key field)
+  last valid @ 0x%lx
+Heap fixed: head <-> 0x%lx ... 0x%lx <-> head
+CMD:EXP-CALL-FUNC
+CMD:EXP-PATCH-MEM
+OCTYPE
+CDATA[
+ersion
+ncoding
+tandalone
+da/arg/address
+xml: missing required nodes
+%s: scheduling call to 0x%lx
+mempatch.bin
+Download host file: %s
+Invalid arguments to download
+memory patch
+Failed to send download command
+Buffer too small: have %u, need %u
+Downloaded %u bytes for %s
+da/arg/length
+%s: patching %lu bytes at 0x%lx
+%s: download failed: 0x%lx
+HAKU
+***Enter 2nd-DA.***
+CMD:REBOOT
+@Protocol: DPC CALL
+PENUMBRALC
+mI{D
+sc`#h
+`#aYHYMZLxD
+YH}D|DxD
+aca0F
+3caKh
+i@)8
++J+LzD
+|D`h.2
+?#K{D
+Chca@#
+LyD|D
+*** Generic brom patcher ***
+(c) bkerler, k4y0z 2021, shomy 2025
+1_EN
+2nd DA address is invalid. (truncated)Invalid UTF-8ERR!UNSUPPORTEDERR!CANCELInvalid DA VersionServer is not authenticated. Locked.Unknow path separator.Invalid label or salt lengthSEJ AES data length exceeds maximum allowedStorage type unknown, cannot initialize RPMBStorage type unknown, cannot read RPMBStorage type unknown, cannot write RPMBRPMB key must be 64 hex chars (32 bytes)Invalid RPMB key formatRPMB partition not initializedRPMB initialization failedRPMB write failedUFS_LU0UFS_LU1UFS_LU2UFS_LU3UFS_LU4UFS_LU5UFS_LU6UFS_LU7UFS_LU0_LU1UFS_LUA0LUA1UFS_LUA0_LUA1EMMC_BOOT1EMMC_BOOT_1EMMC_BOOT2EMMC_BOOT_2EMMC_BOOT_1_BOOT_2EMMC_USERSDMMC_USEREMMC_RPMBfile_nameregionis_downloadlinear_start_addrpartition_sizeoperation_typeis_reservedboundary_checkINVISIBLE
+OK@0x
+Live GPT geometry is incompatible with DA storage geometrygptpmtmbrebrStorage has no usable GPT rangeInvalid storage geometry for GPT generationPGPT protective MBR or LBA0 padding is invalidInvalid storage geometry for protective MBRemmc/block_sizeemmc/boot1_sizeemmc/boot2_sizeemmc/rpmb_sizeemmc/gp1_sizeemmc/gp2_sizeemmc/gp3_sizeemmc/gp4_sizeemmc/user_sizeemmc/idBoundary-checked userdata resolved to an invalid sizeInvalid live storage geometry for scatter resizestorage_typeufs/block_sizeufs/lua0_sizeufs/lua1_sizeufs/lua2_sizeufs/lua3_sizeufs/ufs_ciddb8f46cf8da80af8cca1aec9ff7b358cfe4cc5659ade5ef9c196905caaf979658349284723bef9524532b21f460c0897468be95d0aa92682144d1bfcb84afc7712ff3b5dc34153e5efe64b465a6d8cf2bd8c2fb1bf27d9c77f26e90baa3ddada18525d3f689441ef7b6dc5c4b8c496b0a9c92f29d26dac8ff8b137d6a93cf26ad391bf6124207ff9eb26e10b65269c6bad38eff0c50aab604a0128b874f24263037c605bc9f855252f78173141d166b632dbb549370af71efdc522532cb55c48b9a39a21ee8e0cc8bb34c394aec92155a16f95b646aa9e5f88c989eaf2d7f615bf5afe619e27dfab5adbbd7999db9590ab0f30c95c98da39616cad6494be52b7a89df958cec69e5e82f12cc64f21b577a99916043912cc47ed278f88cb79ba847e7601abd8c502beef0bc706038a9c5269486c191b65da800dcd465028ccd5e530beb93e02053ac49d1ff4f17be3245b0bbd0ca7ea51558c439783648502e9ff92ac3696cadf09603d1f89c1d1d09095ee5ee68cace1b3a401ef401de86d3911ea96021dc5b5af36e6babf3d48d6a58a9075d5deeacadbfd09f93748929ef466a9d339d92370334e0e50afc0c43cfb1b9f2bff5e3b5a7012b93e92d8644f032993033245eec56d899837d1080c5aba7e09fe2e2eac06921159775392d64e819daa905a2931352ae02e3a21318b207e0fbfa113e8a32a37987243da2bb57d7d89
+PENUMBRAV6PInvalid v6 payload magicARMARM64
+Transsion DA SLA public modulus is ambiguous in DA2preloader&amp;PENUMBRAV6P
+ARM7
+h0H-
+h0H-
+hpH-
+#$ K
+vRQ>
+8STs
+LwH'
+cmd_ack
+key_derive_input
+mmc_pio_write
+mmc_wait_ready
+mmc_pio_read
+cmd_da_ctx
+rpmb_mmc_setup
+mmc_dev_from_card
+cmd_readmem
+cmd_writemem
+cmd_readregister
+cmd_writeregister
+RPMB KEYSASIA@RD^JDX8416CBTFZ
+e`8638BASE_KEY9527CCUSTOMMMOTOFIRMWAREENCCTROD"MG[UCUKSQNC!LFZTBTJcmd_key_derive
+key_derive
+cmd_sej_aes
+cmd_rpmb_init
+cmd_rpmb_read
+cmd_rpmb_write
+rpmb_mmc_program_key
+rpmb_mmc_read_data_frames
+rpmb_mmc_init
+OCTYPE
+CDATA[
+ersion
+ncoding
+tandalone
+Download host file: %s
+Invalid arguments to download
+<?xml version="1.0" encoding="utf-8"?><host><version>1.0</version><command>CMD:DOWNLOAD-FILE</command><arg><checksum>CHK_NO</checksum><info>%s</info><source_file>%s</source_file><packet_length>0x%x</packet_length></arg></host>
+Failed to send download command
+Failed to read first response
+Host reported error: %s
+Failed to read total length
+Download: total_length=0x%x
+Host reported error on length: %s
+Buffer too small: have %u, need %u
+Failed to allocate %u bytes for %s
+Failed to read chunk signal
+Host cancelled or errored: %s
+Failed to read data chunk at offset 0x%x
+Downloaded %u bytes for %s
+Upload host file: %s
+Invalid arguments to upload
+<?xml version="1.0" encoding="utf-8"?><host><version>1.0</version><command>CMD:UPLOAD-FILE</command><arg><checksum>CHK_NO</checksum><info>%s</info><target_file>%s</target_file><packet_length>0x%x</packet_length></arg></host>
+Failed to send upload command
+Failed to read response
+OK@0x%lx
+Failed to read size ack
+Failed to read chunk ack
+Failed to read chunk status
+Host error during upload: %s
+Uploaded %u bytes for %s
+*** Enter [%s] Cmd ***
+<?xml version="1.0" encoding="UTF-8"?><ack><status>OK</status><register_major_command>0x%08x</register_major_command><malloc>0x%08x</malloc><free>0x%08x</free><get_node_text>0x%08x</get_node_text><mxmlLoadString>0x%08x</mxmlLoadString><mmc_get_card>0x%08x</mmc_get_card></ack>
+ack.xml
+%s: Invalid input parameters
+%s: label_sz + salt_sz exceeds out_len
+%s: label_sz=%u salt_sz=%u
+%s: label='%.*s' context='%.*s'
+[MMC] %s: data error (ints=0x%08x)
+[MMC] %s: XFER_COMPL timeout
+rpmb_write.bin
+Download stream host file: %s
+Invalid arguments to download_stream
+RPMB Write
+Download stream: total_length=0x%x
+Failed to allocate %u bytes for %s stream
+Downloaded %u bytes via stream for %s
+rpmb_read.bin
+Upload stream host file: %s
+Invalid arguments to upload_stream
+RPMB Read
+Uploaded %u bytes via stream for %s
+[MMC] cmd%u: error (ints=0x%08x)
+[MMC] cmd%u: completion timeout
+[MMC] cmd%u: SDC busy timeout
+[MMC] %s: timeout
+[MMC] %s: early end (left=%u)
+da/arg/sej_base
+da/arg/ssr_base
+da/arg/tzcc_base
+da/arg/da2_size
+da/arg/da2_base
+da/arg/storage
+da/arg/usb_log
+xml: missing required nodes
+Enabling USB logging
+SEJ base: 0x%08lx
+TZCC base: 0x%08lx
+Storage type: eMMC
+%s: setting up RPMB backend
+[MMC] %s: could not determine MSDC base
+[MMC] EXT_CSD read OK, part_cfg=0x%02x
+[MMC] EXT_CSD read failed
+%s: RPMB backend setup complete
+Unsupported storage type in DA context: %s
+DA context setup complete!
+da/arg/length
+da/arg/address
+ReadMem: address=0x%08lx length=0x%08x
+readmem.bin
+memory read
+WriteMem: address=0x%08lx length=0x%08x
+writemem.bin
+memory write
+ReadRegister: address=0x%08x
+<?xml version="1.0" encoding="UTF-8"?><register><address>0x%08x</address><value>0x%08lx</value></register>
+readreg.bin
+register read
+da/arg/value
+WriteRegister: address=0x%08lx value=0x%08x
+INPUT
+RPMB
+AES_IMG_ENC
+AES_CUSTOM
+MOTOROLA
+UNKNOWN_0
+UNKNOWN_1
+UNKNOWN
+da/arg
+da/arg/key_type
+da/arg/key_length
+%s: Invalid key output length 0x%lx
+Invalid key derive output length
+da/arg/label
+da/arg/salt
+%s: label_len (%lu) or salt_len (%lu) exceeds max 32
+Invalid label or salt length
+Deriving key of type %s (%d)
+%s: key_type=%d out of range (max=%zu)
+NULL
+%s: key_type=%d
+%02x
+<?xml version="1.0" encoding="UTF-8"?><key><type>%s</type><status>%d</status><result>%s</result></key>
+derived_key.xml
+derived key result
+da/arg/ac
+da/arg/encrypt
+da/arg/cbc
+da/arg/key_id
+da/arg/key_size
+SEJ AES: encrypt=%d anti_clone=%d
+sej_aes.bin
+SEJ AES data
+SEJ AES: download status=%d data_buf=%p data_length=0x%08x
+SEJ AES: download failed
+SEJ AES: rejecting data_length=0x%08x > AES_MAX_LEN=0x%08x
+SEJ AES data length exceeds maximum allowed
+SEJ AES result
+SEJ AES: upload status=%d
+SEJ AES: done, status=%d
+da/arg/key
+da/arg/partition
+RPMB Init: partition=%u
+Storage type unknown, cannot initialize RPMB!
+Storage type unknown, cannot initialize RPMB
+RPMB partition %u already initialized! Skipping
+RPMB key must be 64 hex chars (32 bytes)
+RPMB key must be 64 hex chars (32 bytes)
+Invalid RPMB key format
+Invalid RPMB key format
+Setting RPMB key for partition %u
+Initializing RPMB partition %u
+RPMB initialization failed
+RPMB initialization failed
+da/arg/sectors_count
+da/arg/start_sector
+Storage type unknown, cannot read RPMB!
+Storage type unknown, cannot read RPMB
+RPMB: Reading 0x%lx bytes from partition %u, starting at sector %u
+RPMB partition %u not initialized!
+RPMB partition not initialized
+Finished reading RPMB
+RPMB read failed with error %d
+RPMB read failed
+Storage type unknown, cannot write RPMB!
+Storage type unknown, cannot write RPMB
+RPMB: Writing 0x%lx bytes to partition %u, starting at sector %u
+Finished writing RPMB
+RPMB write failed with error %d
+RPMB write failed
+[RPMB] %s: result=%d
+[RPMB] %s: data error (ints=0x%08x)
+[RPMB] %s: timeout
+[RPMB] %s: early end (words_left=%u)
+[RPMB] %s: XFER_COMPL timeout
+[RPMB] %s: write counter = %u
+[RPMB] %s: key not programmed
+[RPMB] %s: unexpected result 0x%04x
+[RPMB] %s: key verify FAIL
+***********************************************
+ DA Extensions (XML)
+ Copyright (c) 2026 Shomy
+ SPDX-License-Identifier: AGPL-3.0-or-later
+ !!! WARNING !!!
+ THIS IS A FREE TOOL.
+ IF YOU PAID FOR IT, YOU HAVE BEEN SCAMMED.
+ THIS TOOL IS PROVIDED AS-IS WITHOUT WARRANTY
+ OF ANY KIND. USE AT YOUR OWN RISK.
+***********************************************
+    The organization is watching us.
+   They have secret agents everywhere.
+          - Rintarou Okabe - 
+> Registering commands...
+CMD:EXT-ACK
+CMD:EXT-DA-CTX
+CMD:EXT-READ-MEM
+CMD:EXT-WRITE-MEM
+CMD:EXT-READ-REG
+CMD:EXT-WRITE-REG
+CMD:EXT-KEY-DERIVE
+CMD:EXT-SEJ
+CMD:EXT-RPMB-INIT
+CMD:EXT-RPMB-READ
+CMD:EXT-RPMB-WRITE
+All done! See you on the other side :)
+KEY_128
+Key128
+KEY_192
+Key192
+KEY_256
+Key256
+SW_KEY
+SwKey
+HW_KEY
+HwKey
+HW_WRAPPED_KEY
+HwWrappedKey
+RID_KEY
+RidKey
+CUSTOM_KEY
+CustomKey
+PTRT
+ARM64
+R!PN
+/6a G
+/6a G
+`h"8
+@8J	
+.h`8n=
+r1;B)
+6T@)
+J<C@)
+*4LA)C-
+>HB)N
+J1@C)c
+J/`D)M,
+.4E)k
+J,,F)J
+J*$G)
+Jc(JJ!d
+TJc(IJ
+c(\J!
+mI)c,
+Z+TJ
+Z+^J
+eK)Q
+OJc,
+{+RJcd
+eL)V
+XJ{g
+(QJb
+NJ!L
+!(PJ
+9+OJ{
+J9+XJ
+(NJZ/
+JJZO
+Z+MJ
+*KJc
+TqBE)o:F)1
+Zm2G)
+Zk*H)
+Zi"I)
+L)k	
+@9P"
+@9k=
+@9"@
+e"A9
+n2A9
+g&A9k
+p.A9j@
+o>A9$!
+hBA9
+c*A9J
+f6A9
+i:A9
+SeFA9
+mRA9
+nNA9dJA9
+cVA9i^A9
+hZA9
+dfA9 !
+hjA9ibA9c
+fnA9grA9ezA9
+cvA9h~A9
+@y#A
+9`.@9
+9`>@9
+9`N@9
+9`&@y
+9`^@9
+9`.@y
+9`n@9
+9`6@y
+9`~@9
+9`>@y
+Cha8
+$@9_
+@9Gl
+h`8B
+?i"8
+*!]@
+Ybxa
+@h!8 %@
+?h 8
+*!]@
+5 5@
+	@z@
+R U@
+R 1@
+5 Y@
+R U@
+T Y@
+T Q@
+T A 
+9 Q@
+R!@9
+Ah`8
+@h!8 %@
+?h 8
+#h 8 %@
+?h 8
+#h 8 %@
+?h 8
+T U@
+Ah`8
+#h 8 %@
+?h 8
+#h 8 %@
+?h 8
+T Q@
+T A 
+9 Q@
+#h 8 %@
+?h 8
+R %@
+"h`8
+4Bi`8ai`8?
+9 uQ
+@h!8 %@
+?h 8
+R uQ
+9!uQ
+Bi`8ci`8_
+@h!8 %@
+?h 8
+@h!8 %@
+?h 8
+@9d&
+5!!@9
+R %@
+Ah`8
+TAZax`
+Az(x
+#h 8 %@
+?h 8
+@z	o
+#h 8 %@
+?h 8
+R U@
+R %@
+Ah`8
+5 5@
+	@z`
+!!@9#!
+@h!8 %@
+?h 8
+@h!8 %@
+?h 8
+@h!8 %@
+?h 8
+J#8c
+4@)B
+T@ks8x
+J#8a
+ZN6@)
+T@kx8s
+J"8B
+js8v
+J"8A
+)N4@)
+Zj$@)
+jv8s
+Ah`8
+Ah`8
+H48'
+?H"8
+&H"8
+_H38
+k`8#h 8
+&h 8
+`A*c`	*!
+Ahe8B
+i%8?
+5a.C9 
+ha8!
+ha8!
+Ra"C
+ha8!
+{Dys
+jc8c
+B9Tp
+*{K'
+5s"@
+j`8ak 8
+T!kv8
+T"ku8
+T!ka8
+T!kw8
+T!kx8
+bh`8
+OCTYPE
+CDATA[
+ersion
+ncoding
+tandalone
+Download host file: %s
+Invalid arguments to download
+<?xml version="1.0" encoding="utf-8"?><host><version>1.0</version><command>CMD:DOWNLOAD-FILE</command><arg><checksum>CHK_NO</checksum><info>%s</info><source_file>%s</source_file><packet_length>0x%x</packet_length></arg></host>
+Failed to send download command
+Failed to read first response
+Host reported error: %s
+Failed to read total length
+Download: total_length=0x%x
+Host reported error on length: %s
+Buffer too small: have %u, need %u
+Failed to allocate %u bytes for %s
+Failed to read chunk signal
+Host cancelled or errored: %s
+Failed to read data chunk at offset 0x%x
+Downloaded %u bytes for %s
+Upload host file: %s
+Invalid arguments to upload
+<?xml version="1.0" encoding="utf-8"?><host><version>1.0</version><command>CMD:UPLOAD-FILE</command><arg><checksum>CHK_NO</checksum><info>%s</info><target_file>%s</target_file><packet_length>0x%x</packet_length></arg></host>
+Failed to send upload command
+Failed to read response
+OK@0x%x
+Failed to read size ack
+Failed to read chunk ack
+Failed to read chunk status
+Host error during upload: %s
+Uploaded %u bytes for %s
+*** Enter [%s] Cmd ***
+<?xml version="1.0" encoding="UTF-8"?><ack><status>OK</status><register_major_command>0x%08x</register_major_command><malloc>0x%08x</malloc><free>0x%08x</free><get_node_text>0x%08x</get_node_text><mxmlLoadString>0x%08x</mxmlLoadString><mmc_get_card>0x%08x</mmc_get_card></ack>
+ack.xml
+%s: Invalid input parameters
+%s: label_sz + salt_sz exceeds out_len
+%s: label_sz=%u salt_sz=%u
+%s: label='%.*s' context='%.*s'
+[MMC] %s: data error (ints=0x%08x)
+[MMC] %s: XFER_COMPL timeout
+rpmb_write.bin
+Download stream host file: %s
+Invalid arguments to download_stream
+RPMB Write
+Download stream: total_length=0x%x
+Failed to allocate %u bytes for %s stream
+Downloaded %u bytes via stream for %s
+rpmb_read.bin
+Upload stream host file: %s
+Invalid arguments to upload_stream
+RPMB Read
+Uploaded %u bytes via stream for %s
+[MMC] cmd%u: error (ints=0x%08x)
+[MMC] cmd%u: completion timeout
+[MMC] cmd%u: SDC busy timeout
+[MMC] %s: timeout
+[MMC] %s: early end (left=%u)
+da/arg/da2_size
+da/arg/da2_base
+da/arg/storage
+da/arg/usb_log
+da/arg/sej_base
+da/arg/ssr_base
+da/arg/tzcc_base
+xml: missing required nodes
+Enabling USB logging
+SEJ base: 0x%08x
+TZCC base: 0x%08x
+Storage type: eMMC
+%s: setting up RPMB backend
+[MMC] %s: could not determine MSDC base
+[MMC] EXT_CSD read OK, part_cfg=0x%02x
+[MMC] EXT_CSD read failed
+%s: RPMB backend setup complete
+Unsupported storage type in DA context: %s
+DA context setup complete!
+da/arg/length
+da/arg/address
+ReadMem: address=0x%08lx length=0x%08x
+memory read
+readmem.bin
+WriteMem: address=0x%08lx length=0x%08x
+memory write
+writemem.bin
+ReadRegister: address=0x%08lx
+<?xml version="1.0" encoding="UTF-8"?><register><address>0x%08lx</address><value>0x%08x</value></register>
+register read
+readreg.bin
+da/arg/value
+WriteRegister: address=0x%08lx value=0x%08x
+INPUT
+RPMB
+AES_IMG_ENC
+AES_CUSTOM
+MOTOROLA
+UNKNOWN_0
+UNKNOWN_1
+UNKNOWN
+da/arg
+da/arg/key_type
+da/arg/key_length
+%s: Invalid key output length 0x%x
+Invalid key derive output length
+da/arg/label
+da/arg/salt
+%s: label_len (%u) or salt_len (%u) exceeds max 32
+Invalid label or salt length
+Deriving key of type %s (%d)
+%s: key_type=%d out of range (max=%zu)
+NULL
+%s: key_type=%d
+%02x
+<?xml version="1.0" encoding="UTF-8"?><key><type>%s</type><status>%d</status><result>%s</result></key>
+derived key result
+derived_key.xml
+da/arg/ac
+da/arg/encrypt
+da/arg/cbc
+da/arg/key_id
+da/arg/key_size
+SEJ AES: encrypt=%d anti_clone=%d
+SEJ AES data
+sej_aes.bin
+SEJ AES: download status=%d data_buf=%p data_length=0x%08x
+SEJ AES: download failed
+SEJ AES: rejecting data_length=0x%08x > AES_MAX_LEN=0x%08x
+SEJ AES data length exceeds maximum allowed
+SEJ AES result
+SEJ AES: upload status=%d
+SEJ AES: done, status=%d
+da/arg/key
+da/arg/partition
+RPMB Init: partition=%u
+Storage type unknown, cannot initialize RPMB!
+Storage type unknown, cannot initialize RPMB
+RPMB partition %u already initialized! Skipping
+RPMB key must be 64 hex chars (32 bytes)
+RPMB key must be 64 hex chars (32 bytes)
+Invalid RPMB key format
+Invalid RPMB key format
+Setting RPMB key for partition %u
+Initializing RPMB partition %u
+RPMB initialization failed
+RPMB initialization failed
+da/arg/sectors_count
+da/arg/start_sector
+Storage type unknown, cannot read RPMB!
+Storage type unknown, cannot read RPMB
+RPMB: Reading 0x%x bytes from partition %u, starting at sector %u
+RPMB partition %u not initialized!
+RPMB partition not initialized
+Finished reading RPMB
+RPMB read failed with error %d
+RPMB read failed
+Storage type unknown, cannot write RPMB!
+Storage type unknown, cannot write RPMB
+RPMB: Writing 0x%x bytes to partition %u, starting at sector %u
+Finished writing RPMB
+RPMB write failed with error %d
+RPMB write failed
+[RPMB] %s: result=%d
+[RPMB] %s: data error (ints=0x%08x)
+[RPMB] %s: timeout
+[RPMB] %s: early end (words_left=%u)
+[RPMB] %s: XFER_COMPL timeout
+[RPMB] %s: write counter = %u
+[RPMB] %s: key not programmed
+[RPMB] %s: unexpected result 0x%04x
+[RPMB] %s: key verify FAIL
+***********************************************
+ DA Extensions (XML)
+ Copyright (c) 2026 Shomy
+ SPDX-License-Identifier: AGPL-3.0-or-later
+ !!! WARNING !!!
+ THIS IS A FREE TOOL.
+ IF YOU PAID FOR IT, YOU HAVE BEEN SCAMMED.
+ THIS TOOL IS PROVIDED AS-IS WITHOUT WARRANTY
+ OF ANY KIND. USE AT YOUR OWN RISK.
+***********************************************
+    The organization is watching us.
+   They have secret agents everywhere.
+          - Rintarou Okabe - 
+> Registering commands...
+CMD:EXT-ACK
+CMD:EXT-DA-CTX
+CMD:EXT-READ-MEM
+CMD:EXT-WRITE-MEM
+CMD:EXT-READ-REG
+CMD:EXT-WRITE-REG
+CMD:EXT-KEY-DERIVE
+CMD:EXT-SEJ
+CMD:EXT-RPMB-INIT
+CMD:EXT-RPMB-READ
+CMD:EXT-RPMB-WRITE
+All done! See you on the other side :)
+KEY_128
+Key128
+KEY_192
+Key192
+KEY_256
+Key256
+SW_KEY
+SwKey
+HW_KEY
+HwKey
+HW_WRAPPED_KEY
+HwWrappedKey
+RID_KEY
+RidKey
+CUSTOM_KEY
+CustomKey
+vRQ>
+8STs
+LwH'
+cmd_ack
+key_derive_input
+mmc_pio_write
+mmc_wait_ready
+mmc_pio_read
+cmd_da_ctx
+x+c%
+x+crpmb_mmc_setup
+mmc_dev_from_card
+cmd_readmem
+cmd_writemem
+cmd_readregister
+cmd_writeregister
+RPMB KEYSASI
+A@RD^JDX8416
+CBTFZ
+e`8638
+BASE_KEY9527
+CCUSTOMMMOTO
+FIRMWAREENCC
+TROD"MG[UCUK
+SQNC!LFZTBTJ
+cmd_key_derive
+key_derive
+cmd_sej_aes
+cmd_rpmb_init
+cmd_rpmb_read
+cmd_rpmb_write
+rpmb_mmc_program_key
+rpmb_mmc_read_data_frames
+rpmb_mmc_init
+6666666666666666\\\\\\\\\\\\\\\\W2ZZ
+fW2ZZ
+PTRT
+Bad %smmc_switch_partUnsupported command.&quot;&apos;Stage0Stage1Stage2Stage3INVALID_COUNT: section count exceeds the record capacity
+ChangedAddrChangedSize
+SECTION_
+SECTION_
+_CHANGED: 
+SECTION_
+_CHECKSUM: 0x
+<pt name=""></pt>./DA.SLA
+ENABLEDSEC-POLICYDownload host file:%spenumbra_mtk::da::xml::patchPENUMBRAV6P
+ARM7
+DMCSEMCSARM64
+DMCSEMCSCould not patch DA SLA!CMD:BOOT-TOPENUMBRAV6P
+ARM7
+<?xml version="1.0" encoding="utf-8"?><host><version>1.0</version><command>CMD:DOWNLOAD-FILE</command><arg><checksum>CHK_NO</checksum><info>ext</info><source_file>ext</source_file><packet_length>0x200000</packet_length></arg></host>
+ARM64
+<?xml version="1.0" encoding="utf-8"?><host><version>1.0</version><command>CMD:DOWNLOAD-FILE</command><arg><checksum>CHK_NO</checksum><info>ext</info><source_file>ext</source_file><packet_length>0x200000</packet_length></arg></host>
+Could not find RSC function to inject Ext-Loader!==========security policy==========Could not find get_policy function to patch!Could not find DA1 hash position, skipping patching[SBC] sbc_en = %d
+Could not find SBC function to patch!
+QJRH{D
+RB{D
+JIXhJJyD
+<3>H>LxD
+=J|D=I>HzDyDxD
+<HxD
+G I	 
+,<iL
+ aD:
+@`GO
+F|iL
+@`GO
+!F(F2F
+SF0#
+t`{a
+#AFKD
++@|`
+r<=a
+F{eD
+ DLF#@
+IF+D=d3D
+#C<j
+vi3@
+T+DL
+[*,D
+si)F=e
+	BDI
+PDHDD
+VDNDE
+D0Dyc
+SDKDH
+v3"@
+RDJD@
+	pDI
+TDLDB
+	&DI
+~45@
+UDMDL
+	+DI
+D,Dyd
+BDMD@
+rhp@
+|h^@ND
+~b~mO
+<k3D
+D{m2DO
++[DO
+zk<dcD
+.DND
+*D}l%D|mO
+)D=n
+}n#F<l5C(@O
+%)DO
+%<e1@
+1@(D
+DxkO
+D8mO
+@JDA
+tDND
+Db@O
+@8kb@
+|>*DRD
+~lzf
+lRDO
+0Pr@
+,D}n*@
+mj@"DO
+yd(D}n
+ 1F~nHDO
+DxnX@
+zIXD
+|j~n
+VD @
+DHD0D~j@.
+D0F>j
+D1F>i
+.D5F
+i&D4F
+?	YF F7
+fm{c-
+;`0D
+T  F
+\0:d
+g1+p
+kp#h
+kqch
+z+rc
+|+tc
+kt#i
+kuci
+~+vc
+`ZhRm
+J`Zh
+yDKh[h
+IhzDK`
+yDKh
+=&HxD
+$L|Dch
+bh 2
+JzDSh
+pG	HxD
+bh 2
+Nr{D
+&5J|D
+ShHhXa
+K{D[h]`
+63;fSi
+63{f
+MF?+
+.#@F	
+%A$+F
+RF?+
+.#1F@F
+0J@K@
+*#3F
+MF?+
+.#QF@F	
+hA$+F
+2F?+
+.#IF@F
+zD~D
+xk\7
+bF@F
+!9a9c
+							
+<k!F
+Qx*)
+!9b !
+Qxl)
+Qxh)
+#;c;a
+s;aO
+&>c=bMFzD
+j>k=j
+cD{c
+!9b !
+!9b !
+!9b !
+@	JF
+s;a{i
+Nx=b
+!9b !
+s;a{i
+s;a{i
+;k+D[E
+>cyD
+zk;i
+D{cu
+!9b !
+!9b !
+!9b !
+@	JF
+b{i;cS
+FYhR
+s;a{i
+FzbAFBFDF
+s;a{i
+3{c}K{D
+$}`zD
+}h;j
+lyD}`
+3MFO
+;k;a{
+;a-#
+	;cL
+F;c;a
+@	JF
+#@FAF;a
+b;iX
+#;b;i
+`;cG
+Ny+F
+F:kEF
+NxMF
+;iMF
+@	JF
+:D0!
+;c;a
+;c;a
+3{c;i
+#;c;a
+#{`xD
+!chx
+#"hy
+ch)F
+:`)Fch8F
+#"h9F
+#h9F8
+xD $
+2L|D
+-HxD
+%HxD
+$IxhyD
+G(F07
+(F07
+(F07
+k:jxD
+FQFzDxD
+{ixh
+0)Fxi
+G{k8c
+G:i:c
+GCICHyDxD
+BKxi{D
+s#D3
+ FD7
+2;i:aj
+6HxD
+ FD7
+F2HxD
+ FD7
+.HxD
+ FD7
++I+HyDxD
+F)I)HyDxD
+"H!F
+c;f{f
+HIF;n
+OKF(
+FzDxD
+K{D{a
+K{D;a
+3Fxj
+x`lImH
+yDxD
+B{cs
+G[K0F{D
+YIYH
+yDxD
+THxD
+|l Fl7
+"yDxD
+#{dxD
+|ll7 F
+AHxD
+|ll7 F
+=K0F{D
+6H!F
+ Fl7
+0I1HyDxD
+G Fl7
+)I*HyDxD
+(I(HyDxD
+&H	$
+ZLzb
+":bX
+|D{`
+mAFxD
+`IF+hxi
++h8i
+b D+h
+FCE{hv
+G-H!F
+xj47
+<i|`
+pCzay`#F
+F=HZFQF
+$xD%F
+`ZFxD
+HYFxD
+HYFxD
+"YFxD
+"h9F
+!chx
+Gyi:
+LxD|D
+~i{`
+oK{D
+"F1F F
+$yDJh
+Jh 2
+#zi!F(F~D
+8a\K F{D
+G8i$7
+UJPFzD
+"F1F F
+OJPFQFO
+zDSh
+Sh 3
+DHxD
+8i$7
+>K{D
+3F"F!F
+7K{D
+3F"F!F
+HZFyD
+FKFA
+9D1D
+K9aO
+HyDxD
+qxD%
+#BF!F(F
+BF!FHF
+BF!FPF
+3hAF
+3hAF
+qHxD
+,D+F
+F{a`HxD
+3hAF F
+AF3h8F
+3h!FHF
+3h9FPF
+GHxD
+EHxD
+AIBH
+QF[FJF@F
+h(Fsh
+3HxD
+hRF;hHF
+,HxD
+)I	#)HyD
+,D+F
+!HxD
+I HyDxD
+HyDxD
+{I{HyD
+3[iwH
+gK{D
+|`{hc+
+3{`{hc+
+"I"HyD
+ JzD
+3[iH
+K{DC
+lHxD
+kIyD
+ZK{DW
+WN~D
+}`{hc+
+3{`{hc+
+CHxD
+BJzD
+3[iH
+<a;ic+
+3;a;ic+
+1K{D
+C}DKa
+xa{ic+
+3{a{ic+
+qIyD
+`K{D
+2~DZc
+}`{hc+
+3{`{hc+
+DJzD
+3[iH
+<a;ic+
+3;a;ic+
+4K{D
+#I#HyD
+C}DKa
+xa{ic+
+3{a{ic+
+K{DF
+3[i_
+<`;hc+
+3;`;hc+
+3[iH
+= 0@
+3FF[i
+IIIHyD
+GJzD
+3[iH
+6K{D@
+-I2F-HyD
+3[i)H
+|`{hc+
+3{`{hc+
+<I<HyDxD
+7$L{D$JxD$I
+|D#HzD
+H|DzD
+3h F
+dKdJ{D
+zDQ`Qh
+,sXHzDxD
+DK{DZh
+[h1";H
+`3xD
+tc+HxD
+(F87
+'HxD
+$HxD
+83zD
+(F87
+)F0F
+K$ F
+	K{D
+)F0F
+5@L|D
+(qxD
+	I	HyD
+K$ F
+0pG"+
+IF0F
+IF0F
+6lL|D
+I	HyD
+BF1F(F
+K$ F
+BF1F(F
+za;a
+FJF|b
+.qxD
+wK{D
+4sN~D
+i~h_HD
+QI%FQHyD
+.qxD
+OIyD
+=K{D~
+F5HyD
+.qxD
+@FJaH
+ K{D<
+.qxD
+BF1F(F
+K$ F
+BF1F(F
+1FPF
+1FPF
+z`;axb
+x0Si
+h0{i
+63 -
+UF?)
+(0{l
+d6&F{D 3
+zj@ {h
+:h5FfF
+MF?+
+:jXF
+UF?)
+(0{l
+A$3F
+JF?+
+9lXF
+hH9jxD
+4XM}D
+CFJF1F(F
+K$ F
+IF(F
+IF(F
+!2H|D
+!FxD
+6"HyDxD
+!F2FxDvB
+H!Fo
+K$ F
+*** Enter %s cmd ***
+Status OK!
+Failed to read register address!
+Reading register: address=0x%08lx
+Failed to read register value!
+Writing register: address=0x%08lx value=0x%08lx
+Failed to read RPMB partition!
+Failed to read RPMB key!
+Storage type unknown, cannot initialize RPMB!
+RPMB partition %u already initialized! Skipping
+Setting RPMB key for partition %u
+Initializing RPMB partition %u
+Failed to read RPMB sector range!
+Storage type unknown, cannot read RPMB!
+RPMB partition %u not initialized!
+RPMB read length is invalid (%d bytes)!
+RPMB: Reading 0x%lx bytes from partition %u, starting at sector %u
+RPMB Read
+Starting stream upload of 0x%lx bytes for %s
+%s callback failed with status %d
+Failed to write %s data packet!
+Host cancelled %s data transfer!
+Finished reading RPMB
+RPMB read failed with error %d
+Storage type unknown, cannot write RPMB!
+RPMB: Writing 0x%lx bytes to partition %u, starting at sector %u
+RPMB Write
+Length of %s download is invalid (%d bytes)!
+Starting stream download of 0x%lx bytes for %s
+Failed to read %s ack!
+Failed to read %s checksum!
+Failed to read %s data packet!
+Empty %s data packet, aborting!
+Finished writing RPMB
+RPMB write failed with error %d
+Starting download of 0x%lx bytes for %s
+Failed to allocated %u bytes for %s
+Download complete: received 0x%lx bytes for %s
+Failed to read memory range!
+Writing memory: address=0x%08lx length=0x%lx
+Memory Write
+Length of %s upload is invalid (%d bytes)!
+Starting upload of 0x%lx bytes for %s
+Upload complete: sent 0x%lx bytes for %s
+Memory read length is invalid (%d bytes)!
+Reading memory: address=0x%08lx length=0x%lx
+Memory Read
+Failed to read SEJ parameters!
+SEJ AES length is invalid (%d bytes)!
+Failed to allocate 0x%lx bytes for SEJ AES data
+SEJ AES: encrypt=%d xor=%d key_id=%d legacy=%d anti_clone=%d mode=%d length=0x%lx
+SEJ AES Data
+SEJ AES Result
+%s: Invalid input parameters
+%s: label_sz + salt_sz exceeds out_len
+%s: label_sz=%u salt_sz=%u
+%s: label='%.*s' context='%.*s'
+Failed to read key type!
+Failed to read key length!
+Failed to read label length!
+Failed to read salt length!
+%s: label_len (%lu) or salt_len (%lu) exceeds max 32
+Failed to read label!
+Failed to read salt!
+%s: Invalid key output length 0x%lx
+Deriving key from input material
+Deriving key of type %d
+%s: key_type=%d out of range (max=%zu)
+%s: key_type=%d
+Key derivation failed with status %d
+[MMC] %s: data error (ints=0x%08x)
+[MMC] %s: XFER_COMPL timeout
+[MMC] cmd%u: error (ints=0x%08x)
+[MMC] cmd%u: completion timeout
+[MMC] cmd%u: SDC busy timeout
+[MMC] %s: timeout
+[MMC] %s: early end (left=%u)
+%s: setting up RPMB backend
+[MMC] %s: could not determine MSDC base
+[MMC] EXT_CSD read OK, part_cfg=0x%02x
+[MMC] EXT_CSD read failed
+%s: RPMB backend setup complete
+Failed to read DA context!
+Some functionality may not work correctly.
+Enabling USB logging
+SEJ base: 0x%08lx
+TZCC base: 0x%08lx
+Read packet size: 0x%08lx
+Write packet size: 0x%08lx
+Storage type: eMMC
+Unsupported storage type in DA context: %u
+DA context setup complete!
+[RPMB] %s: result=%d
+[RPMB] %s: data error (ints=0x%08x)
+[RPMB] %s: timeout
+[RPMB] %s: early end (words_left=%u)
+[RPMB] %s: XFER_COMPL timeout
+[RPMB] %s: write counter = %u
+[RPMB] %s: key not programmed
+[RPMB] %s: unexpected result 0x%04x
+[RPMB] %s: key verify FAIL
+***********************************************
+ DA Extensions (XFlash)
+ Copyright (c) 2025-2026 Shomy
+ SPDX-License-Identifier: AGPL-3.0-or-later
+ !!! WARNING !!!
+ THIS IS A FREE TOOL.
+ IF YOU PAID FOR IT, YOU HAVE BEEN SCAMMED.
+ THIS TOOL IS PROVIDED AS-IS WITHOUT WARRANTY
+ OF ANY KIND. USE AT YOUR OWN RISK.
+***********************************************
+  "This is the choice of Steins Gate."
+          - Kyouma Hououin - 
+23:53:45
+Aug 24 2026
+> Built at %s %s
+> Registering commands
+All done! See you on the other side :)
+vRQ>
+8STs
+LwH'
+cmd_ack
+cmd_readregister
+cmd_writeregister
+cmd_rpmb_init
+cmd_rpmb_read
+cmd_rpmb_write
+cmd_writemem
+cmd_readmem
+cmd_sej_aes
+mN/\
+Ekey_derive_input
+cmd_key_derive
+key_derive
+mmc_pio_write
+mmc_wait_ready
+mmc_pio_read
+rpmb_mmc_setup
+mmc_dev_from_card
+cmd_setup_da_ctx
+x+c%
+x+cW2ZZ
+fW2ZZrpmb_mmc_program_key
+rpmb_mmc_read_data_frames
+rpmb_mmc_init
+8416A@RD^JDX8638CBTFZ
+e`9527BASE_KEYMOTOCCUSTOMMENCCFIRMWAREUCUKTROD"MG[TBTJSQNC!LFZSASIRPMB KEY
+PTRT
+allocation was %zd bytes long at ptr %p
+***10.dagent_register_commands.
+%s, mmc_set_part_config done!!
+Target PGPT failed pre-mutation layout validationTarget SGPT failed pre-mutation layout validationLive PGPT/SGPT contain different valid layoutspenumbra_mtk::da::xflash::flash Redundant GPT is degraded (only 
+ is valid); refusing automatic Firmware Upgrade because an interrupted earlier transaction may have a pending protected-data restore. Restore using the previous transaction backup or repair the GPT pair with explicit recovery proof before remigrating data
+seccfgdevc_get_sla_enabled_statuscmd_boot_top
+devc_set_all_in_one_signatureCan't patch cmd_boot_to!cmd_downloadCould not patch security!MMU MAP: VAEMMC-BOOT1EMMC-BOOT2EMMC-RPMBEMMC-USEREMMC-BOOT1BOOT2MKDIREXISTSFILE-SIZEREMOVE-ALLREMOVEKEY_128KEY_192KEY_256SW_KEYHW_KEYHW_WRAPPED_KEYRID_KEYCUSTOM_KEY
+ (code: 
+partitionsource_fileUnknownoffsetlengthUnknown errorUnsupported commandCancelledDA Antirollback violation, can't continueExpected CMD:DOWNLOAD_FILEExpected CMD:UPLOAD_FILEExpected CMD:PROGRESS_REPORTExpected CMD:FILE-SYS-OPERATIONDA SLA signature rejected, can't continueUnknown path separatorInvalid label or salt length for KDFStorage type unknown, cannot perform RPMB operationInvalid RPMB key format or lengthUFS-UNKNOWNUFS-LUA0LUA1actionconnect_typemobile_logadbRead region check failedWrite region check failedSEC: This command can be executed only onceSEC: SLA challenge not completed. SLA must be completed before proceedingSEC: DA overlapSEC: Invalid DA jump addressSEC: DAA signature errorSEC: An auth file is needed to continueSEC: SLA command failedSEC: SLA challenge verification failedSEC: DAA signature verification failedSEC: SLA challenge decryption failedtarget_file
+ (code: 
+path_separatorbackup_folderflash_listtzcc_basestorageusb_logaddressTimeoutInvalid UTF-8 stringInvalid UTF-16 stringFailed retrieving send_ptrkeyFailed to find DA1 hash offsetFailed to build shellcodeAbortGeneric errorUnsupported devctrl codeProtocol errorProtocol buffer overflowInsufficient bufferUSB SCAN errorInvalid sessionInvalid stageNot implementedFile not foundOpen file errorRead file errorCreate File error / Unsupported VersionSEC: Rom info not foundSEC: Cust name not foundSEC: Device not supportedSEC: Download forbidden (region is not whitelisted)SEC: Image too largeSEC: Preloader verify failedSEC: Image verify failedSEC: Hash operation failedSEC: Hash binding check failedSEC: Invalid bufferSEC: Binding hash not availableSEC: Write data not allowed (region is not whitelisted)SEC: Format not allowed (region is not whitelisted)SEC: SV5 public key auth failedSEC: SV5 hash verify failedSEC: SV5 RSA operation failedSEC: SV5 RSA verify failedSEC: SV5 GFH not foundSEC: Invalid cert1SEC: Invalid cert2SEC: Image header invalidSEC: Signature size invalidSEC: RSA PSS operation failedSEC: Certificate authentication failedSEC: Public key auth mismatch N sizeSEC: Public key auth mismatch E sizeSEC: Public key auth mismatch NSEC: Public key auth mismatch ESEC: Public key auth mismatch hashSEC: Certificate object not foundSEC: Certificate OID not foundSEC: Certificate out of rangeSEC: OID doesn't matchSEC: Length doesn't matchSEC: ASN1 unknown operationSEC: OID index out of rangeSEC: OID too largeSEC: Public key size mismatchSEC: SWID mismatchSEC: Hash size mismatchSEC: Image header type mismatchSEC: Image type mismatchSEC: Image header hash verify failedSEC: Image hash verify failedSEC: Anti rollback violationSEC: SECCFG not foundSEC: SECCFG magic is incorrectSEC: SECCFG is invalidSEC: Cipher mode is invalidSEC: Cipher key is invalidSEC: Cipher data unalignedSEC: GFH file info not foundSEC: GFH anti clone not foundSEC: GFH sec config not foundSEC: Unsupported source typeSEC: Cust name mismatchSEC: Invalid addressSEC: Certificate version not syncedSEC: Signature not syncedSEC: Ext AllInOne Signature rejectedSEC: Ext AllInOne Signature missingSEC: Communication key is not setSEC: Device info check failedSEC: Boot image count overflowSEC: Signature not foundSEC: Boot image special handleSEC: Remote security policy disabledSEC: RSA OAEP failedSEC: Insufficient bufferSEC: DA Anti-Rollback error. DA version less than OTP version.SEC: Get OTP value failedSEC: Invalid unit sizeSEC: Invalid group indexSEC: Image version overflowSEC: OTP table not initializedSEC: Invalid partition nameSEC: DA version Anti-Rollback errorSEC: Invalid message sizeSEC: Security level unsupportedSEC: Security level mismatchSEC: Fault injection errorSEC: Public key hash group is invalid.SEC: Security level too largeSEC: Security config is formattedSEC: Security config unknown errorSEC: Failed getting seccfg lockstateSEC: Failed getting custom lockstateSEC: Lockstate is inconsistentLibrary: Scatter file invalidLibrary: DA file invalidLibrary: DA selection errorLibrary: Preloader invalidLibrary: EMI header invalidLibrary: Storage mismatchLibrary: Invalid parametersLibrary: Invalid GPTLibrary: Invalid PMTLibrary: Layout changedLibrary: Invalid format parameterLibrary: Unknown storage section typeLibrary: Unknown scatter fieldLibrary: Partition table doesn't existLibrary: Scatter HW chip ID mismatchLibrary: SEC certificate file not foundLibrary: SEC authentication file not foundLibrary: SEC authentication file neededLibrary: EMI container file not foundLibrary: Scatter file not foundLibrary: XML file operation errorLibrary: Unsupported page sizeLibrary: EMI info length offset invalidDevice: Unsupported operationDevice: Thread errorDevice: Checksum errorDevice: Image is too largeDevice: Unknown sparse chunk typeDevice: Partition not foundDevice: Failed to read partition tableDevice: Exceeded maximum partition numberDevice: Unknown storage typeDevice: DRAM test failedDevice: Failed to write sparse imageDevice: MMC errorDevice: NAND errorDevice: NAND operation in progressDevice: NAND timeoutDevice: NAND bad blockDevice: NAND erase failedDevice: EMI setting version errorDevice: UFS errorDevice: DA OTP not supportedDevice: DA OTP lock failedeFuse: Unknown erroreFuse: Write timeout without verificationeFuse: fuse blowneFuse: Revert bit is seteFuse: fuse is partly blown, needs to be blown againeFuse: argument is invalideFuse: fuse value is not zeroeFuse: fuse blown with incorrect dataeFuse: Fuse is brokeneFuse: Eror during blow operationeFuse: Error while unlocking BPKEYeFuse: Failed to create listeFuse: Failed to write to registereFuse: Padding type mismatchHost: Device control exceptionHost: Download exceptionHost: Upload exceptionHost: External RAM exceptionHost: Notify switch USB speed exceptionHost: Read data exceptionHost: Write data exceptionHost: Format exceptionHost: OTP operation exceptionHost: Switch USB exceptionHost: Write eFuse exceptionHost: Read eFuse exceptionBROM: Start command failedBROM: Failed to get BBChip HW versionBROM: Send DA command failedBROM: Failed to jump to DABROM: Command failedBROM: Stage callback failedDA: Version mismatchDA: Not foundDA: Section not foundDA: Hash mismatch. DA2 hash does not match hash in DA1DA: Exceeded maximum allowed numberExtensions: Download ack is not OKExtensions: SEJ AES data length exceed max lengthExtensions: Malloc failedExtensions: RPMB read failedExtensions: RPMB write failedExtensions: RPMB key invalid.Extensions: RPMB support is not available on this storage type.Extensions: Invalid Key length for KDF.Extensions: Invalid Key source for KDF.BOOTLOADERSUPDATEPROTECTEDBINREGIONLOGICNEEDRESIZEencryptaccbckey_idDevice port not foundDevice connection timed outDevice connection has been closedDevice CDC setup failedDevice interface not foundDevice port is not openDevice control transfer OUT failedDevice control transfer IN failedData mismatchInvalid response lengthInvalid sync byteInvalid packet headerInvalid packet lengthDA SLA is enabled, but no signer can handle the request. Can't continue.Failed to upload DA1Failed to upload DA2Failed to shutdown deviceInvalid acknowledgmentInvalid response formatCannot get storage infoPreloader needed for EMI, but not providedEMI settings not foundat_addressjmp_addressNo signer is available for this operationNo matching key foundInvalid signatureSigning purpose not supportedchecksum_levelbattery_existda_log_levellog_channelsystem_osadvinitialize_dramThe protocol version used for this action is not supported by the deviceInvalid auth fileBROM security requires an AUTH file before SLA/DAA can continueDA Protocol not initializedUnsupported deviceNo Download Agent (DA) providedInvalid GPT headerInvalid GPT entry sizeGPT entry array size overflowGPT checksum mismatchPartition array out of boundsSGPT buffer too small for entriesPartition entry out of boundsUnsupported storage typeInvalid RPMB regionRPMB sector out of boundsPatch exceeds data boundsThe algorithm for encrypting seccfg couldn't be foundInvalid key source lengthDevice does not support default RPMB lock state implementationFailed to find pattern in dataInvalid scatter file formatScatter file has no partitions defined for this device storage typehost_capabilityDevice is not vulnerable to this exploitThis exploit requires another BootMode than the current onedest is out of boundsread USB device descriptorUSBDEVFS_CLEAR_HALTUSBDEVFS_SETINTERFACEUSBDEVFS_IOCTL DISCONNECT; transport poisonedread USB configuration headerread USB configuration descriptorvalidate USB configuration descriptorvalidate USB device descriptorshort usbfs descriptor readUSBDEVFS_CLAIMINTERFACEUSBDEVFS_CLAIMINTERFACE after detachUSBDEVFS_DISCONNECT_CLAIMValidationSubmitCompletionCleanupInterfaceDescriptorTryFromIntErrorattempt to join into collection with len > usize::MAX
+{recursion limit reached}`fmt::Error`s should be impossible without a `fmt::Formatter`> , Cunsafe " -fn() + : punycode{}.llvm.0[]::::{closure:#& *const ; (,_false{ {  } = 0x'..= | !nullboolcharstri8i16i32i64isizeu8u16u32u64usizef32f64!...@.{size limit reached}`fmt::Error` from `SizeLimitedFmtAdapter` was discardedSizeLimitExhaustedParseIntErrorEmptyInvalidDigitPosOverflowNegOverflowZeroNotAPowerOfTwo()TryFromSliceError<>?/=""/a Display implementation returned an error unexpectedlyError
+reentrant initstream did not contain valid UTF-8a formatting trait implementation returned an error when the underlying stream did notfailed to fill whole bufferfatal runtime error: initialization or cleanup bug, aborting
+internal error: entered unreachable codefile name contained an unexpected NUL byte<unnamed>__rust_end_short_backtrace__rust_begin_short_backtraces.debug_abbrev.dwo.debug_cu_index.debug_info.dwo.debug_line.dwo.debug_loc.dwo.debug_loclists.dwo.debug_macinfo.dwo.debug_rnglists.dwo.debug_str.dwo.debug_str_offsets.dwo.debug_tu_indexnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+/dev/urandomfatal runtime error: Rust panics must be rethrown, aborting
+fatal runtime error: Rust cannot catch foreign exceptions, aborting
+overflow in Duration::newmid > lencalled `Result::unwrap()` on an `Err` valuefatal runtime error: assertion failed: key as usize != KEY_SENTVAL, aborting
+invalid timestamptoo many active read locks on RwLockassertion failed: is_unlocked(state)Once instance has previously been poisonedRUST_BACKTRACE.debug_abbrev.debug_addr.debug_aranges.debug_info.debug_line.debug_line_str.debug_loc.debug_loclists.debug_macinfo.debug_macro.debug_ranges.debug_rnglists.debug_str.debug_str_offsets.debug_typesadvancing io slices beyond their lengthadvancing IoSlice beyond its length
+      <unknown>
+.gnu_debuglink.gnu_debugaltlinkmust specify at least one of read, write, or append accesscreating or truncating a file requires write or append accessaborting due to panic
+thread panicked while processing panic. aborting.
+Box<dyn Any>thread caused non-unwinding panic. aborting.
+failed to write whole bufferstack backtrace:
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+use of std::thread::current() is not possible after the thread's local data has been destroyedfatal runtime error: init_current() was re-entrant, which indicates a bug in the Rust threading implementation, aborting
+/proc/self/exeno /proc/self/exe available. Is /proc mounted?failed to generate random data/proc/self/mapsfatal runtime error: out of TLS keys, aborting
+strerror_r failurefailed to generate unique thread ID: bitspace exhaustedfatal runtime error: thread local panicked on drop, aborting
+cannot panic during the backtrace functionoverflow when adding duration to instantAccessErrordescription() is deprecated; use Displayhwcap not found/proc/self/auxvexynos9810IoUtf8Errorvalid_up_toerror_lencall-site scoped borrowsborrows extending past the call sitemutable borrows extending past the call siteWriteSizeLimitCould not cast integer type to pointer sized typeTrailing bytes remain after deserializationZero-copy read would be unaligned
+zPLR
+[SH9H
+5HOA
+T*ih8
+iA	*
+c	9H1@
+<I!B9
+#h9)
+	-B9
+IA	*V
+T*ih8
+#h9?
+iA	*
+#h9I
+#h9h
+;gyH
+jih8)	
+h9h&
+h9h'
+=h"	
+S#y:
+4hBA9
+T	ia8
+WWC)S
+B+E9)
+cA9L
+jih8)	
+=hRH9
+IA	*
+jih8)	
+&9I	
+&9I}
+$9h'@
+?!@q
+aB9H
+ij`8h
+kj 8
+R(}?
+Ti+@
+R 	@
+hbB9
+T	A@
+k%9(@
+Kik8
+6	ia8
+i!8l!
+hbB9iB@
+ifB9
+tjB9
+hbB9
+9)Q}
+4H#@
+$9@Q
+nB9h
+Mil8
+.5@)
+iw8)	
+j(8*!
+B+E9
+ii8J	
+THhh8h%
+ip8?
++ih8J	
++ih8J	
++ih8J	
+A1	*
++ih8J	
+4#@9 
+69kA
+jyhx)	
+)A@9
+)A@9
+ii8J	
+=ISA9
+TKik
+DA9(
+(*?=p
+HA9Hx
+C)\W
+T,MA9
+5JAA9
+5-ik8
+	MA9?
+T	EA9
+@yI	@yJ
+ )Az
+	\z@)Kz	
+ThOA9
+4	+B
+RH!	
+4hOA9
+TiGA9i
+4k#B
+ThCA9h
+q3ih
+J!@y_
+y9x9
+TiR@
+j/C)
+C)_P
+i*C)uw
+C)~O
+i+C)
+h*D)h)
+	!C)i!
++C)h)
+Rh"	
+WQ@)	
+UA)/
+MA)~b
+MA)+
+aC))
+E9$[
+=		@
+ikh8?
+hk58
+Tjjv8
+Rj#@
+cA9k
+c@9(
+9H1@
+Uy9<
+CM9h
+T*ih8
+iA	*
+c@9$R
+)@q!
+ib@9h
+dB9H
+c@9i
+Tij`8
+Tij`8?Q
+Tjjc8J
+/E9J
+=IA	*
+k1@yKi(x
+jh8l
+@8'@
+q )Yz
+-imx
+!!kk
+@y_!!kH
+T+	@9K
+!!kJ
+@y?!!k
+*iAJ*A=
+)	@y
+_k38
+j38v,
+4hjB9(
+<i&@
+ @9A9
+@969
+R?@@qI
+Hz()
+ ih8
++ih8J	
++ih8J	
+R,ia8
+/i!8o!
+TMii8
+JMi)8)
+	i887
+	Az!
+	iv8
+)k`8(k 8k
+i)x)
+(k:8I#
+i:8H#
+	it8?
+T*ih8
+Tjji8)
+@9ij@9s
+Jiix)
+T*hi8_
+T	e%Q?
+$Q?	
+M q@
+Iz)%
+IzI.
+Iz	1
+@B9h
+6	ia8
+i!8l!
+@9Hi)8H
+jx8J	
+#C9?
+9)1@
+B9s/
+B9JE
+*QAx
+B9HA
+C9JE
+*QAx
+C9HA
+cC)L
+	 @9
+h*C)
+?@@qh
+7yjB
+7h&@
+M q@
+Iz)%
+Iz	1
+h58I
+?@@qh
+TuZA
+	iB9?	
+6		@
+oi(8
+j38+
+qoi*8N
+T  @
+Ki(8
+i58R
+Ikh8
++H*7
+9@qB
+&@xH
+&@xH
+,@yH
+	(@y
++il8Ki(8
++il8Ki(8
+ik8_)
+mii8
+!4kB
++il8Ki(8
++il8Ki(8
+#Ycxc
+xB<@
+"ybxb
+*yjx*h x
+@9(h 8
+A@qC
+T(8@Q
+9jij8iii8lil8
+9*,H
+2jij8)
+lim8
+9jih8
+Ki(8I
+P(ih8
+ih8J
+	|	S
+ih8J
+ih8J
+ih8J
+mim8
+T-hm8
+T-hm8
+h&@9t
+J@9(
+h&@9
+J@9	
+(hi8
+*hi8
+lij8
+h&@9
+1rT9!pT9?
+i!8(
+!@9k9
+K @9
+h08+,
+,i-8
+TI1L9
+hJ@9
+7h&@
+7hJ@9
+87`"@
+7`"@
+hJ@9
+7h&@
+7hJ@9
+87`"@
+7hJ@9
+87`"@
+7`"@
+#@9?
+	I@9
+#@9?
+	I@9
+jj8J
+yB<@
+@9(i*8H
+T+	@9
+T+	@9
++il8Ki(8
+R+hh8
+T`"@
+	I@9
+hJ@9
+87`"@
+7`&@
+7h&@
+7`"@
+jh8K
+T+	@9
+C@qh
+C@qh
++il8Ki(8
++il8Ki(8
+CYcx
+yB<@
+Bybx
+Kykx
+@9ji,8J
+(yhx
+@9Ii(8i
+Iil8ii(8	
+Iil8ii(8	
+T,-@8
+@y(A
+iq8 
+*@yx
+!9k"
+@9(i*8
+Iil8ii(8	
+jim8
+Iil8ii(8	
+jim8
+)L@9
++im8Ki(8
+Iil8ii(8	
++im8Ki(8
+SJ%t*
+P'Tj
+_gTj
+_;@jI
+SJ%t*
+@9g8@9
+*v,@9w
+@9u4@9E	
+g0@9
+v(@9t<@9U	
+*w$@9V	
+x @9y
+@9Tyt
+@9X	
+JEI%
+-9@9/5@9
+01@91-@9 )@9.=@9M	
+!%@9
+"!@9
+@9E	
+@9A	
+@9p}
+JAI%
+T-il8
+TI{h
+*,Yl
+@1	*
++ih8J	
++ih8J	
+Tijh8
+	A@Q?
+Rv{8
+Rw{4
+Qkzh
+jgJylc
+hgJy
+igJy
+8gJyvcJy
+R(gJy
+wgJy
+ @)c~@
+Taz@
+Tc~@
+(ihx?
+!ijx?,
+T($D)
+)(E)?
+Jzb!Hz	
+	k`!Lz
+T(0@
+T?i(8
+?i(8A
+K@y`"
+Lii8k	
+Lz@	Hza
+!Iz`
+@)i~@
+Thz@
+(ihx
+(ihx
+Iik8Lih8?
+@8Oih8Eid8
+TCip8
+ii8J	
++ih8J	
+ii8J	
+R $@
+Lii8k	
+kh8)	
+Ay?!
+Ay?I
+Ay?	
+Lih8k	
+Lii8k	
+@9"yh
+Lih8k	
+	kHh
++ih8J	
+T	kj8
+qd)R:
+R6\@
+*kh8)	
+Lii8k	
++ih8J	
+Lih8k	
+Lii8k	
++ih8J	
++ih8J	
+mij8
+TK	@9?
++ih8J	
+mij8
+jh8)	
++ih8J	
+Lii8k	
++ih8J	
+k@9C
+B@qh
++ih8J	
++ih8J	
+q 	Az
+myjx
+qb	Bz
+myhx
+myjx
+")Az
+#@9`
+#@9)
++ih8J	
+p	E@
+Lii8k	
+@9*!
+T  @
+@9"yh
+Lii8k	
+jh8)	
++ih8J	
++ih8J	
++ih8J	
+TK%@x
+T F@
+@9	ks8
+jh8+ih8_
+jh8?
+jh8+ih8_
+j`8*i`8
+1)}`
++:)I
+jyhx)	
+#9,`
+qji68
+R(i68
+-*O%
+j'@x
+7l}	Sk!
+T*!@
+Ji`8
+!	*K
+R 	Hzi
+,*.%
+6_A-
+yhx)
+"1Hzh
+Qk!@
+,*.%
+6_A-
+P)ih8Jyhx
+':)A
+TiG@
+7*}	S
+@7j%@
+7L}	S
+ii68
+*i 8
+i'@x
+':)E
+i'@x
+**%@
+7K}	SJ!
+P)Yjx
+**%@
+7K}	SJ!
+TiG@
+@7)'@
+7*}	S
+\i68
+Ii 8
+TiG@
+Q)ij8|yjx
+	KJ!
+7L}	S
+qOYkx
+ThG@
+ii8i
+ih8h	
+3k(x
+zkx)
+z+x!
+T_A@q
+jkj8M
+4O{m
+z/xo	
+ ykx
+Q/y+x
+,y-x
+Lii8n
+mi)8B
+	@9n
+ja8!
+9	hi8		
+(a@9
+W`@9
+H`@9t
+A`@9
+W`@9
+4`@9U`@9
+4`@9
+H`@9
+H`@9
+5`@9
+ub@9
+4`@9
+TJ	@
+Th	@
+jh8*]
++ih8J	
+A9!4@
++ih8J	
++ih8J	
+R?@@qI
+jh8*kh8
+	JIk58
+T		@
+5*?	}
+( @9	
+@8)y
+ljc8s
+@9  `
+=)	@
+=y[@
+=J	@
+<Ie@
+Tjzh
+	@@9
+CJ9H
+SB9H
+cB9?
+A@q*5
+Lii8k	
+jih8)	
+*)! 
+T	e%Q?
+	kI.
+ib8 v
+s@9i"
+5$I)
+T90@
+~@yB
+)PH9
+)PH9
+T+Y@y*Q
+#L9?
+@x@	
+CL99
+TUc@
+#V9`
+!$q`
+e%q 
+Y&q`
+	k)%
+IzI.
+<_!4kA
+J	@y
+T	e%Q?
+	q E
+M q C
+	k)%
+IzI.
+<)8i=)7Q>)5Y?)
+"	E9
+i`8)i`8
+i|8)i|8
+@x(A
+E9!b
+c')`
+IA	*
+cL9i
+jy8_
+TWk{8
+iiw8J		
+{AyH
+jih8)	
+i,@9j
+T@$@
+qh @9l
+qh,@9S
+D9pN
+R@9	
+5kz8
+I(E)K
+)Ih@yJ
+@9+ 
+TKihx
+Lii8k	
+h"@9
+4TE)6
+@97h@y
+T+ihxKi(x
+Z q 
+B%q 
+f%q 
+&&q`
+hi8_
+hi8_
+@90ih8
+8/i(8
+@90ih8
+8/i(8
+i#8m$
+0ih8
+@8.i(8
+"@9(
+	k@1
+h(8?
+;@yi
+_8?9
+FAxm\
+<iAA
+R[hh
+T9ih
+T9ih
+Th	@
+2h~_
+c@9`
+H*Z8
+Zhx_
+)(@)+ @9
+9+,@9Ja
+T+%@xKi(x
+6U	)*
+#I9 
+Z8@E
+*E99H
+Su)`G
+Tikh8
+T)hh8i
+T)hh8
+@x@	
+	xB9
+	xB9
+RB9H
+	|B9
+#.)uS
+<k{8
+C@9?
+(X@9
+(T@9(
+THX@9
+q )Az
+q )Bz`
+Ay45
+@9	Y@
+R(U@
+a_8?
+_8?*
+)k"?
+6VSL
+Xk;8{
+#I);A
+=HI@
+=I	@
+	#	)(
+T-il8l
+6Ay 
+o3W@
+R(i58
+T3[@
+R	i88
+_q)8C@
+_q)5;@
+cR8 
+=(C@
+	T@9I
+,ij8k	
+kv8H
+jv8H
+j68{
+7,|@9
+*p@9(t@9)x@9
+R?h)
+r(h*
+Ti:@
+2h~_
+	JIk;8{
+j989
+i58(
++ih8J	
+5*?	}
+	A@Q?
+$@)+
+q((@)
+jyhx)	
++ih8J	
+jh8K
++ih8J	
+_8_<
+ii8_
+_8ka
+wR	)uR
+ @ya
+A1	*(|
+3!)H*
+Ikh8?
+Jk78?
+ih8?
+=(	@
+=)	@
+=(	@
+kh8?
+R7$@y9 @y
+ri	J
+&@x	
+&@x*9@Q_
+@9i"A
+hjA9
+*$@9
+@y	P
+)0@9
+y(PA
+j989
+2	}_
+2	}_
+Ti"A
+Ti"A
+TLik
+T7ku
+T!ku
+TLik
+S	hAj
+iAJJiAJ)
+	3(|
+T	hb8
+hh8 
+TtV@
+Th&@
+_#(k 
+"(kA
+T0ka
+T$kc
+T!ki
+	r)<
+Taju
+Tajv
+Txkw
+Thkh
++ih8J	
+TXii
+TWii
+hh8	
+T+ E
+T	<@
+Rtj(
+4)#z
+@9 (@
+Ruhh
+q@ U
+Thhh
+3X9h
+*	! 
+ 	EzB
+!Iz@
+)KzB
+r$ HzH 
+ix8)	
++yhxJ	
+*@)I
+6A),
+	J.r
+R@!C
+?V)3
+3*?	}
+>D)3
+T+ih
+*)! 
+T	e%Q?
+!$q@	
+	k)%
+IzI.
+ik8k
+<HO@
+TH_@
+TH+L
+T+)@
+=H{@
++ih8J	
+Lii8k	
+Lii8k	
+Lii8k	
+Lii8k	
+Lii8k	
+Lii8k	
+	k!9
+yixJ	
+yixJ	
+yixJ	
+yixJ	
+yixJ	
+yixJ	
+yixJ	
+yixJ	
+yixJ	
+yixJ	
+ii8J	
+ii8J	
+Iil8ii(8	
+jh8)	
+R`"@
+@8Jy
+nio8mil8
+@8niq8eid8
+Tbic8
+T	E@
+T	%@x
+j%@x
+T`zh
+T`zh
+T`zw
+B@qh
+P(ih8
+P(ih8
+i-8H
+j`8J
+j 8?
+_8_<
+ii8_
+,i(8
+T(0@
+is8)&
+Tht8
+TThi8
+hi8)
+(h@9h
+)`@9(
+TL	@9
+A@qh
+Bib8$j`8_
+TQi`8
+Bib8$j`8_
+TBi`8$j`8
+T,	@9_
+T		@9
+l1	*	
+T/	@9
+T/	@9
+)ih8?
+Jil8_
+Mil8
+TMib8
+TLib8
+Kic8
+To	@9
+T*ih8_}
+T.ih8
+6ih8
+T)ik8?
+T)ik8?
+ii8)
+#@9 
+J@9(
+	@9_
+jv8`"@
+jv8`"@
+H1	*	
+9jij8iii8lil8
+2jij8)
+9lim8-
+9jih8
+Rji(8
+P(ih8
+P(ih8
+@9h"
+7h*@
+7h*@
+ii8)
+T)ih8?
+T)ij8?
+T)ih8?%
+T)ih8?
+*ia8_
+@9"yh
+jJ@9J
+TM	@9
+T`"@
+T+	@9_
+T`"@
+*ia8_
+T`"@
+T-	@9
+-kl8
+H1	*`&@
+-kl8p}
+Tj}`
+k !H
+P`"@
+6`"@
+T)hh
+g>)h
+s=)w
+[=)i
+k>)b
+#=)I
+'>)=
+;=)h}
+R))}
+;=)h~
+?=)(
+?=)(
+3=)H
+'>)\
+3|)-
++ih8J	
+H<@))(A)
+CB),4@)N
+?C)J
+/B)I(@)
+K0A)
+#C))
+H8@)
+?B)*,@)-0A)(
+($@)*,A)N<@)
+	J)	
+JM@A)k
+T)hh
+Zii(
+/8)+
++1)HQ
+Sy)h
+W|)I
+S{)(
+Wx)	'
+Sz)iW
+_y)H
+[|)i
+_s)H2
+Sv)	
+'x)JI
+'|)j
+-8A)
+0D@)
+,@)-
++*KJ
+k)IJ
+	it8
+jk`8hk 8	l	
+hk88	#
+	it8?
+B@qh
+b@9y
+?@@qh7
+B!Kz
+( @9H
+2j~_
+*ih8
+5`"@
+?9(q@
+R	1@
+TJ!	
+RS!	
+RJkvx_
+j68e
+kx8?)
+js8?
+,ik8
+	hc8?
+,ik8
+,ik8
+@9) 
+*ia8_
+ji8_
+k{8I
+jy8Z
+j:8Z
+hbH9
+hbH9
+#I9i
+9J3H
+#I9H
+DxA1
+#	9I
+hbH9
+	9(@
+R*i:8Z
+89)@
+R*i!8!
+RIi:8Z
+C89(@
+Ii(8
+	*j*
+Lim8li)8,
+6`"@
+5s"@
+J @9I$@9
+H(@9
+RI4@9J,@9
+RJ,@9I4@9_
+K0@9
+RIT@)
+H,@9(
+7H0@9
+7H4@9
+H0@9H
+7H4@9
+7H,@9
+0@yH
+Th&B
+z@y?
+R('D
++eJy-a
+_AAqN
+@9IA	*j
+in8J	
+im8J	
+Iy(!
+T4!@)3!
+@9*	@y3A
+,9@9-
+@y.	@
+*=@9
+@93	
+R{~	
+Rx~	
+j48	y
+)@@9
+9)p@y
+*ij8_
+(`H9
+#*ka
+bH9_
+T)	@
+&@9 
+@	@z`
+@9_@
+	@y_@
+@y1B
+	@y1"
+	@y_@
+@y1B
+	@y1"
+-%By/
+H	@9
+J	@9_
+By(!
+cG9K
+iA	*
+.@9i
+.	@99
+@9IA	*j
+lj|8
+	*7.
+IQ@x(A
+IQ@x(A
+Jic8
+Ti	@
+m9B)
+!@9		@
+*!@9+	@
+@x,-@9)
+	!@9
+h$D9
+@91"
+Aim81
+3H9_
+C	9_
+`jp81
+/86)
+#H9h
+OI9+C
+-#86)
+@xi}
+O	9G
+%@9(
+C	9e
+RH!	
++ih8J	
+, @9
+Dhn8c
+$@@y
+@8,4
+@9M	
++	@9M
++%@9))
+,ih8J	
+,ih8J	
+l!@9
+l!@9
+&A9)
++ih8J	
+T(x@
++ij8
++ij8
++ij8
+@9*	@y+
+@9HA
+Kii8
+=p	@
+)@D9
+j*,A
+*l%A9
+ql5C
+R@!	
+@9IA	*j
+RLeJyNa
+@y((@
+71~@
+U86J
+	kaG
+@9IA	*j
+-Q86J
+@9IA	*j
+-O86J
+	in8
+@y)	
+@9IA	*j
+-F86J
+@y)	
+%@xJ	
+)k	<
+%@xI	
+h886J
+786J
+%@x(
+@9IA	*j
+@9IA	*j
+@9IA	*j
+@8((
+(86J
+@9IA	*j
+@9IA	*j
+@9IA	*j
+Rt*@
+Tx*C
+I'A9U
+MeJyOa
+Ti*@
+Tl:C
+MeJyOa
+Ti*@
+%A9{
+Th"@
+\x_Q
+Rf6@
+TJ!A9
+Tj!A9
+*jA6
+@ykAD9
+TkI@
+@9*	@y+
+@9HA
+@9*	@y+
+@9HA
+RKik
++M)I
+(0@y	&
++ih8J	
+( @9
++yhxJ	
+( @9
+( @9
+( @9
+( @9
+( @9
+( @9
+( @9
+( @9
+( @9
+( @9
+( @9
+( @9
+( @9
+( @9o
+( @9r
+Tl	@
+i88)
+*L	@
+u$A9j4C
+LeJyNa
+6js8
+iu8s
+7t~@
+TgF@
+Tg&@x
+gjf8
+K,8@
+T($@
+	%@x
+T($@
+iA	*
+T($@
+	@y)!
+=i	@
+=J	@
+=+	@
+=+	@
+T((@
+*-1C
+*%A9_!
+A9($
+K	@9
+,yjxk	
+Ti%@x
+T($@
+	@y)!
+.86)
+T,	@9+5@xJ
+T+E@
+-'86)
+T($@
+	@y)!
+T+%@xM	
+jii8
+	@y)!
+TiE@
+T+%@x
+T+E@
+T($@
+	@y)!
+T($@
+	@y)!
+`bH9
+`bH9
+jh8?
+Ti	@9_
+_C@qh
+Tmib8k
+THih8
+Hih8
+%@xn9
+T+)@9,
+--@9
++$A)*
+,	)	P
+=JQ/
+=I8@
+=IP-
+=,Q.
+=*	@
+Rm&@
+=J	@
+=L	@
++ih8J	
+*ih8
+jz8?
+jz8?
+jz8?
+Bib8#j`8_
+TBi`8#j`8
+Cic8$jb8
+Eie8fhd8
+Ehd8
+T+	@9
+A@qh
+`@9?
+T*0@
+Hin8
+Ta~_
+Rj~_
+b!Lz
+!%@x
+( @9
+CA@9DE@9
+T($@
+?@@qh
+2j~_
+	*h~
+Tt~	
+Tt~	
+Ri~_
+R*i58
+j48>
+THgD
+(3A8
+T(3Ax
+6K@9
+6K@9
+Th~_
+4IgD
+j48`
+"b9(
+9*ih8
++ih8J	
+Lii8k	
+(ihx
+Mii8
+*Mi)8)
+R	i58
+#>)TS
+b+E9
+R!	@
++i`8
+,i 8
+HM@xl
+8I	@9
+9jq@
+c@9I
+(sE)
+	|B9
+<*QFx)
+*ih8
+;@y)	
+1*M$
+@9	{
+1Mzk
+4h~@
+zjxk	
+b@9`
+`1Jz
+	*H}
+`1Nz
+*i}	
+<	|	
+q@9h
+`1Nz
+<	|	
+1KzJ
+%@x(
+M{kx
+QhN(
+ThN+
+1Kz)
+1KzJ
+@9I	
+@9I	
+ThN 
+TjN 
+Tl	@
+TIC@
+rustc version 1.98.1 (48a229cea 2026-09-01)
+Linker: LLD 18.0.3
+Android (12470979, +pgo, +bolt, +lto, +mlgo, based on r522817c) clang version 18.0.3 (https://android.googlesource.com/toolchain/llvm-project d8003a456d14a3deb8054cdaa529ffbf02d9b262)
+.fini_array
+.text
+.got
+.comment
+.note.android.ident
+.got.plt
+.rela.plt
+.bss
+.dynstr
+.eh_frame_hdr
+.gnu.version_r
+.data.rel.ro
+.rela.dyn
+.gnu.version
+.dynsym
+.gnu.hash
+.relro_padding
+.eh_frame
+.gcc_except_table
+.dynamic
+.shstrtab
+.rodata
+.data
