@@ -1,6 +1,6 @@
 # Indeks File Biner
 
-File berikut adalah file biner (APK, DA, auth, gambar, audio) sehingga tidak dapat di-push lewat GitHub API teks. File aslinya ada di arsip ZIP `HASIL-AIO-P661N-ARSIP-FINAL` dan di paket biner pendamping (lihat catatan di README). SHA-256 untuk verifikasi:
+File berikut adalah file biner (APK, DA, auth, gambar, audio) sehingga tidak dapat di-push lewat GitHub API teks. File aslinya ada di paket biner pendamping: Release [v1.3.10-archive](https://github.com/pstrabed-dot/aio-p661n-rescue/releases/tag/v1.3.10-archive) (`arsip-biner-p661n.zip`). SHA-256 untuk verifikasi:
 
 | File | Ukuran (byte) | SHA-256 |
 |---|---:|---|

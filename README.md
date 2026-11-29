@@ -49,5 +49,5 @@ secara komersial.
 
 Hasil build (`out/`, `*.class`, `build/`) sengaja tidak di-commit — lihat `.gitignore`.
 
-**File biner:** 263 file biner (APK, DA `*.bin`, `*.auth`, gambar, audio; ±52 MB) tidak dapat di-push lewat API teks GitHub, jadi di repo ini baru terindeks di [`BINARI.md`](BINARI.md) lengkap dengan ukuran & SHA-256 masing-masing. File aslinya disertakan sebagai aset Release **v1.3.10-archive** (`arsip-biner-p661n.zip`) bila release itu sudah dibuat, atau ada di arsip ZIP asli di bawah.
+**File biner:** 263 file biner (APK, DA `*.bin`, `*.auth`, gambar, audio; ±52 MB) tidak dapat di-push lewat API teks GitHub, jadi di repo ini baru terindeks di [`BINARI.md`](BINARI.md) lengkap dengan ukuran & SHA-256 masing-masing. File aslinya tersedia sebagai aset Release **[v1.3.10-archive](https://github.com/pstrabed-dot/aio-p661n-rescue/releases/tag/v1.3.10-archive)** (`arsip-biner-p661n.zip`, 40 MB, SHA-256 `d2f0cdd1998248f8ee5444429094fcdabfa159b53e3922be6aa6daab0c92bfb4`).
 Arsip asli: `HASIL-AIO-P661N-ARSIP-FINAL` (29 Nov 2026), 1.813 file sebelum pembersihan hasil build.
