@@ -1,0 +1,1028 @@
+{
+  "endpoint": "https://mtkescape.diablosat.cc",
+  "devices": {
+    "motorola": {
+      "penangf": {
+        "name": "G13/G23",
+        "da_files": [
+          {
+            "path": "da/motorola/MT6768_USER.bin",
+            "flags": {
+              "carbonara": true
+            }
+          },
+          {
+            "path": "da/motorola/DA_PL_NO_CERT_V6.bin",
+            "flags": {
+              "carbonara": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "fogorow": {
+        "name": "G24/G24 Power",
+        "da_files": [
+          {
+            "path": "da/motorola/DA_fogorow.bin",
+            "flags": {
+              "carbonara": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "lamu": {
+        "name": "G05/G15",
+        "da_files": [
+          {
+            "path": "da/motorola/DA_A15_lamu.bin",
+            "flags": {
+              "carbonara": false
+            }
+          },
+          {
+            "path": "da/motorola/DA_SWSEC_2404_lamu_dl_forbidden.bin",
+            "flags": {
+              "carbonara": false
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "lamulg": {
+        "name": "E15",
+        "da_files": [
+          {
+            "path": "da/motorola/DA_A14_lamulg.bin",
+            "flags": {
+              "carbonara": false
+            }
+          },
+          {
+            "path": "da/motorola/DA_SWSEC_2404_lamu_lite_go_dl_forbidden.bin",
+            "flags": {
+              "carbonara": false
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "tabg70": {
+        "name": "TAB G70",
+        "da_files": [
+          {
+            "path": "da/motorola/MOTO_G70.bin",
+            "flags": {
+              "carbonara": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "tab_g20": {
+        "name": "TAB G20",
+        "da_files": [
+          {
+            "path": "da/motorola/MOTO_G20.bin",
+            "flags": {
+              "carbonara": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "blackjack": {
+        "name": "G8 Power Lite",
+        "da_files": [
+          {
+            "path": "da/motorola/moto_xt2055.bin",
+            "flags": {
+              "carbonara": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "hawaii_p": {
+        "name": "G22",
+        "da_files": [
+          {
+            "path": "da/motorola/XT2231.bin",
+            "flags": {
+              "carbonara": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "hawaiipll": {
+        "name": "E32s",
+        "da_files": [
+          {
+            "path": "da/motorola/MT6765_XT2229.bin",
+            "flags": {
+              "carbonara": true
+            }
+          }
+        ],
+        "auth_file": null
+      }
+    },
+    "huawei": {
+      "lily": {
+        "name": "HONOR 200 LITE",
+        "da_files": [
+          {
+            "path": "da/huawei/DA_PL_M6833_HONOR.bin",
+            "flags": {
+              "carbonara": true,
+              "only_stage1": true
+            }
+          },
+          {
+            "path": "da/huawei/Honor 200 Lite.bin",
+            "flags": {
+              "carbonara": true,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "bali": {
+        "name": "HONOR 90 LITE 5G",
+        "da_files": [
+          {
+            "path": "da/huawei/DA_PL_M6833_HONOR.bin",
+            "flags": {
+              "carbonara": true,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "clk_n": {
+        "name": "HONOR 90 SMART",
+        "da_files": [
+          {
+            "path": "da/huawei/DA_PL_M6833_HONOR.bin",
+            "flags": {
+              "carbonara": true,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "rky_an00": {
+        "name": "HONOR Play 40 Plus",
+        "da_files": [
+          {
+            "path": "da/huawei/DA_PL_M6833_HONOR.bin",
+            "flags": {
+              "carbonara": true,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "clk_an00": {
+        "name": "HONOR Play 50 Plus",
+        "da_files": [
+          {
+            "path": "da/huawei/DA_PL_M6833_HONOR.bin",
+            "flags": {
+              "carbonara": true,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "rky_an10": {
+        "name": "HONOR Play 7T",
+        "da_files": [
+          {
+            "path": "da/huawei/DA_PL_M6833_HONOR.bin",
+            "flags": {
+              "carbonara": true,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "clk_an00_2": {
+        "name": "HONOR PLAY 8T",
+        "da_files": [
+          {
+            "path": "da/huawei/DA_PL_M6833_HONOR.bin",
+            "flags": {
+              "carbonara": true,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "dio_an_00": {
+        "name": "HONOR X40I",
+        "da_files": [
+          {
+            "path": "da/huawei/DA_PL_M6833_HONOR.bin",
+            "flags": {
+              "carbonara": true,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "wod_lx3": {
+        "name": "HONOR X5 Plus",
+        "da_files": [
+          {
+            "path": "da/huawei/DA_PL_M6765_HONOR.bin",
+            "flags": {
+              "carbonara": true,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "crt_an00": {
+        "name": "HONOR X50I",
+        "da_files": [
+          {
+            "path": "da/huawei/DA_PL_M6833_HONOR.bin",
+            "flags": {
+              "carbonara": true,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "lly_an00": {
+        "name": "HONOR X50I Plus",
+        "da_files": [
+          {
+            "path": "da/huawei/DA_PL_M6833_HONOR.bin",
+            "flags": {
+              "carbonara": true,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "gfy_lx2": {
+        "name": "HONOR X5B",
+        "da_files": [
+          {
+            "path": "da/huawei/DA_PL_M6765_HONOR.bin",
+            "flags": {
+              "carbonara": true,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "vne_lx2": {
+        "name": "HONOR X6",
+        "da_files": [
+          {
+            "path": "da/huawei/DA_PL_M6765_HONOR.bin",
+            "flags": {
+              "carbonara": true,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "wdy_lx1": {
+        "name": "HONOR X6A",
+        "da_files": [
+          {
+            "path": "da/huawei/DA_PL_M6765_HONOR.bin",
+            "flags": {
+              "carbonara": true,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "jdy_lx2": {
+        "name": "HONOR X6B",
+        "da_files": [
+          {
+            "path": "da/huawei/DA_PL_M6833_HONOR.bin",
+            "flags": {
+              "carbonara": true,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "rky_l03": {
+        "name": "HONOR X7A",
+        "da_files": [
+          {
+            "path": "da/huawei/DA_PL_M6765_HONOR.bin",
+            "flags": {
+              "carbonara": true,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      }
+    },
+    "dooge": {
+      "blade_gt_play": {
+        "name": "Blade GT Play",
+        "da_files": [
+          {
+            "path": "da/dooge/MT6855_0.bin",
+            "flags": {
+              "carbonara": true,
+              "only_stage1": false
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "blade_gt_pro": {
+        "name": "Blade GT Pro",
+        "da_files": [
+          {
+            "path": "da/dooge/MT6855_0.bin",
+            "flags": {
+              "carbonara": true,
+              "only_stage1": false
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "tab_e3_max": {
+        "name": "TAB E3 MAX",
+        "da_files": [
+          {
+            "path": "da/dooge/MT6789_0.bin",
+            "flags": {
+              "carbonara": true,
+              "only_stage1": false
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "tab_e3_plus": {
+        "name": "TAB E3 Plus",
+        "da_files": [
+          {
+            "path": "da/dooge/MT6789_0.bin",
+            "flags": {
+              "carbonara": true,
+              "only_stage1": false
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "tab_e3_pro": {
+        "name": "TAB E3 Pro",
+        "da_files": [
+          {
+            "path": "da/dooge/MT6789_0.bin",
+            "flags": {
+              "carbonara": true,
+              "only_stage1": false
+            }
+          }
+        ],
+        "auth_file": null
+      }
+    },
+    "itel": {
+      "a666l": {
+        "name": "P55",
+        "da_files": [
+          {
+            "path": "da/FDL/T606_64.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          },
+          {
+            "path": "da/FDL1/P683L.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "a661n": {
+        "name": "P55 5G - AUTH",
+        "da_files": [
+          {
+            "path": "da/infinix/NEW_LOADER_10_2024/MT6833_2.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": false
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "a665l": {
+        "name": "A70",
+        "da_files": [
+          {
+            "path": "da/FDL1/P683L.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          },
+          {
+            "path": "da/FDL/9863A_64.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "s666l": {
+        "name": "RS4",
+        "da_files": [
+          {
+            "path": "da/infinix/MT6789_2.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": false
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "s681ln": {
+        "name": "S23 Plus",
+        "da_files": [
+          {
+            "path": "da/FDL1/X668.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          },
+          {
+            "path": "da/FDL/T606_64.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "s667ln": {
+        "name": "S24",
+        "da_files": [
+          {
+            "path": "da/infinix/MT6768_2.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": false
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "s661l": {
+        "name": "Vision 3",
+        "da_files": [
+          {
+            "path": "da/FDL1/S661L.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          },
+          {
+            "path": "da/FDL/9863A.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "l5006c": {
+        "name": "A23 Pro",
+        "da_files": [
+          {
+            "path": "da/FDL/A23R_Pro_Jio_Loader.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "a511lq": {
+        "name": "A23S",
+        "da_files": [
+          {
+            "path": "da/FDL/9832E.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "l5002": {
+        "name": "A25",
+        "da_files": [
+          {
+            "path": "da/FDL/9832E.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "a571l": {
+        "name": "A26",
+        "da_files": [
+          {
+            "path": "da/FDL/9832E.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "a551l": {
+        "name": "A27",
+        "da_files": [
+          {
+            "path": "da/FDL/9832E.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "l5503": {
+        "name": "A46",
+        "da_files": [
+          {
+            "path": "da/FDL/A46_L5503_Loader.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "l5505": {
+        "name": "A47",
+        "da_files": [
+          {
+            "path": "da/FDL/9832E.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "l6006": {
+        "name": "A48",
+        "da_files": [
+          {
+            "path": "da/FDL/9832E.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "a661l": {
+        "name": "A49",
+        "da_files": [
+          {
+            "path": "da/FDL/9832E.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "a631l": {
+        "name": "A49 Play",
+        "da_files": [
+          {
+            "path": "da/FDL/9863A_64.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "a667l": {
+        "name": "A50",
+        "da_files": [
+          {
+            "path": "da/FDL/9863A_64.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "a669l": {
+        "name": "A50C",
+        "da_files": [
+          {
+            "path": "da/FDL/9863A.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "a662l": {
+        "name": "A60",
+        "da_files": [
+          {
+            "path": "da/FDL/9832E.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "a662lm": {
+        "name": "A60S",
+        "da_files": [
+          {
+            "path": "da/FDL/9863A_64.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "a671l": {
+        "name": "A80",
+        "da_files": [
+          {
+            "path": "da/FDL/9863A.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "c671l": {
+        "name": "City 100",
+        "da_files": [
+          {
+            "path": "da/FDL/C671L.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "p662l": {
+        "name": "P40",
+        "da_files": [
+          {
+            "path": "da/FDL/9863A_64.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "p683l": {
+        "name": "Vision 3 Plus",
+        "da_files": [
+          {
+            "path": "da/FDL/T612_64.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "p665l": {
+        "name": "P55T",
+        "da_files": [
+          {
+            "path": "da/FDL/T606_64.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          },
+          {
+            "path": "da/FDL1/P683L.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "p10001l": {
+        "name": "PAD 1",
+        "da_files": [
+          {
+            "path": "da/FDL/9863A_64.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "a663l": {
+        "name": "S18 / A05S",
+        "da_files": [
+          {
+            "path": "da/FDL/9863A_64.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "s665ln": {
+        "name": "S23 4G",
+        "da_files": [
+          {
+            "path": "da/FDL/9863A_64.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "s665l": {
+        "name": "S23 5G",
+        "da_files": [
+          {
+            "path": "da/FDL/ITEL_S23_5G_S665L.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "s685ln": {
+        "name": "S25",
+        "da_files": [
+          {
+            "path": "da/FDL/T616_64.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "l6005": {
+        "name": "Vision 1",
+        "da_files": [
+          {
+            "path": "da/FDL/9863A_64.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "l6501": {
+        "name": "Vision 1 Plus",
+        "da_files": [
+          {
+            "path": "da/FDL/9863A_64.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "l6502": {
+        "name": "Vision 1 Pro",
+        "da_files": [
+          {
+            "path": "da/FDL/9832E.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "l6503": {
+        "name": "Vision 2",
+        "da_files": [
+          {
+            "path": "da/FDL/9863A.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "p651l": {
+        "name": "Vision 2S",
+        "da_files": [
+          {
+            "path": "da/FDL/9863A.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "p663l": {
+        "name": "Vision 3 Plus",
+        "da_files": [
+          {
+            "path": "da/FDL/T612_64.bin",
+            "flags": {
+              "carbonara": true,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "s662lc": {
+        "name": "Vision 5",
+        "da_files": [
+          {
+            "path": "da/FDL/9863A.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "s663lc": {
+        "name": "Vision 5 Plus",
+        "da_files": [
+          {
+            "path": "da/FDL/T606_64.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": true
+            }
+          }
+        ],
+        "auth_file": null
+      }
+    },
+    "vivo": {
+      "pd2238f": {
+        "name": "IQOO NEO 7 - Auth Free",
+        "da_files": [
+          {
+            "path": "da/vivo/MT6886.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": false
+            }
+          }
+        ],
+        "auth_file": "auth/vivo/authfile_MT6762_0321.auth"
+      },
+      "pd1913f": {
+        "name": "S1",
+        "da_files": [
+          {
+            "path": "da/vivo/vivo_mtk_loader_auth_4.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": false
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "pd2285f": {
+        "name": "T2 PRO 5G / IQOO Z7 Pro 5G",
+        "da_files": [
+          {
+            "path": "da/vivo/MT6886.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": false
+            }
+          }
+        ],
+        "auth_file": null
+      },
+      "pd2346": {
+        "name": "T3 5G",
+        "da_files": [
+          {
+            "path": "da/vivo/MT6886.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": false
+            }
+          }
+        ],
+        "auth_file": "auth/vivo/authfile_MT6762_0321.auth"
+      },
+      "pd2445f": {
+        "name": "T4X / IQOO Z10X",
+        "da_files": [
+          {
+            "path": "da/vivo/MT6878_1.bin",
+            "flags": {
+              "carbonara": false,
+              "only_stage1": false
+            }
+          }
+        ],
+        "auth_file": null
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+**1. INTEGER WRAP → OOB WRITE** – **AGREE**  
+The host‑supplied *blen* is read unchecked.  
+`FUN_002097b4(blen)` adds 0xC to the request and, on 32‑bit overflow, clamps the size to the minimum 0xC before rounding up. The allocator therefore returns a tiny heap chunk (≥ 12 bytes). Immediately afterwards `memset(buf,0,blen)` and the subsequent packet read use the *raw* `blen` (the original 32‑bit value) as the byte count. When `blen` is in the range 0xFFFFFFF4…0xFFFFFFFF the write runs far past the allocated chunk – a classic integer‑wrap / missing‑bounds validation OOB write (CWE‑190 / CWE‑787).
+
+---
+
+**2. EXPLOITABILITY FRAMING** – **DISAGREE**  
+The claim that the bug “is not by itself a path to controlled code execution” is too strong.  
+* The zero‑fill (`memset`) indeed writes only zeros, but **right after** it the code calls the packet‑read routine with the same unchecked `blen`. That routine copies *host‑controlled* data into the same out‑of‑bounds region. Consequently an attacker can write arbitrary bytes beyond the heap, potentially overwriting function pointers, control structures, or other SRAM data that later influence execution. Whether a later use‑after‑write leads to code execution depends on the surrounding code, but the vulnerability **does provide attacker‑controlled OOB writes**, not merely a crash. Therefore the statement that it “cannot be a path to code execution” is not justified by the code shown.
+
+---
+
+**3. EMI PARSER COUNT CHECK** – **AGREE**  
+`EMI_parse(buf+0x70, emi_count, version, …)` checks `emi_count` only against a global maximum (`*DAT_00233e1c`). It never verifies that `emi_count * 0x54` fits within the buffer length (`blen‑0x70`). If the host advertises a small `blen` (e.g., 0x70) but a large, yet still‑allowed `emi_count`, the loop
+
+```c
+for (uVar6 = 0; uVar6 < emi_count * 0x54; uVar6 += 4)
+    read *(uint32*)(param_1 + uVar6);
+```
+
+will read past the allocated region, yielding an out‑of‑bounds read (CWE‑125) and later passes those bogus records to the apply routine. The code evidence matches the claim.
+
+---
+
+**4. CVE‑MATCH (CVE‑2025‑20696)** – **ALTERNATIVE**  
+The bulletin describes “out‑of‑bounds write in DA” for MT6833, without naming a function. The integer‑wrap/size‑clamp flaw we identified is indeed an OOB write reachable before authentication, so it *could* be the vulnerability referenced by CVE‑2025‑20696. However, the bulletin provides no concrete identifier (function name, offset, or exploit details), so we cannot conclusively map the two. The claim is plausible but unprovable from the available evidence, so the appropriate stance is **ALTERNATIVE**.

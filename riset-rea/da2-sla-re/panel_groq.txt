@@ -1,0 +1,60 @@
+**1.  “The original Penumbra model is incomplete – there is a second Transsion‑custom verification stage (hash‑compare) after RSA‑OAEP.”**  
+**ALTERNATIVE** – The hash‑compare is indeed an extra computation, but it is *not* a separate “stage” that is optional; it is simply part of the exact plaintext format that the host must build before RSA‑OAEP encryption. The original Penumbra description (RSA‑OAEP‑SHA256 of the 16‑byte rnd) can be made complete by adding the rule *“the OAEP‑encoded block must contain the 8‑byte prefix followed by the 64‑byte ASCII hex of SHA256( … ) as described.”* In other words, the “second stage” is already folded into the expected message layout, not an additional verification pass that a genuine key holder could skip.
+
+*Why the facts allow the alternative:*  
+The decompilation shows the hash is calculated **inside** `sla_verify` **after** the RSA block has been decrypted. There is no second call to a different routine; the same function that does RSA also does the hash test and returns the final status. From the host’s point of view the only thing it sends is the OAEP‑encrypted blob, whose interior must match the hash‑check logic. If a third‑party tool were to build a blob that only contains the rnd and lets `sla_verify` skip the hash test, the function would still return a failure because the comparison is unconditional (except for the “challenge‑valid” flag).  
+
+*Discriminating observation:*  
+Open the official Transsion “set_remote_sec_policy” client (or the `mtkclient` variant used for this device) and step through the code that builds the OAEP plaintext. Verify that it computes `H1`, builds `chipid_str`, then computes `H2` and copies `8‑byte‑prefix || hex(H2)` into the plaintext buffer before calling the OAEP encrypt routine. If the client does exactly that, the “second stage” is already part of the protocol definition, not a hidden extra check.
+
+---
+
+**2.  “The modulus at 0x646C4 is not the SLA verification key; the SLA key is the modulus at 0x4FF38. The 0x646C4 key is used for a different verification path (image/external signature).”**  
+**AGREE**.  
+
+*Reason:* The decompiled `sla_verify` explicitly reads the 256‑byte modulus from **0x4FF38** and the public exponent from **0x50038** before calling the RSA OAEP routine. A second 256‑byte modulus exists at **0x646C4**, but the only code that references it is the tiny helper at **0x4A930**, which merely copies the data and hands it to another routine that is never called from `sla_verify`. The two locations are not cross‑referenced, and the binary contains no other call‑graph linking 0x646C4 to the SLA flow.  
+
+*Discriminating observation:*  
+Search the whole binary for any `ldr r0, =0x646C4` (or a PC‑relative load that resolves to that address) and list the callers. If the only caller is 0x4A930 and that function is subsequently used only by image‑verification code (e.g., a `verify_image_signature` routine), the conclusion holds. Conversely, finding a call to the RSA routine that passes the 0x646C4 modulus would invalidate the claim.
+
+---
+
+**3.  “The minimal patch to unlock all commands is to force `sla_verify` to return 0 (e.g., `movs r0,#0; bx lr`). Patching only the RSA routine is insufficient, and patching the predicate to 0 does not unlock anything.”**  
+**AGREE** (with a small caveat that the patch must be placed **before** the hash‑compare).  
+
+*Why the facts support it:*  
+`devc_set_remote_sec_policy` performs the following test (pseudo‑code derived from the decompilation):
+
+```c
+if ( predicate() != 0 && sla_verify(buf, len) == 0 )
+    register_all_commands();
+else
+    return error;
+```
+
+* `predicate()` is a hard‑coded `movs r0,#1; bx lr`, so it is always true unless explicitly patched.  
+* `sla_verify` does **both** RSA OAEP decryption *and* the hash‑compare. If we only patch the RSA routine to return success, `sla_verify` will still continue to the hash step, hit the mismatch and return `0xC0020004`.  
+* Overriding `sla_verify` at its entry point with `movs r0,#0; bx lr` short‑circuits *all* of its internal logic (RSA, flag check, hash), guaranteeing a zero return value. The predicate stays true, so the registration function is called and the full command set is linked into the dispatcher.
+
+*Potential nuance:* If there were an additional global “auth‑done” flag that some commands check *after* registration, merely calling the registration routine would not be enough. The current facts do not mention such a flag, but confirming its absence would eliminate that edge case.
+
+*Discriminating observation:*  
+Run the binary under a debugger, set a breakpoint on the call to `register_all_commands` (0x11888) and observe whether it is reached when you patch only the RSA routine versus when you patch the whole `sla_verify`. Also, after the predicate‑patch (making it return 0), verify whether the code falls through to a “customer‑disabled” path that skips registration altogether (look for a log string like “DA SLA Customer Disabled.”).
+
+---
+
+**4.  “The ‘Carbonara’ exploit (boot_to overwriting the DA2‑hash slot) is dead against this DA1 because `cmd_boot_to` forces the receive address to 0x40000000, ignoring the host‑supplied address.”**  
+**AGREE**.  
+
+*Reason:* The decompilation of `cmd_boot_to` shows:
+
+```asm
+    ldr   r0, =0x40000000   ; destination address is hard‑coded
+    ldr   r1, [sp, #len]    ; length comes from the host block
+    bl    receive_data
+```
+
+Only the length field is taken from the 16‑byte host parameter block; the address field is never used. Consequently, any attempt by a host to point the download to the in‑RAM location that holds the DA2‑hash (the 0x30‑byte slot near the “MMU MAP: VA” string) will be ignored, and the payload will always be written to the fixed 0x40000000 buffer. The original “Carbonara” technique, which relied on steering the write to the hash slot, cannot succeed on this build.
+
+*Discriminating observation:*  
+Instrument the `receive_data` call (or set a watchpoint on 0x40000000) while sending a `boot_to` command from a test host. Verify that the memory region being filled is indeed 0x40000000 irrespective of the address field supplied in the command block. If the watchpoint ever triggers on a different address, the conclusion would need revision.

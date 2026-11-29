@@ -1,0 +1,129 @@
+===== FUNC FUN_4004198c entry=4004198c body=[[4004198c, 4004199f]] =====
+----- DECOMPILED -----
+
+ushort FUN_4004198c(undefined1 param_1)
+
+{
+  ushort uVar1;
+  undefined1 *puVar2;
+  ushort uVar3;
+  
+  puVar2 = DAT_400419a0;
+  *DAT_400419a0 = param_1;
+  uVar1 = *(ushort *)(puVar2 + 8);
+  uVar3 = uVar1 & 1;
+  if ((uVar1 & 1) != 0) {
+    uVar3 = *(ushort *)(puVar2 + 10);
+  }
+  return uVar3;
+}
+
+
+----- LISTING -----
+4004198c  ldr r3,[0x400419a0]
+4004198e  strb r0,[r3,#0x0]
+40041990  adds r3,#0x8
+40041992  ldrh r0,[r3,#0x0]
+40041994  ands r0,r0,#0x1
+40041998  itt ne
+4004199a  ldrh.ne r0,[r3,#0x2]
+4004199c  uxth.ne r0,r0
+4004199e  bx lr
+
+===== FUNC FUN_40041780 entry=40041780 body=[[40041780, 400417b3]] =====
+----- DECOMPILED -----
+
+void FUN_40041780(int param_1,uint param_2,undefined1 *param_3)
+
+{
+  undefined1 *puVar1;
+  undefined4 *puVar2;
+  ushort *puVar3;
+  
+  puVar1 = DAT_400417b4;
+  *DAT_400417b4 = (char)param_1;
+  puVar2 = DAT_400417b8;
+  if (param_1 != 0) {
+    *DAT_400417b8 = param_3;
+    puVar2[1] = param_2;
+    puVar3 = (ushort *)(puVar2 + -1);
+    *puVar3 = (ushort)(param_1 << 4) | 0x601;
+    do {
+    } while ((int)((uint)*puVar3 << 0x1f) < 0);
+    return;
+  }
+  for (; param_2 != 0; param_2 = param_2 - 1 & 0xffff) {
+    *param_3 = puVar1[0x12];
+    param_3 = param_3 + 1;
+  }
+  return;
+}
+
+
+----- LISTING -----
+40041780  ldr r3,[0x400417b4]
+40041782  strb r0,[r3,#0x0]
+40041784  cbnz r0,0x40041798
+40041786  adds r3,#0x12
+40041788  cbz r1,0x40041796
+4004178a  ldrb r0,[r3,#0x0]
+4004178c  subs r1,#0x1
+4004178e  uxth r1,r1
+40041790  strb.w r0,[r2],#0x1
+40041794  b 0x40041788
+40041796  bx lr
+40041798  ldr r3,[0x400417b8]
+4004179a  lsls r0,r0,#0x4
+4004179c  orr r0,r0,#0x600
+400417a0  str r2,[r3,#0x0]
+400417a2  orr r0,r0,#0x1
+400417a6  str r1,[r3,#0x4]
+400417a8  subs r3,#0x4
+400417aa  strh r0,[r3,#0x0]
+400417ac  ldrh r2,[r3,#0x0]
+400417ae  lsls r2,r2,#0x1f
+400417b0  bmi 0x400417ac
+400417b2  bx lr
+
+===== FUNC FUN_4004118c entry=4004118c body=[[4004118c, 40041191]] =====
+----- DECOMPILED -----
+
+undefined4 FUN_4004118c(void)
+
+{
+  return *DAT_40041194;
+}
+
+
+----- LISTING -----
+4004118c  ldr r3,[0x40041194]
+4004118e  ldr r0,[r3,#0x0]
+40041190  bx lr
+
+===== FUNC FUN_40041970 entry=40041970 body=[[40041970, 40041985]] =====
+----- DECOMPILED -----
+
+bool FUN_40041970(uint param_1)
+
+{
+  bool bVar1;
+  
+  bVar1 = ((int)(uint)*DAT_40041988 >> (param_1 & 0xff) & 1U) != 0;
+  if (bVar1) {
+    *DAT_40041988 = *DAT_40041988;
+  }
+  return bVar1;
+}
+
+
+----- LISTING -----
+40041970  ldr r2,[0x40041988]
+40041972  ldrh r3,[r2,#0x0]
+40041974  uxth r3,r3
+40041976  asr.w r0,r3,r0
+4004197a  ands r0,r0,#0x1
+4004197e  itt ne
+40041980  strh.ne r3,[r2,#0x0]
+40041982  mov.ne r0,#0x1
+40041984  bx lr
+

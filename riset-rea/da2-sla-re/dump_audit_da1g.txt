@@ -1,0 +1,92 @@
+===== 00202be8 -> fixthumb_00202be8 00202be8 [[00202be8, 00202c5b]] =====
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+undefined4 fixthumb_00202be8(int param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4)
+
+{
+  int *piVar1;
+  undefined4 uVar2;
+  uint uVar3;
+  int iVar4;
+  undefined8 uVar5;
+  
+  uVar3 = FUN_00201d68();
+  uVar2 = _DAT_00202c60;
+  piVar1 = _DAT_00202c5c;
+  if (uVar3 < 3) {
+    iVar4 = *_DAT_00202c5c;
+    *_DAT_00202c5c = iVar4 + 1;
+    FUN_00209594(uVar2,iVar4,_DAT_00202c64,piVar1,param_4);
+  }
+  piVar1 = _DAT_00202c68;
+  (**(code **)(param_1 + 4))(_DAT_00202c68,0xd0);
+  if (*piVar1 != 0) {
+    uVar3 = FUN_00201d68();
+    if (uVar3 < 3) {
+      FUN_00209594(_DAT_00202c6c,*piVar1);
+    }
+    uVar5 = FUN_00201d68();
+    if ((uint)uVar5 < 3) {
+      FUN_00209594(_DAT_00202c70,(int)((ulonglong)uVar5 >> 0x20),piVar1[2],piVar1[3]);
+    }
+    uVar5 = FUN_00201d68();
+    if ((uint)uVar5 < 3) {
+      FUN_00209594(_DAT_00202c74,(int)((ulonglong)uVar5 >> 0x20),piVar1[4],piVar1[5]);
+    }
+    uVar5 = FUN_00201d68();
+    if ((uint)uVar5 < 3) {
+      FUN_00209594(_DAT_00202c78,(int)((ulonglong)uVar5 >> 0x20),piVar1[6],piVar1[7]);
+    }
+  }
+  return 0;
+}
+
+
+----- LISTING -----
+00202be8  push {r3,r4,r5,lr}
+00202bea  mov r5,r0
+00202bec  bl 0x00201d68
+00202bf0  cmp r0,#0x2
+00202bf2  bhi 0x00202c04
+00202bf4  ldr r3,[0x00202c5c]
+00202bf6  ldr r0,[0x00202c60]
+00202bf8  ldr r1,[r3,#0x0]
+00202bfa  adds r2,r1,#0x1
+00202bfc  str r2,[r3,#0x0]
+00202bfe  ldr r2,[0x00202c64]
+00202c00  bl 0x00209594
+00202c04  ldr r4,[0x00202c68]
+00202c06  movs r1,#0xd0
+00202c08  ldr r3,[r5,#0x4]
+00202c0a  mov r0,r4
+00202c0c  blx r3
+00202c0e  ldr r3,[r4,#0x0]
+00202c10  cbz r3,0x00202c58
+00202c12  bl 0x00201d68
+00202c16  cmp r0,#0x2
+00202c18  bhi 0x00202c22
+00202c1a  ldr r0,[0x00202c6c]
+00202c1c  ldr r1,[r4,#0x0]
+00202c1e  bl 0x00209594
+00202c22  bl 0x00201d68
+00202c26  cmp r0,#0x2
+00202c28  bhi 0x00202c34
+00202c2a  ldr r0,[0x00202c70]
+00202c2c  ldrd r2,r3,[r4,#0x8]
+00202c30  bl 0x00209594
+00202c34  bl 0x00201d68
+00202c38  cmp r0,#0x2
+00202c3a  bhi 0x00202c46
+00202c3c  ldr r0,[0x00202c74]
+00202c3e  ldrd r2,r3,[r4,#0x10]
+00202c42  bl 0x00209594
+00202c46  bl 0x00201d68
+00202c4a  cmp r0,#0x2
+00202c4c  bhi 0x00202c58
+00202c4e  ldr r0,[0x00202c78]
+00202c50  ldrd r2,r3,[r4,#0x18]
+00202c54  bl 0x00209594
+00202c58  movs r0,#0x0
+00202c5a  pop {r3,r4,r5,pc}
+

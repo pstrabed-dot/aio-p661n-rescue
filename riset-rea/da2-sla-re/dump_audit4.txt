@@ -1,0 +1,155 @@
+===== FUNC FUN_4001296c entry=4001296c body=[[40012828, 40012849] [4001296c, 40012979]] =====
+----- DECOMPILED -----
+
+undefined4 FUN_4001296c(int param_1,int param_2)
+
+{
+  int iVar1;
+  undefined4 uVar2;
+  
+  uVar2 = *DAT_4001297c;
+  param_2 = param_1 + param_2;
+  do {
+    if (param_1 == param_2) {
+      return 0;
+    }
+    iVar1 = FUN_400127f8(uVar2,param_1);
+    param_1 = param_1 + 1;
+  } while (iVar1 == 0);
+  return DAT_4001284c;
+}
+
+
+----- LISTING -----
+40012828  push {r4,r5,r6,lr}
+4001282a  mov r6,r0
+4001282c  mov r4,r1
+4001282e  adds r5,r1,r2
+40012830  cmp r4,r5
+40012832  beq 0x40012846
+40012834  mov r1,r4
+40012836  mov r0,r6
+40012838  bl 0x400127f8
+4001283c  adds r4,#0x1
+4001283e  cmp r0,#0x0
+40012840  beq 0x40012830
+40012842  ldr r0,[0x4001284c]
+40012844  pop {r4,r5,r6,pc}
+40012846  movs r0,#0x0
+40012848  pop {r4,r5,r6,pc}
+4001296c  mov r2,r1
+4001296e  ldr r1,[0x4001297c]
+40012970  mov r3,r0
+40012972  ldr r0,[r1,#0x0]
+40012974  mov r1,r3
+40012976  b.w 0x40012828
+
+===== FUNC FUN_40042cb4 entry=40042cb4 body=[[40042cb4, 40042cd3]] =====
+----- DECOMPILED -----
+
+undefined4 FUN_40042cb4(undefined1 *param_1,uint param_2)
+
+{
+  undefined1 uVar1;
+  undefined1 *puVar2;
+  
+  if (param_2 < 0xd) {
+    puVar2 = param_1 + param_2;
+    for (; param_1 != puVar2; param_1 = param_1 + 1) {
+      uVar1 = FUN_400425bc();
+      *param_1 = uVar1;
+    }
+  }
+  else {
+    FUN_40042604();
+  }
+  return 0;
+}
+
+
+----- LISTING -----
+40042cb4  cmp r1,#0xc
+40042cb6  push {r3,r4,r5,lr}
+40042cb8  mov r5,r0
+40042cba  bhi 0x40042ccc
+40042cbc  adds r4,r0,r1
+40042cbe  cmp r5,r4
+40042cc0  beq 0x40042cd0
+40042cc2  bl 0x400425bc
+40042cc6  strb.w r0,[r5],#0x1
+40042cca  b 0x40042cbe
+40042ccc  bl 0x40042604
+40042cd0  movs r0,#0x0
+40042cd2  pop {r3,r4,r5,pc}
+
+===== FUNC thunk_FUN_40042730 entry=40042cd4 body=[[40042cd4, 40042cd7]] =====
+----- DECOMPILED -----
+
+uint thunk_FUN_40042730(void)
+
+{
+  return (*DAT_4004273c & 0x7f) >> 6;
+}
+
+
+----- LISTING -----
+40042cd4  b.w 0x40042730
+
+===== FUNC FUN_40042c94 entry=40042c94 body=[[40042c94, 40042cb3]] =====
+----- DECOMPILED -----
+
+undefined4 FUN_40042c94(undefined1 *param_1,uint param_2)
+
+{
+  undefined1 *puVar1;
+  
+  if (param_2 < 0xd) {
+    puVar1 = param_1 + param_2;
+    for (; param_1 != puVar1; param_1 = param_1 + 1) {
+      FUN_40042388(*param_1);
+    }
+  }
+  else {
+    FUN_400423e0();
+  }
+  return 0;
+}
+
+
+----- LISTING -----
+40042c94  cmp r1,#0xc
+40042c96  push {r3,r4,r5,lr}
+40042c98  mov r5,r0
+40042c9a  bhi 0x40042cac
+40042c9c  adds r4,r0,r1
+40042c9e  cmp r5,r4
+40042ca0  beq 0x40042cb0
+40042ca2  ldrb.w r0,[r5],#0x1
+40042ca6  bl 0x40042388
+40042caa  b 0x40042c9e
+40042cac  bl 0x400423e0
+40042cb0  movs r0,#0x0
+40042cb2  pop {r3,r4,r5,pc}
+
+===== FUNC FUN_40012980 entry=40012980 body=[[40012980, 40012993]] =====
+----- DECOMPILED -----
+
+undefined4 FUN_40012980(undefined4 param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4)
+
+{
+  FUN_4001285c(*DAT_40012994,param_1,param_2,param_1,param_4);
+  return 0;
+}
+
+
+----- LISTING -----
+40012980  mov r2,r1
+40012982  ldr r1,[0x40012994]
+40012984  push {r3,lr}
+40012986  mov r3,r0
+40012988  ldr r0,[r1,#0x0]
+4001298a  mov r1,r3
+4001298c  bl 0x4001285c
+40012990  movs r0,#0x0
+40012992  pop {r3,pc}
+

@@ -1,0 +1,74 @@
+===== FUNC FUN_00202a30 entry=00202a30 body=[[00202a30, 00202a30]] =====
+----- DECOMPILED -----
+
+/* WARNING: Control flow encountered bad instruction data */
+
+void FUN_00202a30(void)
+
+{
+                    /* WARNING: Bad instruction - Truncating control flow here */
+  halt_baddata();
+}
+
+
+----- LISTING -----
+00202a30  ?? 10h
+
+===== FUNC FUN_00202a6c entry=00202a6c body=[[00202a6c, 00202a77]] =====
+----- DECOMPILED -----
+
+/* WARNING: Control flow encountered bad instruction data */
+
+void FUN_00202a6c(void)
+
+{
+                    /* WARNING: Bad instruction - Truncating control flow here */
+  halt_baddata();
+}
+
+
+----- LISTING -----
+00202a6c  ldrlt r4,[r3,#-0xb14]
+00202a70  ldmdbvs r10,{r2,r9,r10,lr}
+00202a74  andls r6,r0,#0x16c000
+
+===== FUNC FUN_00202d78 entry=00202d78 body=[[00202d78, 00202d78]] =====
+----- DECOMPILED -----
+
+/* WARNING: Control flow encountered bad instruction data */
+
+void FUN_00202d78(void)
+
+{
+                    /* WARNING: Bad instruction - Truncating control flow here */
+  halt_baddata();
+}
+
+
+----- LISTING -----
+00202d78  ?? 70h    p
+
+===== FUNC FUN_00202ce8 entry=00202ce8 body=[[00202ce8, 00202cef]] =====
+----- DECOMPILED -----
+
+/* WARNING: Control flow encountered bad instruction data */
+
+void FUN_00202ce8(void)
+
+{
+  undefined4 *unaff_r5;
+  undefined4 unaff_r10;
+  bool in_NG;
+  
+  if (in_NG) {
+    *unaff_r5 = unaff_r10;
+  }
+                    /* WARNING: Bad instruction - Truncating control flow here */
+  halt_baddata();
+}
+
+
+----- LISTING -----
+00202ce8  movwcs r11,#0x537
+00202cec  strmi r10,[r5],-r2,lsl #0x12
+

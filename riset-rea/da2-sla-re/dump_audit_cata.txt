@@ -1,0 +1,100 @@
+===== FUNC cmd_get_partition_tbl_cata_da1 entry=002026b4 body=[[002026b4, 00202727]] =====
+----- DECOMPILED -----
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+undefined4 cmd_get_partition_tbl_cata_da1(undefined4 *param_1,undefined4 param_2,uint param_3)
+
+{
+  int *piVar1;
+  undefined4 uVar2;
+  uint uVar3;
+  int iVar4;
+  undefined4 *puVar5;
+  undefined4 uStack_14;
+  uint auStack_10 [2];
+  
+  uStack_14 = 0;
+  auStack_10[1] = 4;
+  puVar5 = param_1;
+  auStack_10[0] = param_3;
+  uVar3 = FUN_00201d68();
+  uVar2 = _DAT_0020272c;
+  piVar1 = _DAT_00202728;
+  if (uVar3 < 3) {
+    iVar4 = *_DAT_00202728;
+    *_DAT_00202728 = iVar4 + 1;
+    FUN_00209594(uVar2,iVar4,_DAT_00202730,piVar1,puVar5);
+  }
+  (*(code *)*param_1)(auStack_10,auStack_10 + 1);
+  uVar3 = FUN_00201d68();
+  if (uVar3 < 3) {
+    FUN_00209594(_DAT_00202734,auStack_10[0]);
+  }
+  (*(code *)param_1[1])(&uStack_14,4);
+  thunk_FUN_0020a3b8(100);
+  if (auStack_10[0] == 0) {
+    auStack_10[0] = _DAT_00202738;
+  }
+  (*(code *)*_DAT_0020273c)(1,auStack_10[0] & 0xffff,auStack_10[0] >> 0x10);
+  uVar3 = FUN_00201d68();
+  if (uVar3 < 3) {
+    FUN_00209594(_DAT_00202740);
+  }
+  return 0;
+}
+
+
+----- LISTING -----
+002026b4  push {r0,r1,r2,r3,r4,lr}
+002026b6  movs r3,#0x0
+002026b8  str r3,[sp,#0x4]
+002026ba  movs r3,#0x4
+002026bc  mov r4,r0
+002026be  str r3,[sp,#0xc]
+002026c0  bl 0x00201d68
+002026c4  cmp r0,#0x2
+002026c6  bhi 0x002026d8
+002026c8  ldr r3,[0x00202728]
+002026ca  ldr r0,[0x0020272c]
+002026cc  ldr r1,[r3,#0x0]
+002026ce  adds r2,r1,#0x1
+002026d0  str r2,[r3,#0x0]
+002026d2  ldr r2,[0x00202730]
+002026d4  bl 0x00209594
+002026d8  ldr r3,[r4,#0x0]
+002026da  add r1,sp,#0xc
+002026dc  add r0,sp,#0x8
+002026de  blx r3
+002026e0  bl 0x00201d68
+002026e4  cmp r0,#0x2
+002026e6  bhi 0x002026f0
+002026e8  ldr r0,[0x00202734]
+002026ea  ldr r1,[sp,#0x8]
+002026ec  bl 0x00209594
+002026f0  ldr r3,[r4,#0x4]
+002026f2  movs r1,#0x4
+002026f4  add r0,sp,#0x4
+002026f6  blx r3
+002026f8  movs r0,#0x64
+002026fa  bl 0x0020a48c
+002026fe  ldr r3,[sp,#0x8]
+00202700  cbnz r3,0x00202706
+00202702  ldr r3,[0x00202738]
+00202704  str r3,[sp,#0x8]
+00202706  ldr r2,[sp,#0x8]
+00202708  movs r0,#0x1
+0020270a  ldr r3,[0x0020273c]
+0020270c  uxth r1,r2
+0020270e  ldr r3,[r3,#0x0]
+00202710  lsrs r2,r2,#0x10
+00202712  blx r3
+00202714  bl 0x00201d68
+00202718  cmp r0,#0x2
+0020271a  bhi 0x00202722
+0020271c  ldr r0,[0x00202740]
+0020271e  bl 0x00209594
+00202722  movs r0,#0x0
+00202724  add sp,#0x10
+00202726  pop {r4,pc}
+

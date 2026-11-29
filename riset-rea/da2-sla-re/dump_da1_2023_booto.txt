@@ -1,0 +1,31 @@
+===== FUNC FUN_002024a0 entry=002024a0 body=[[002024a0, 002024b5]] =====
+----- DECOMPILED -----
+
+undefined4
+FUN_002024a0(undefined4 param_1,undefined4 param_2,undefined4 param_3,code *param_4,
+            undefined4 param_5,undefined4 param_6)
+
+{
+  undefined4 *unaff_r4;
+  int unaff_r7;
+  
+  *unaff_r4 = param_1;
+  unaff_r4[1] = param_2;
+  (*param_4)();
+  (**(code **)(unaff_r7 + 4))(&param_6,4);
+  return param_6;
+}
+
+
+----- LISTING -----
+002024a0  stm r4,{r0,r1}
+002024a4  mov r0,r6
+002024a6  blx r3
+002024a8  ldr r3,[r7,#0x4]
+002024aa  add r0,sp,#0x4
+002024ac  movs r1,#0x4
+002024ae  blx r3
+002024b0  ldr r0,[sp,#0x4]
+002024b2  add sp,#0x54
+002024b4  pop {r4,r5,r6,r7,pc}
+

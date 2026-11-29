@@ -1,0 +1,18 @@
+1. **AGREE**  
+   **Reason:** The `sla_verify` decompilation explicitly shows a two-stage verification: (1) RSA-OAEP-SHA256 decryption using the modulus at 0x4FF38, followed by (2) a plaintext-format check that binds the first 8 bytes of the decrypted payload (`EMSG_plaintext[0..8]`) to a hash derived from the device HRID (`chipid_str` from `H1=SHA256(X||X)` where X=hrid[24..32]) and compares the result against `EMSG_plaintext[8..72]`. This "Server Calc Hash" construction is Transsion-specific and absent from the standard MTK SLA model (which expects only a signed/encrypted challenge nonce).  
+   **Discriminator:** Trace the `memcmp` at the end of `sla_verify` (comparing `hex(H2)` vs `EMSG_plaintext+8`, length 0x40) and confirm the `chipid_str` computation walks the state struct filled by `sla_get_random`/`GET_DEV_FW_INFO`.
+
+2. **AGREE**  
+   **Reason:** The facts state `sla_verify` *copies the modulus from 0x4FF38* and the modulus at 0x646C4 is *not referenced by `sla_verify`*; its sole consumer is function 0x4A930. Therefore, 0x4FF38 is the SLA key; 0x646C4 (matching `tecno.auth`) belongs to a separate verification path (likely DA2 image authentication via 0x4A930).  
+   **Discriminator:** XREF analysis on 0x4FF38 vs 0x646C4; verify 0x4A930 is called during DA2 load/auth (e.g., from DA1 `cmd_boot_to` hash check or a separate `verify_image` path) and not from `devc_set_remote_sec_policy`.
+
+3. **AGREE**  
+   **Reason:** The handler logic is `if (predicate() != 0 && sla_verify() == 0) register_cmds(); else if (predicate() == 0) { log("DA SLA Customer Disabled."); return success; }`.  
+   - Patching `sla_verify` entry to `MOVS R0,#0; BX LR` forces the `true` branch → registration runs.  
+   - Patching only the RSA routine (0x48660) to return 0 lets execution fall through to the hash-compare stage, which fails without a valid Transsion-format plaintext → `sla_verify` returns 0xC0020004 → registration skipped.  
+   - Patching predicate (0x4A974) to return 0 triggers the explicit "Customer Disabled" block, which returns success *without* calling the registration function.  
+   **Discriminator:** Disassemble the handler at 0x6950 to confirm the exact branch structure and that the "DA SLA Customer Disabled" string is referenced *only* in the `predicate()==0` path.
+
+4. **AGREE**  
+   **Reason:** DA1 `cmd_boot_to` ignores the host-supplied address field in the 16-byte parameter block and hardcodes the download destination to `0x40000000` (`MOV.W R0, #0x40000000`). The reference DA2 hash resides at `0x0023B740` (inside DA1’s read-only image). Since the load address is fixed and cannot be redirected to overwrite the hash slot, the Carbonara primitive (host-chosen address → overwrite DA1’s hash → boot patched DA2) is impossible.  
+   **Discriminator:** Verify in DA1 disassembly that the address operand of the USB receive/bulk-read call is the immediate `0x40000000` and not the loaded host parameter; confirm `0x0023B740` is in a flash-backed region not aliased to `0x40000000`.

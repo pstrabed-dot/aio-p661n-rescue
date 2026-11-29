@@ -1,0 +1,31 @@
+===== FUNC FUN_40045f88 entry=40045f88 body=[[40045f88, 40045fa3]] =====
+----- DECOMPILED -----
+
+undefined4 FUN_40045f88(undefined4 param_1,int param_2,undefined4 param_3,undefined4 param_4)
+
+{
+  if (param_2 == 0x100) {
+    FUN_40010c5c(DAT_40045fa4,param_1,0x100,param_1,param_4);
+    return 0;
+  }
+  return DAT_40045fa8;
+}
+
+
+----- LISTING -----
+40045f88  cmp.w r1,#0x100
+40045f8c  push {r3,lr}
+40045f8e  mov r2,r1
+40045f90  mov r3,r0
+40045f92  bne 0x40045fa0
+40045f94  mov r1,r3
+40045f96  ldr r0,[0x40045fa4]
+40045f98  blx 0x40010c5c
+40045f9c  movs r0,#0x0
+40045f9e  pop {r3,pc}
+40045fa0  ldr r0,[0x40045fa8]
+40045fa2  pop {r3,pc}
+
+===== XREFS TO 40045f88 =====
+  from 4004a946 type=UNCONDITIONAL_CALL in FUN_4004a930@4004a930
+

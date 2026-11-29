@@ -1,0 +1,350 @@
+===== XREFS TO 0024f8cb =====
+  from 002024b4 type=DATA in ?
+
+===== FUNC FUN_00202310 entry=00202310 body=[[00202310, 00202333]] =====
+----- DECOMPILED -----
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+undefined4 FUN_00202310(int param_1)
+
+{
+  uint uVar1;
+  undefined4 extraout_r2;
+  undefined4 extraout_r2_00;
+  undefined4 uVar2;
+  int iVar3;
+  undefined4 uStack_c;
+  
+  uStack_c = _DAT_00202334;
+  iVar3 = param_1;
+  uVar1 = FUN_00201d68();
+  uVar2 = extraout_r2;
+  if (uVar1 < 5) {
+    FUN_00209594(_DAT_00202338);
+    uVar2 = extraout_r2_00;
+  }
+  (**(code **)(param_1 + 4))(&uStack_c,4,uVar2,*(code **)(param_1 + 4),iVar3);
+  return 0;
+}
+
+
+----- LISTING -----
+00202310  ldr r3,[0x00202334]
+00202312  push {r0,r1,r4,lr}
+00202314  mov r4,r0
+00202316  str r3,[sp,#0x4]
+00202318  bl 0x00201d68
+0020231c  cmp r0,#0x4
+0020231e  bhi 0x00202326
+00202320  ldr r0,[0x00202338]
+00202322  bl 0x00209594
+00202326  ldr r3,[r4,#0x4]
+00202328  add r0,sp,#0x4
+0020232a  movs r1,#0x4
+0020232c  blx r3
+0020232e  movs r0,#0x0
+00202330  add sp,#0x8
+00202332  pop {r4,pc}
+
+===== FUNC FUN_0020233c entry=0020233c body=[[0020233c, 002024ab]] =====
+----- DECOMPILED -----
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+int FUN_0020233c(undefined4 *param_1)
+
+{
+  undefined *puVar1;
+  undefined4 *puVar2;
+  undefined4 *puVar3;
+  uint uVar4;
+  uint uVar5;
+  int iVar6;
+  undefined4 uVar7;
+  undefined4 uVar8;
+  undefined4 uVar9;
+  undefined4 *puVar10;
+  undefined8 uVar11;
+  int iStack_64;
+  undefined4 uStack_60;
+  uint uStack_5c;
+  undefined1 auStack_58 [8];
+  undefined4 uStack_50;
+  undefined4 uStack_4c;
+  char acStack_48 [52];
+  
+  iStack_64 = 0;
+  uStack_60 = 0;
+  uStack_5c = 0;
+  uVar4 = FUN_00201d68();
+  puVar1 = PTR_s______d__Enter__s_cmd____002024b0;
+  if (uVar4 < 3) {
+    iVar6 = *_DAT_002024ac;
+    *_DAT_002024ac = iVar6 + 1;
+    FUN_00209594(puVar1,iVar6,PTR_s_cmd_boot_to_002024b4);
+  }
+  uStack_60 = 0x10;
+  (*(code *)*param_1)(auStack_58,&uStack_60);
+  uStack_60 = uStack_50;
+  iStack_64 = (*(code *)*param_1)(0x40000000,&uStack_60);
+  if (iStack_64 == 0) {
+    uVar4 = FUN_00201d68();
+    if (uVar4 < 3) {
+      FUN_00209594(PTR_s_DA_hash_validation_____002024bc);
+    }
+    FUN_00200550(acStack_48,0,0x30);
+    iStack_64 = func_0x00237fa4(0x40000000,uStack_60,acStack_48,&uStack_5c);
+    puVar1 = PTR_DAT_002024c8;
+    if (iStack_64 == 0) {
+      uVar4 = 0;
+LAB_002023da:
+      iStack_64 = 0;
+      if (uVar4 != uStack_5c) {
+        if (PTR_DAT_002024c8[uVar4] == acStack_48[uVar4]) goto LAB_002023d8;
+        iStack_64 = 0;
+        for (uVar4 = 0; uVar4 < uStack_5c; uVar4 = uVar4 + 1) {
+          uVar5 = FUN_00201d68();
+          if (uVar5 < 2) {
+            FUN_00209594(PTR_s_0x_x__0x_x_0x_x_002024cc,uVar4,puVar1[uVar4],acStack_48[uVar4]);
+          }
+        }
+        iStack_64 = _DAT_002024c4;
+        FUN_00200550(0x40000000,0,uStack_60);
+      }
+      goto LAB_0020241a;
+    }
+    uVar4 = FUN_00201d68();
+    if (uVar4 < 5) {
+      FUN_00209594(PTR_s_hash_calculation_fail___0x_x__002024c0,iStack_64);
+    }
+    iStack_64 = _DAT_002024c4;
+LAB_0020241a:
+    uVar11 = FUN_00201d68();
+    if ((uint)uVar11 < 3) {
+      FUN_00209594(PTR_s_da_loop_code_length___0x_llx_002024d0,(int)((ulonglong)uVar11 >> 0x20),
+                   uStack_50,uStack_4c);
+    }
+    uVar4 = FUN_00201d68();
+    if (uVar4 < 3) {
+      FUN_00209594(PTR_s_at_address___0x_llx_002024d4,0x40000000);
+    }
+    (*(code *)param_1[1])(&iStack_64,4);
+    if (iStack_64 < 0) {
+      return iStack_64;
+    }
+    uVar4 = FUN_00201d68();
+    if (uVar4 < 3) {
+      FUN_00209594(PTR_s_DA_verify_pass_and_jump_to_DRAM_002024d8);
+    }
+    puVar3 = _DAT_002024e4;
+    puVar2 = _DAT_002024dc;
+    puVar10 = _DAT_002024dc + 2;
+    *_DAT_002024dc = _DAT_002024e0;
+    puVar2[1] = (*(uint *)(_DAT_002024e8 + 8) & 3) >> 1;
+    uVar7 = puVar3[1];
+    uVar8 = puVar3[2];
+    uVar9 = puVar3[3];
+    *puVar10 = *puVar3;
+    puVar2[3] = uVar7;
+    puVar2[4] = uVar8;
+    puVar2[5] = uVar9;
+    puVar10 = _DAT_002024ec;
+    uVar7 = puVar3[5];
+    puVar2[6] = puVar3[4];
+    puVar2[7] = uVar7;
+    uVar7 = puVar10[1];
+    uVar8 = puVar10[2];
+    uVar9 = puVar10[3];
+    puVar2[8] = *puVar10;
+    puVar2[9] = uVar7;
+    puVar2[10] = uVar8;
+    puVar2[0xb] = uVar9;
+    uVar7 = puVar10[5];
+    uVar8 = puVar10[6];
+    uVar9 = puVar10[7];
+    puVar2[0xc] = puVar10[4];
+    puVar2[0xd] = uVar7;
+    puVar2[0xe] = uVar8;
+    puVar2[0xf] = uVar9;
+    uVar7 = puVar10[9];
+    uVar8 = puVar10[10];
+    uVar9 = puVar10[0xb];
+    puVar2[0x10] = puVar10[8];
+    puVar2[0x11] = uVar7;
+    puVar2[0x12] = uVar8;
+    puVar2[0x13] = uVar9;
+    uVar7 = puVar10[0xd];
+    puVar2[0x14] = puVar10[0xc];
+    puVar2[0x15] = uVar7;
+    (*(code *)&DAT_40000000)(puVar2);
+  }
+  else {
+    uVar4 = FUN_00201d68();
+    if (uVar4 < 5) {
+      FUN_00209594(PTR_s_receive_error__002024b8);
+    }
+  }
+  (*(code *)param_1[1])(&iStack_64,4);
+  return iStack_64;
+LAB_002023d8:
+  uVar4 = uVar4 + 1;
+  goto LAB_002023da;
+}
+
+
+----- LISTING -----
+0020233c  push {r4,r5,r6,r7,lr}
+0020233e  movs r3,#0x0
+00202340  sub sp,#0x54
+00202342  mov r6,r0
+00202344  str r3,[sp,#0x4]
+00202346  str r3,[sp,#0x8]
+00202348  str r3,[sp,#0xc]
+0020234a  bl 0x00201d68
+0020234e  cmp r0,#0x2
+00202350  bhi 0x00202362
+00202352  ldr r3,[0x002024ac]
+00202354  ldr r0,[0x002024b0]
+00202356  ldr r1,[r3,#0x0]
+00202358  adds r2,r1,#0x1
+0020235a  str r2,[r3,#0x0]
+0020235c  ldr r2,[0x002024b4]
+0020235e  bl 0x00209594
+00202362  movs r3,#0x10
+00202364  add r1,sp,#0x8
+00202366  str r3,[sp,#0x8]
+00202368  add r0,sp,#0x10
+0020236a  ldr r3,[r6,#0x0]
+0020236c  blx r3
+0020236e  ldr r3,[sp,#0x18]
+00202370  mov.w r0,#0x40000000
+00202374  add r1,sp,#0x8
+00202376  str r3,[sp,#0x8]
+00202378  ldr r3,[r6,#0x0]
+0020237a  blx r3
+0020237c  str r0,[sp,#0x4]
+0020237e  cbz r0,0x00202392
+00202380  bl 0x00201d68
+00202384  cmp r0,#0x4
+00202386  bhi.w 0x0020249e
+0020238a  ldr r0,[0x002024b8]
+0020238c  bl 0x00209594
+00202390  b 0x0020249e
+00202392  bl 0x00201d68
+00202396  cmp r0,#0x2
+00202398  bhi 0x002023a0
+0020239a  ldr r0,[0x002024bc]
+0020239c  bl 0x00209594
+002023a0  add r5,sp,#0x20
+002023a2  movs r1,#0x0
+002023a4  movs r2,#0x30
+002023a6  mov r0,r5
+002023a8  blx 0x00200550
+002023ac  mov.w r0,#0x40000000
+002023b0  ldr r1,[sp,#0x8]
+002023b2  mov r2,r5
+002023b4  add r3,sp,#0xc
+002023b6  bl 0x00237fa4
+002023ba  str r0,[sp,#0x4]
+002023bc  cbnz r0,0x002023c2
+002023be  ldr r2,[sp,#0xc]
+002023c0  b 0x002023da
+002023c2  bl 0x00201d68
+002023c6  cmp r0,#0x4
+002023c8  bhi 0x002023d2
+002023ca  ldr r0,[0x002024c0]
+002023cc  ldr r1,[sp,#0x4]
+002023ce  bl 0x00209594
+002023d2  ldr r3,[0x002024c4]
+002023d4  str r3,[sp,#0x4]
+002023d6  b 0x0020241a
+002023d8  adds r0,#0x1
+002023da  cmp r0,r2
+002023dc  beq 0x0020241a
+002023de  ldr r3,[0x002024c8]
+002023e0  ldrb r1,[r5,r0]
+002023e2  ldrb r4,[r0,r3]
+002023e4  mov r7,r3
+002023e6  cmp r4,r1
+002023e8  beq 0x002023d8
+002023ea  movs r4,#0x0
+002023ec  ldr r3,[sp,#0xc]
+002023ee  cmp r4,r3
+002023f0  bcs 0x0020240a
+002023f2  bl 0x00201d68
+002023f6  cmp r0,#0x1
+002023f8  bhi 0x00202406
+002023fa  ldr r0,[0x002024cc]
+002023fc  mov r1,r4
+002023fe  ldrb r2,[r7,r4]
+00202400  ldrb r3,[r5,r4]
+00202402  bl 0x00209594
+00202406  adds r4,#0x1
+00202408  b 0x002023ec
+0020240a  ldr r3,[0x002024c4]
+0020240c  mov.w r0,#0x40000000
+00202410  movs r1,#0x0
+00202412  ldr r2,[sp,#0x8]
+00202414  str r3,[sp,#0x4]
+00202416  blx 0x00200550
+0020241a  bl 0x00201d68
+0020241e  cmp r0,#0x2
+00202420  bhi 0x0020242c
+00202422  ldr r0,[0x002024d0]
+00202424  ldrd r2,r3,[sp,#0x18]
+00202428  bl 0x00209594
+0020242c  bl 0x00201d68
+00202430  cmp r0,#0x2
+00202432  bhi 0x0020243e
+00202434  ldr r0,[0x002024d4]
+00202436  mov.w r1,#0x40000000
+0020243a  bl 0x00209594
+0020243e  ldr r3,[r6,#0x4]
+00202440  add r0,sp,#0x4
+00202442  movs r1,#0x4
+00202444  blx r3
+00202446  ldr r0,[sp,#0x4]
+00202448  cmp r0,#0x0
+0020244a  blt 0x002024a8
+0020244c  bl 0x00201d68
+00202450  cmp r0,#0x2
+00202452  bhi 0x0020245a
+00202454  ldr r0,[0x002024d8]
+00202456  bl 0x00209594
+0020245a  ldr r7,[0x002024dc]
+0020245c  ldr r3,[0x002024e0]
+0020245e  ldr r5,[0x002024e4]
+00202460  add.w r4,r7,#0x8
+00202464  str r3,[r7,#0x0]
+00202466  ldr r3,[0x002024e8]
+00202468  ldr r3,[r3,#0x8]
+0020246a  ubfx r3,r3,#0x1,#0x1
+0020246e  str r3,[r7,#0x4]
+00202470  ldmia r5!,{r0,r1,r2,r3}
+00202472  stmia r4!,{r0,r1,r2,r3}
+00202474  ldm.w r5,{r0,r1}
+00202478  ldr r5,[0x002024ec]
+0020247a  stm r4,{r0,r1}
+0020247e  add.w r4,r7,#0x20
+00202482  ldmia r5!,{r0,r1,r2,r3}
+00202484  stmia r4!,{r0,r1,r2,r3}
+00202486  ldmia r5!,{r0,r1,r2,r3}
+00202488  stmia r4!,{r0,r1,r2,r3}
+0020248a  ldmia r5!,{r0,r1,r2,r3}
+0020248c  stmia r4!,{r0,r1,r2,r3}
+0020248e  mov.w r3,#0x40000000
+00202492  ldm.w r5,{r0,r1}
+00202496  stm r4,{r0,r1}
+0020249a  mov r0,r7
+0020249c  blx r3
+0020249e  ldr r3,[r6,#0x4]
+002024a0  add r0,sp,#0x4
+002024a2  movs r1,#0x4
+002024a4  blx r3
+002024a6  ldr r0,[sp,#0x4]
+002024a8  add sp,#0x54
+002024aa  pop {r4,r5,r6,r7,pc}
+
+NOFUNC at 242ff0
+NOFUNC at 276d64

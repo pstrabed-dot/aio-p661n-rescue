@@ -1,0 +1,56 @@
+===== FUNC FUN_40011b68 entry=40011b68 body=[[40011b68, 40011bb5]] =====
+----- DECOMPILED -----
+
+void FUN_40011b68(void)
+
+{
+  int iVar1;
+  
+  FUN_40007064(0xe0000,0);
+  FUN_4000700c(0x10000,DAT_40011bb8);
+  FUN_4000700c(DAT_40011bbc,DAT_40011bc0);
+  FUN_40007064(DAT_40011bc4,DAT_40011bc8);
+  FUN_40007064(DAT_40011bcc,DAT_40011bd0);
+  FUN_40007064(DAT_40011bd4,DAT_40011bd8);
+  FUN_40007064(DAT_40011bdc,DAT_40011be0);
+  iVar1 = FUN_4004a974();
+  if (iVar1 == 0) {
+    FUN_40011888();
+    return;
+  }
+  return;
+}
+
+
+----- LISTING -----
+40011b68  push {r3,lr}
+40011b6a  mov.w r0,#0xe0000
+40011b6e  movs r1,#0x0
+40011b70  bl 0x40007064
+40011b74  mov.w r0,#0x10000
+40011b78  ldr r1,[0x40011bb8]
+40011b7a  bl 0x4000700c
+40011b7e  ldr r0,[0x40011bbc]
+40011b80  ldr r1,[0x40011bc0]
+40011b82  bl 0x4000700c
+40011b86  ldr r0,[0x40011bc4]
+40011b88  ldr r1,[0x40011bc8]
+40011b8a  bl 0x40007064
+40011b8e  ldr r0,[0x40011bcc]
+40011b90  ldr r1,[0x40011bd0]
+40011b92  bl 0x40007064
+40011b96  ldr r0,[0x40011bd4]
+40011b98  ldr r1,[0x40011bd8]
+40011b9a  bl 0x40007064
+40011b9e  ldr r0,[0x40011bdc]
+40011ba0  ldr r1,[0x40011be0]
+40011ba2  bl 0x40007064
+40011ba6  bl 0x4004a974
+40011baa  cbnz r0,0x40011bb4
+40011bac  pop.w {r3,lr}
+40011bb0  b.w 0x40011888
+40011bb4  pop {r3,pc}
+
+===== XREFS TO 40011b68 =====
+  from 40001ddc type=UNCONDITIONAL_CALL in FUN_40001cd0@40001cd0
+

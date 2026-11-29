@@ -1,0 +1,383 @@
+===== FUNC FUN_40006950 entry=40006950 body=[[40006950, 400069b3] [400069b6, 40006a07]] =====
+----- DECOMPILED -----
+
+int FUN_40006950(undefined4 *param_1,undefined4 param_2)
+
+{
+  int *piVar1;
+  undefined4 uVar2;
+  uint uVar3;
+  int iVar4;
+  int iVar5;
+  ulonglong uVar6;
+  ulonglong uVar7;
+  undefined4 *puVar8;
+  
+  puVar8 = param_1;
+  uVar3 = FUN_40003d5c();
+  uVar2 = DAT_40006a0c;
+  piVar1 = DAT_40006a08;
+  if (uVar3 < 3) {
+    iVar5 = *DAT_40006a08;
+    *DAT_40006a08 = iVar5 + 1;
+    FUN_40010e00(uVar2,iVar5,DAT_40006a10,piVar1,puVar8,param_2);
+  }
+  piVar1 = DAT_40006a18;
+  puVar8 = DAT_40006a14;
+  *DAT_40006a14 = 0x200000;
+  iVar5 = FUN_40011056(0x80);
+  *piVar1 = iVar5;
+  if (iVar5 == 0) {
+    FUN_40010e50();
+    do {
+                    /* WARNING: Do nothing block with infinite loop */
+    } while( true );
+  }
+  FUN_40010d6c(iVar5,0,*puVar8);
+  (*(code *)*param_1)(iVar5,puVar8);
+  if (DAT_40006a28 == 0) {
+    uVar6 = FUN_4004a974();
+    uVar7 = uVar6 & 0xffffffff00000000;
+    if ((int)uVar6 != 0) {
+      uVar7 = FUN_40010a4c(*piVar1,*puVar8);
+    }
+  }
+  else {
+    uVar7 = CONCAT44(*puVar8,*piVar1);
+  }
+  iVar5 = (int)uVar7;
+  iVar4 = FUN_4004a974(iVar5,(int)(uVar7 >> 0x20));
+  if (iVar4 == 0) {
+    uVar3 = FUN_40003d5c();
+    if (uVar3 < 3) {
+      FUN_40010e00(DAT_40006a30);
+    }
+  }
+  else if (iVar5 == 0) {
+    FUN_40011888();
+  }
+  else {
+    uVar3 = FUN_40003d5c();
+    if (uVar3 < 5) {
+      FUN_40010e00(DAT_40006a2c,iVar5);
+    }
+  }
+  thunk_FUN_40010fdc(*piVar1);
+  *puVar8 = 0;
+  return iVar5;
+}
+
+
+----- LISTING -----
+40006950  push {r0,r1,r4,r5,r6,r7,r8,lr}
+40006954  mov r8,lr
+40006956  mov r7,r0
+40006958  bl 0x40003d5c
+4000695c  cmp r0,#0x2
+4000695e  bhi 0x40006970
+40006960  ldr r3,[0x40006a08]
+40006962  ldr r0,[0x40006a0c]
+40006964  ldr r1,[r3,#0x0]
+40006966  adds r2,r1,#0x1
+40006968  str r2,[r3,#0x0]
+4000696a  ldr r2,[0x40006a10]
+4000696c  bl 0x40010e00
+40006970  ldr r5,[0x40006a14]
+40006972  mov.w r1,#0x200000
+40006976  ldr r6,[0x40006a18]
+40006978  movs r0,#0x80
+4000697a  str r1,[r5,#0x0]
+4000697c  bl 0x40011056
+40006980  mov r4,r0
+40006982  str r0,[r6,#0x0]
+40006984  cbnz r0,0x4000699a
+40006986  ldr r3,[0x40006a1c]
+40006988  mov r0,r8
+4000698a  ldr r1,[0x40006a20]
+4000698c  ldr r2,[0x40006a24]
+4000698e  str r3,[sp,#0x0]
+40006990  movw r3,#0x70c
+40006994  bl 0x40010e50
+40006998  b 0x40006998
+4000699a  movs r1,#0x0
+4000699c  ldr r2,[r5,#0x0]
+4000699e  blx 0x40010d6c
+400069a2  ldr r3,[r7,#0x0]
+400069a4  mov r0,r4
+400069a6  mov r1,r5
+400069a8  blx r3
+400069aa  ldr r3,[0x40006a28]
+400069ac  cbz r3,0x400069b8
+400069ae  ldr r0,[r6,#0x0]
+400069b0  ldr r1,[r5,#0x0]
+400069b2  b 0x400069b6
+400069b6  b 0x400069c6
+400069b8  bl 0x4004a974
+400069bc  cbz r0,0x400069c6
+400069be  ldr r0,[r6,#0x0]
+400069c0  ldr r1,[r5,#0x0]
+400069c2  bl 0x40010a4c
+400069c6  mov r4,r0
+400069c8  bl 0x4004a974
+400069cc  cbz r0,0x400069e8
+400069ce  cbnz r4,0x400069d6
+400069d0  bl 0x40011888
+400069d4  b 0x400069f6
+400069d6  bl 0x40003d5c
+400069da  cmp r0,#0x4
+400069dc  bhi 0x400069f6
+400069de  mov r1,r4
+400069e0  ldr r0,[0x40006a2c]
+400069e2  bl 0x40010e00
+400069e6  b 0x400069f6
+400069e8  bl 0x40003d5c
+400069ec  cmp r0,#0x2
+400069ee  bhi 0x400069f6
+400069f0  ldr r0,[0x40006a30]
+400069f2  bl 0x40010e00
+400069f6  ldr r0,[r6,#0x0]
+400069f8  bl 0x4001107e
+400069fc  movs r3,#0x0
+400069fe  mov r0,r4
+40006a00  str r3,[r5,#0x0]
+40006a02  add sp,#0x8
+40006a04  pop.w {r4,r5,r6,r7,r8,pc}
+
+===== FUNC FUN_40006f54 entry=40006f54 body=[[40006f54, 40006f87]] =====
+----- DECOMPILED -----
+
+undefined4 FUN_40006f54(int param_1,undefined4 param_2)
+
+{
+  int *piVar1;
+  undefined4 uVar2;
+  uint uVar3;
+  int iVar4;
+  int iVar5;
+  undefined4 uStack_c;
+  
+  iVar5 = param_1;
+  uStack_c = param_2;
+  uVar3 = FUN_40003d5c();
+  uVar2 = DAT_40006f8c;
+  piVar1 = DAT_40006f88;
+  if (uVar3 < 3) {
+    iVar4 = *DAT_40006f88;
+    *DAT_40006f88 = iVar4 + 1;
+    FUN_40010e00(uVar2,iVar4,DAT_40006f90,piVar1,iVar5);
+  }
+  uStack_c = FUN_4004a974();
+  (**(code **)(param_1 + 4))(&uStack_c,4);
+  return 0;
+}
+
+
+----- LISTING -----
+40006f54  push {r0,r1,r4,lr}
+40006f56  mov r4,r0
+40006f58  bl 0x40003d5c
+40006f5c  cmp r0,#0x2
+40006f5e  bhi 0x40006f70
+40006f60  ldr r3,[0x40006f88]
+40006f62  ldr r0,[0x40006f8c]
+40006f64  ldr r1,[r3,#0x0]
+40006f66  adds r2,r1,#0x1
+40006f68  str r2,[r3,#0x0]
+40006f6a  ldr r2,[0x40006f90]
+40006f6c  bl 0x40010e00
+40006f70  bl 0x4004a974
+40006f74  add r3,sp,#0x8
+40006f76  ldr r2,[r4,#0x4]
+40006f78  str.w r0,[r3,#-0x4]!
+40006f7c  movs r1,#0x4
+40006f7e  mov r0,r3
+40006f80  blx r2
+40006f82  movs r0,#0x0
+40006f84  add sp,#0x8
+40006f86  pop {r4,pc}
+
+===== FUNC FUN_40048660 entry=40048660 body=[[40048660, 4004872f]] =====
+----- DECOMPILED -----
+
+undefined4
+FUN_40048660(undefined4 param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4,
+            undefined4 param_5,undefined4 param_6,undefined4 param_7,int param_8,int param_9,
+            uint param_10,int *param_11)
+
+{
+  int iVar1;
+  undefined4 uVar2;
+  int iVar3;
+  int iVar4;
+  uint uVar5;
+  int local_2c [2];
+  
+  if ((((param_8 == 0) || (param_9 == 0)) || (param_10 == 0)) || (param_11 == (int *)0x0)) {
+    uVar2 = DAT_4004873c;
+  }
+  else {
+    iVar1 = FUN_40011050(param_9);
+    if (iVar1 == 0) {
+      uVar2 = DAT_40048740;
+    }
+    else {
+      uVar5 = 0;
+      iVar4 = 0;
+      while (uVar5 < param_10) {
+        local_2c[0] = 0xbe;
+        iVar3 = param_8 + uVar5;
+        uVar5 = uVar5 + 0x100;
+        iVar3 = FUN_40048518(param_1,iVar3,param_2,param_3,param_4,param_5,param_6,param_7,
+                             iVar1 + iVar4,local_2c);
+        if (iVar3 != 0) {
+          thunk_FUN_40010fdc(iVar1);
+          FUN_40010d6c(param_8,0,param_9);
+          uVar5 = FUN_40003d5c();
+          if (uVar5 < 5) {
+            FUN_40010e00(DAT_40048738,DAT_40048730,DAT_40048734,iVar3);
+          }
+          return DAT_40048734;
+        }
+        iVar4 = iVar4 + local_2c[0];
+      }
+      FUN_40010d6c(param_8,0,param_9);
+      FUN_40010c5c(param_8,iVar1,iVar4);
+      *param_11 = iVar4;
+      thunk_FUN_40010fdc(iVar1);
+      uVar2 = 0;
+    }
+  }
+  return uVar2;
+}
+
+
+----- LISTING -----
+40048660  push {r4,r5,r6,r7,r8,r9,r10,r11,lr}
+40048664  sub sp,#0x2c
+40048666  ldr r6,[sp,#0x5c]
+40048668  mov r8,r0
+4004866a  mov r9,r1
+4004866c  mov r10,r2
+4004866e  str r3,[sp,#0x1c]
+40048670  ldr r7,[sp,#0x60]
+40048672  cmp r6,#0x0
+40048674  beq 0x40048724
+40048676  cmp r7,#0x0
+40048678  beq 0x40048724
+4004867a  ldr r3,[sp,#0x64]
+4004867c  cmp r3,#0x0
+4004867e  beq 0x40048724
+40048680  ldr r3,[sp,#0x68]
+40048682  cmp r3,#0x0
+40048684  beq 0x40048724
+40048686  mov r0,r7
+40048688  bl 0x40011050
+4004868c  mov r4,r0
+4004868e  cmp r0,#0x0
+40048690  beq 0x40048728
+40048692  mov.w r11,#0x0
+40048696  mov r5,r11
+40048698  ldr r3,[sp,#0x64]
+4004869a  cmp r11,r3
+4004869c  bcs 0x400486fe
+4004869e  add r3,sp,#0x28
+400486a0  movs r2,#0xbe
+400486a2  str.w r2,[r3,#-0x4]!
+400486a6  add.w r1,r6,r11
+400486aa  ldr r2,[sp,#0x1c]
+400486ac  mov r0,r8
+400486ae  str r3,[sp,#0x14]
+400486b0  mov r3,r10
+400486b2  add.w r11,r11,#0x100
+400486b6  str r2,[sp,#0x0]
+400486b8  ldr r2,[sp,#0x50]
+400486ba  str r2,[sp,#0x4]
+400486bc  ldr r2,[sp,#0x54]
+400486be  str r2,[sp,#0x8]
+400486c0  ldr r2,[sp,#0x58]
+400486c2  str r2,[sp,#0xc]
+400486c4  adds r2,r4,r5
+400486c6  str r2,[sp,#0x10]
+400486c8  mov r2,r9
+400486ca  bl 0x40048518
+400486ce  cbz r0,0x400486f8
+400486d0  str r0,[sp,#0x1c]
+400486d2  mov r0,r4
+400486d4  bl 0x4001107e
+400486d8  movs r1,#0x0
+400486da  mov r2,r7
+400486dc  mov r0,r6
+400486de  blx 0x40010d6c
+400486e2  bl 0x40003d5c
+400486e6  cmp r0,#0x4
+400486e8  ldr r3,[sp,#0x1c]
+400486ea  bhi 0x40048720
+400486ec  ldr r1,[0x40048730]
+400486ee  ldr r2,[0x40048734]
+400486f0  ldr r0,[0x40048738]
+400486f2  bl 0x40010e00
+400486f6  b 0x40048720
+400486f8  ldr r3,[sp,#0x24]
+400486fa  add r5,r3
+400486fc  b 0x40048698
+400486fe  movs r1,#0x0
+40048700  mov r2,r7
+40048702  mov r0,r6
+40048704  blx 0x40010d6c
+40048708  mov r1,r4
+4004870a  mov r2,r5
+4004870c  mov r0,r6
+4004870e  blx 0x40010c5c
+40048712  ldr r3,[sp,#0x68]
+40048714  mov r0,r4
+40048716  str r5,[r3,#0x0]
+40048718  bl 0x4001107e
+4004871c  movs r0,#0x0
+4004871e  b 0x4004872a
+40048720  ldr r0,[0x40048734]
+40048722  b 0x4004872a
+40048724  ldr r0,[0x4004873c]
+40048726  b 0x4004872a
+40048728  ldr r0,[0x40048740]
+4004872a  add sp,#0x2c
+4004872c  pop.w {r4,r5,r6,r7,r8,r9,r10,r11,pc}
+
+===== FUNC thunk_FUN_40049814 entry=40048e44 body=[[40048e44, 40048e47]] =====
+----- DECOMPILED -----
+
+void thunk_FUN_40049814(undefined4 param_1,undefined4 param_2,undefined4 param_3)
+
+{
+  int iVar1;
+  
+  iVar1 = FUN_40049728();
+  if ((iVar1 == 0) && (iVar1 = FUN_40049758(param_1,param_2,1), iVar1 == 0)) {
+    FUN_400497f0(param_3);
+    return;
+  }
+  return;
+}
+
+
+----- LISTING -----
+40048e44  b.w 0x40049814
+
+===== XREFS TO 40010a4c =====
+  from 400069c2 type=UNCONDITIONAL_CALL in FUN_40006950@40006950
+
+===== XREFS TO 400692ec =====
+  from 40007242 type=WRITE in FUN_40007160@40007160
+  from 400071f2 type=READ in FUN_40007160@40007160
+  from 4000710c type=READ in FUN_400070b8@400070b8
+
+===== XREFS TO 400692f4 =====
+  from 4000707a type=READ in FUN_40007064@40007064
+  from 4000707c type=WRITE in FUN_40007064@40007064
+  from 400070e2 type=READ in FUN_400070b8@400070b8
+
+===== XREFS TO 40011a18 =====
+  from 4001188e type=READ in FUN_40011888@40011888
+
+===== XREFS TO 40011bb8 =====
+  from 40011b78 type=READ in FUN_40011b68@40011b68
+

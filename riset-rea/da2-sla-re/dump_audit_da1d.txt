@@ -1,0 +1,924 @@
+===== FUNC FUN_002024f0 entry=002024f0 body=[[002024f0, 00202659]] =====
+----- DECOMPILED -----
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void FUN_002024f0(undefined4 *param_1)
+
+{
+  undefined *puVar1;
+  uint uVar2;
+  uint uVar3;
+  int iVar4;
+  undefined4 uStack_34;
+  undefined4 uStack_30;
+  int iStack_2c;
+  undefined2 uStack_28;
+  int iStack_24;
+  int iStack_20;
+  int iStack_1c;
+  int iStack_18;
+  int iStack_14;
+  
+  uStack_34 = 0;
+  uStack_30 = 0x1c;
+  uVar2 = FUN_00201d68();
+  puVar1 = PTR_s______d__Enter__s_cmd____00202660;
+  if (uVar2 < 3) {
+    iVar4 = *_DAT_0020265c;
+    *_DAT_0020265c = iVar4 + 1;
+    FUN_00209594(puVar1,iVar4,PTR_s_cmd_shutdown_00202664);
+  }
+  (**(code **)(PTR_DAT_00202668 + 8))(10,0,0,0,0,0);
+  (*(code *)*param_1)(&iStack_2c,&uStack_30);
+  puVar1 = PTR_PTR_0020266c;
+  (*(code *)param_1[1])(&uStack_34,4);
+  (**(code **)(puVar1 + 8))(_DAT_00202670);
+  *(undefined4 *)(_DAT_00202674 + 8) = 1;
+  iVar4 = (**(code **)(PTR_DAT_00202678 + 4))();
+  if (iVar4 != 0) {
+    if (iStack_14 == 0) {
+      uVar2 = FUN_00201d68();
+      if (uVar2 < 3) {
+        FUN_00209594(PTR_s_disconnect_usb__0020267c);
+      }
+      (**(code **)(PTR_PTR_00202680 + 4))(3,0);
+    }
+    if (iStack_18 == 0) {
+      uVar2 = FUN_00201d68();
+      if (uVar2 < 3) {
+        FUN_00209594(PTR_s_Reset_RTC_time__00202684);
+      }
+      (**(code **)(PTR_PTR_00202688 + 0x28))();
+    }
+  }
+  if (iStack_2c == 1) {
+    if (iStack_24 == 1) {
+      uVar2 = FUN_00201d68();
+      if (uVar2 < 2) {
+        FUN_00209594(PTR_s_async_mode__0020268c);
+      }
+      uVar2 = 2;
+    }
+    else {
+      uVar2 = 0;
+    }
+    if (iStack_1c == 1) {
+      uVar3 = FUN_00201d68();
+      if (uVar3 < 2) {
+        FUN_00209594(PTR_s_set_dl_bit__00202690);
+      }
+      uVar2 = uVar2 | 4;
+    }
+    if (iStack_20 == 1) {
+      uVar3 = FUN_00201d68();
+      if (uVar3 < 2) {
+        FUN_00209594(PTR_s_boot_up_to_home_screen__00202694);
+      }
+      uVar2 = uVar2 | 1;
+    }
+    else if (iStack_20 == 2) {
+      uVar3 = FUN_00201d68();
+      if (uVar3 < 3) {
+        FUN_00209594(PTR_s_boot_up_to_fastboot_mode__00202698);
+      }
+      uVar2 = uVar2 | 0x10;
+    }
+    iVar4 = func_0x00204b9c();
+    if (iVar4 == 0) {
+      iVar4 = func_0x00238d4c();
+      if (iVar4 != 0) {
+        uVar3 = FUN_00201d68();
+        if (uVar3 < 3) {
+          FUN_00209594(PTR_s_reboot_to_fastboot_mode_002026a4);
+        }
+        func_0x00237edc(1);
+      }
+      uVar3 = FUN_00201d68();
+      if (uVar3 < 3) {
+        FUN_00209594(PTR_s_enable_wdt_002026a8);
+      }
+      (**(code **)(PTR_PTR_00202688 + 0x18))(uStack_28,uVar2);
+    }
+    else {
+      uVar2 = FUN_00201d68();
+      if (uVar2 < 3) {
+        FUN_00209594(PTR_s_pmic_cold_reset_0020269c);
+      }
+      (**(code **)(PTR_PTR_002026a0 + 0x18))();
+    }
+  }
+  iVar4 = 0;
+  do {
+    uVar2 = FUN_00201d68();
+    if (uVar2 < 3) {
+      iVar4 = iVar4 + 1;
+      FUN_00209594(PTR_LAB_002026ac,iVar4);
+    }
+    (**(code **)(puVar1 + 8))(_DAT_002026b0);
+  } while( true );
+}
+
+
+----- LISTING -----
+002024f0  push {r4,r5,lr}
+002024f2  movs r3,#0x0
+002024f4  sub sp,#0x34
+002024f6  mov r4,r0
+002024f8  str r3,[sp,#0xc]
+002024fa  movs r3,#0x1c
+002024fc  str r3,[sp,#0x10]
+002024fe  bl 0x00201d68
+00202502  cmp r0,#0x2
+00202504  bhi 0x00202516
+00202506  ldr r3,[0x0020265c]
+00202508  ldr r0,[0x00202660]
+0020250a  ldr r1,[r3,#0x0]
+0020250c  adds r2,r1,#0x1
+0020250e  str r2,[r3,#0x0]
+00202510  ldr r2,[0x00202664]
+00202512  bl 0x00209594
+00202516  ldr r3,[0x00202668]
+00202518  movs r1,#0x0
+0020251a  mov r2,r1
+0020251c  str r1,[sp,#0x0]
+0020251e  str r1,[sp,#0x4]
+00202520  movs r0,#0xa
+00202522  ldr r5,[r3,#0x8]
+00202524  mov r3,r1
+00202526  blx r5
+00202528  ldr r3,[r4,#0x0]
+0020252a  add r1,sp,#0x10
+0020252c  add r0,sp,#0x14
+0020252e  blx r3
+00202530  ldr r3,[r4,#0x4]
+00202532  movs r1,#0x4
+00202534  ldr r4,[0x0020266c]
+00202536  add r0,sp,#0xc
+00202538  blx r3
+0020253a  ldr r0,[0x00202670]
+0020253c  ldr r3,[r4,#0x8]
+0020253e  mov r5,r4
+00202540  blx r3
+00202542  ldr r3,[0x00202674]
+00202544  movs r2,#0x1
+00202546  str r2,[r3,#0x8]
+00202548  ldr r3,[0x00202678]
+0020254a  ldr r3,[r3,#0x4]
+0020254c  blx r3
+0020254e  cbz r0,0x00202584
+00202550  ldr r3,[sp,#0x2c]
+00202552  cbnz r3,0x0020256c
+00202554  bl 0x00201d68
+00202558  cmp r0,#0x2
+0020255a  bhi 0x00202562
+0020255c  ldr r0,[0x0020267c]
+0020255e  bl 0x00209594
+00202562  ldr r3,[0x00202680]
+00202564  movs r0,#0x3
+00202566  movs r1,#0x0
+00202568  ldr r3,[r3,#0x4]
+0020256a  blx r3
+0020256c  ldr r3,[sp,#0x28]
+0020256e  cbnz r3,0x00202584
+00202570  bl 0x00201d68
+00202574  cmp r0,#0x2
+00202576  bhi 0x0020257e
+00202578  ldr r0,[0x00202684]
+0020257a  bl 0x00209594
+0020257e  ldr r3,[0x00202688]
+00202580  ldr r3,[r3,#0x28]
+00202582  blx r3
+00202584  ldr r3,[sp,#0x14]
+00202586  cmp r3,#0x1
+00202588  bne 0x0020263e
+0020258a  ldr r3,[sp,#0x1c]
+0020258c  cmp r3,#0x1
+0020258e  bne 0x002025a0
+00202590  bl 0x00201d68
+00202594  cmp r0,#0x1
+00202596  bhi 0x002025a4
+00202598  ldr r0,[0x0020268c]
+0020259a  bl 0x00209594
+0020259e  b 0x002025a4
+002025a0  movs r4,#0x0
+002025a2  b 0x002025a6
+002025a4  movs r4,#0x2
+002025a6  ldr r3,[sp,#0x24]
+002025a8  cmp r3,#0x1
+002025aa  bne 0x002025be
+002025ac  bl 0x00201d68
+002025b0  cmp r0,#0x1
+002025b2  bhi 0x002025ba
+002025b4  ldr r0,[0x00202690]
+002025b6  bl 0x00209594
+002025ba  orr r4,r4,#0x4
+002025be  ldr r3,[sp,#0x20]
+002025c0  cmp r3,#0x1
+002025c2  bne 0x002025d8
+002025c4  bl 0x00201d68
+002025c8  cmp r0,#0x1
+002025ca  bhi 0x002025d2
+002025cc  ldr r0,[0x00202694]
+002025ce  bl 0x00209594
+002025d2  orr r4,r4,#0x1
+002025d6  b 0x002025ee
+002025d8  cmp r3,#0x2
+002025da  bne 0x002025ee
+002025dc  bl 0x00201d68
+002025e0  cmp r0,#0x2
+002025e2  bhi 0x002025ea
+002025e4  ldr r0,[0x00202698]
+002025e6  bl 0x00209594
+002025ea  orr r4,r4,#0x10
+002025ee  bl 0x00204b9c
+002025f2  cbz r0,0x0020260a
+002025f4  bl 0x00201d68
+002025f8  cmp r0,#0x2
+002025fa  bhi 0x00202602
+002025fc  ldr r0,[0x0020269c]
+002025fe  bl 0x00209594
+00202602  ldr r3,[0x002026a0]
+00202604  ldr r3,[r3,#0x18]
+00202606  blx r3
+00202608  b 0x0020263e
+0020260a  bl 0x00238d4c
+0020260e  cbz r0,0x00202624
+00202610  bl 0x00201d68
+00202614  cmp r0,#0x2
+00202616  bhi 0x0020261e
+00202618  ldr r0,[0x002026a4]
+0020261a  bl 0x00209594
+0020261e  movs r0,#0x1
+00202620  bl 0x00237edc
+00202624  bl 0x00201d68
+00202628  cmp r0,#0x2
+0020262a  bhi 0x00202632
+0020262c  ldr r0,[0x002026a8]
+0020262e  bl 0x00209594
+00202632  ldr r3,[0x00202688]
+00202634  mov r1,r4
+00202636  ldrh.w r0,[sp,#0x18]
+0020263a  ldr r3,[r3,#0x18]
+0020263c  blx r3
+0020263e  movs r4,#0x0
+00202640  bl 0x00201d68
+00202644  cmp r0,#0x2
+00202646  bhi 0x00202652
+00202648  adds r4,#0x1
+0020264a  ldr r0,[0x002026ac]
+0020264c  mov r1,r4
+0020264e  bl 0x00209594
+00202652  ldr r3,[r5,#0x8]
+00202654  ldr r0,[0x002026b0]
+00202656  blx r3
+00202658  b 0x00202640
+
+===== FUNC FUN_00203154 entry=00203154 body=[[00203154, 002031e1]] =====
+----- DECOMPILED -----
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+undefined4 FUN_00203154(undefined4 *param_1,int param_2,undefined4 param_3)
+
+{
+  uint uVar1;
+  code *pcVar2;
+  int *piVar3;
+  int iStack_1c;
+  undefined4 uStack_18;
+  undefined4 uStack_14;
+  
+  uStack_18 = 0;
+  uStack_14 = 4;
+  iStack_1c = param_2;
+  (*(code *)*param_1)(&iStack_1c,&uStack_14,param_3,(code *)*param_1,param_1);
+  uVar1 = FUN_00201d68();
+  if (uVar1 < 2) {
+    FUN_00209594(_DAT_002031e4,iStack_1c);
+  }
+  uStack_14 = 4;
+  piVar3 = (int *)*_DAT_002031e8;
+  while( true ) {
+    if (piVar3 == (int *)0x0) {
+      return uStack_18;
+    }
+    if (piVar3[1] == 0xe0000) break;
+    if (piVar3[1] == iStack_1c) {
+      uStack_18 = 0;
+      if ((*_DAT_002031f0 != 0) && (iStack_1c != _DAT_002031f4)) {
+        uStack_18 = _DAT_002031f8;
+        (*(code *)param_1[1])(&uStack_18,4);
+        return uStack_18;
+      }
+      (*(code *)param_1[1])(&uStack_18,4);
+      uStack_18 = (*(code *)piVar3[2])(param_1);
+      pcVar2 = (code *)param_1[1];
+      goto LAB_002031d4;
+    }
+    piVar3 = (int *)*piVar3;
+  }
+  uStack_18 = _DAT_002031ec;
+  pcVar2 = (code *)param_1[1];
+LAB_002031d4:
+  (*pcVar2)(&uStack_18,uStack_14);
+  return uStack_18;
+}
+
+
+----- LISTING -----
+00203154  push {r0,r1,r2,r3,r4,r5,r6,lr}
+00203156  movs r3,#0x0
+00203158  movs r4,#0x4
+0020315a  str r3,[sp,#0x8]
+0020315c  add r1,sp,#0xc
+0020315e  mov r5,r0
+00203160  ldr r3,[r0,#0x0]
+00203162  add.w r0,sp,r4
+00203166  str r4,[sp,#0xc]
+00203168  blx r3
+0020316a  bl 0x00201d68
+0020316e  cmp r0,#0x1
+00203170  bhi 0x0020317a
+00203172  ldr r0,[0x002031e4]
+00203174  ldr r1,[sp,#0x4]
+00203176  bl 0x00209594
+0020317a  ldr r3,[0x002031e8]
+0020317c  str r4,[sp,#0xc]
+0020317e  ldr r4,[r3,#0x0]
+00203180  ldr r3,[sp,#0x4]
+00203182  cbz r4,0x002031dc
+00203184  ldr r2,[r4,#0x4]
+00203186  cmp.w r2,#0xe0000
+0020318a  bne 0x0020319a
+0020318c  ldr r3,[0x002031ec]
+0020318e  add r0,sp,#0x10
+00203190  movs r1,#0x4
+00203192  str.w r3,[r0,#-0x8]!
+00203196  ldr r3,[r5,#0x4]
+00203198  b 0x002031d4
+0020319a  cmp r2,r3
+0020319c  bne 0x002031d8
+0020319e  movs r2,#0x0
+002031a0  add r6,sp,#0x10
+002031a2  str.w r2,[r6,#-0x8]!
+002031a6  ldr r2,[0x002031f0]
+002031a8  ldr r1,[r2,#0x0]
+002031aa  ldr r2,[r5,#0x4]
+002031ac  cbz r1,0x002031c0
+002031ae  ldr r1,[0x002031f4]
+002031b0  cmp r3,r1
+002031b2  beq 0x002031c0
+002031b4  ldr r3,[0x002031f8]
+002031b6  mov r0,r6
+002031b8  movs r1,#0x4
+002031ba  str r3,[sp,#0x8]
+002031bc  blx r2
+002031be  b 0x002031dc
+002031c0  movs r1,#0x4
+002031c2  mov r0,r6
+002031c4  blx r2
+002031c6  ldr r3,[r4,#0x8]
+002031c8  mov r0,r5
+002031ca  blx r3
+002031cc  ldr r3,[r5,#0x4]
+002031ce  ldr r1,[sp,#0xc]
+002031d0  str r0,[sp,#0x8]
+002031d2  mov r0,r6
+002031d4  blx r3
+002031d6  b 0x002031dc
+002031d8  ldr r4,[r4,#0x0]
+002031da  b 0x00203182
+002031dc  ldr r0,[sp,#0x8]
+002031de  add sp,#0x10
+002031e0  pop {r4,r5,r6,pc}
+
+===== FUNC FUN_00202e74 entry=00202e74 body=[[00202e74, 00202f97]] =====
+----- DECOMPILED -----
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+int FUN_00202e74(undefined4 *param_1)
+
+{
+  undefined *puVar1;
+  undefined4 uVar2;
+  undefined4 uVar3;
+  int iVar4;
+  int iVar5;
+  uint uVar6;
+  int iVar7;
+  undefined8 uVar8;
+  int aiStack_c8 [2];
+  undefined1 auStack_c0 [4];
+  undefined4 uStack_bc;
+  undefined4 uStack_b8;
+  undefined4 uStack_b4;
+  undefined4 uStack_b0;
+  undefined4 uStack_ac;
+  undefined1 auStack_88 [4];
+  undefined4 uStack_84;
+  undefined4 uStack_40;
+  undefined4 uStack_3c;
+  undefined4 uStack_38;
+  undefined4 uStack_34;
+  undefined4 uStack_30;
+  undefined4 uStack_28;
+  
+  aiStack_c8[0] = 0;
+  aiStack_c8[1] = 0;
+  iVar4 = func_0x00238244();
+  iVar5 = func_0x00238d30();
+  uVar6 = FUN_00201d68();
+  puVar1 = PTR_s______d__Enter__s_cmd____00202f9c;
+  if (uVar6 < 3) {
+    iVar7 = *_DAT_00202f98;
+    *_DAT_00202f98 = iVar7 + 1;
+    FUN_00209594(puVar1,iVar7,PTR_s_cmd_sram_write_test_00202fa0);
+  }
+  uVar6 = FUN_00201d68();
+  if (uVar6 < 3) {
+    FUN_00209594(PTR_s_sbc_enable___d__feature_enable____00202fa4,iVar4,iVar5);
+  }
+  if ((iVar4 == 0) && (iVar5 != 0)) {
+    (*(code *)param_1[1])(aiStack_c8,4);
+    aiStack_c8[1] = 0x38;
+    (*(code *)*param_1)(auStack_c0,aiStack_c8 + 1);
+    auStack_88[0] = auStack_c0[0];
+    uStack_84 = uStack_bc;
+    uStack_40 = uStack_b8;
+    uStack_3c = uStack_b4;
+    uStack_38 = uStack_b0;
+    uStack_34 = uStack_ac;
+    *_DAT_00202fa8 = 3;
+    uVar6 = FUN_00201d68();
+    if (uVar6 < 3) {
+      FUN_00209594(_DAT_00202fac,auStack_88[0],uStack_84);
+    }
+    uVar8 = FUN_00201d68();
+    if ((uint)uVar8 < 3) {
+      FUN_00209594(PTR_s_base_addr__llx_max_size__llx_00202fb8,(int)((ulonglong)uVar8 >> 0x20),
+                   uStack_40,uStack_3c,uStack_38,uStack_34);
+    }
+    uVar6 = FUN_00201d68();
+    if (uVar6 < 3) {
+      FUN_00209594(PTR_s_cell_usage____d__bin_type____d__00202fbc,uStack_30,uStack_28);
+    }
+    uVar3 = uStack_34;
+    uVar2 = uStack_38;
+    aiStack_c8[0] = func_0x002021a0(auStack_88);
+    (*(code *)param_1[1])(aiStack_c8,4);
+    if (aiStack_c8[0] != 0) {
+      return aiStack_c8[0];
+    }
+    aiStack_c8[0] = func_0x00201cfc(uStack_40,uStack_3c,uVar2,uVar3,auStack_88,0);
+    uVar6 = FUN_00201d68();
+    if (uVar6 < 2) {
+      FUN_00209594(PTR_s_download_data_finished___d_00202fc0,aiStack_c8[0]);
+    }
+  }
+  else {
+    uVar6 = FUN_00201d68();
+    if (uVar6 < 5) {
+      FUN_00209594(_DAT_00202fb0,iVar4,iVar5);
+    }
+    aiStack_c8[0] = _DAT_00202fb4;
+  }
+  (*(code *)param_1[1])(aiStack_c8,4);
+  return aiStack_c8[0];
+}
+
+
+----- LISTING -----
+00202e74  push {r4,r5,r6,lr}
+00202e76  movs r3,#0x0
+00202e78  sub sp,#0xc8
+00202e7a  mov r4,r0
+00202e7c  str r3,[sp,#0x10]
+00202e7e  str r3,[sp,#0x14]
+00202e80  bl 0x00238244
+00202e84  mov r6,r0
+00202e86  bl 0x00238d30
+00202e8a  mov r5,r0
+00202e8c  bl 0x00201d68
+00202e90  cmp r0,#0x2
+00202e92  bhi 0x00202ea4
+00202e94  ldr r3,[0x00202f98]
+00202e96  ldr r0,[0x00202f9c]
+00202e98  ldr r1,[r3,#0x0]
+00202e9a  adds r2,r1,#0x1
+00202e9c  str r2,[r3,#0x0]
+00202e9e  ldr r2,[0x00202fa0]
+00202ea0  bl 0x00209594
+00202ea4  bl 0x00201d68
+00202ea8  cmp r0,#0x2
+00202eaa  bhi 0x00202eb6
+00202eac  ldr r0,[0x00202fa4]
+00202eae  mov r1,r6
+00202eb0  mov r2,r5
+00202eb2  bl 0x00209594
+00202eb6  cbnz r6,0x00202f06
+00202eb8  cbz r5,0x00202f06
+00202eba  ldr r3,[r4,#0x4]
+00202ebc  movs r1,#0x4
+00202ebe  add r0,sp,#0x10
+00202ec0  blx r3
+00202ec2  movs r3,#0x38
+00202ec4  add r1,sp,#0x14
+00202ec6  str r3,[sp,#0x14]
+00202ec8  add r0,sp,#0x18
+00202eca  ldr r3,[r4,#0x0]
+00202ecc  blx r3
+00202ece  ldrb.w r3,[sp,#0x18]
+00202ed2  strb.w r3,[sp,#0x50]
+00202ed6  ldr r3,[sp,#0x1c]
+00202ed8  str r3,[sp,#0x54]
+00202eda  ldrd r2,r3,[sp,#0x20]
+00202ede  strd r2,r3,[sp,#0x98]
+00202ee2  ldrd r2,r3,[sp,#0x28]
+00202ee6  strd r2,r3,[sp,#0xa0]
+00202eea  movs r2,#0x3
+00202eec  ldr r3,[0x00202fa8]
+00202eee  str r2,[r3,#0x0]
+00202ef0  bl 0x00201d68
+00202ef4  cmp r0,#0x2
+00202ef6  bhi 0x00202f1e
+00202ef8  ldrb.w r1,[sp,#0x50]
+00202efc  ldr r2,[sp,#0x54]
+00202efe  ldr r0,[0x00202fac]
+00202f00  bl 0x00209594
+00202f04  b 0x00202f1e
+00202f06  bl 0x00201d68
+00202f0a  cmp r0,#0x4
+00202f0c  bhi 0x00202f18
+00202f0e  ldr r0,[0x00202fb0]
+00202f10  mov r1,r6
+00202f12  mov r2,r5
+00202f14  bl 0x00209594
+00202f18  ldr r3,[0x00202fb4]
+00202f1a  str r3,[sp,#0x10]
+00202f1c  b 0x00202f8a
+00202f1e  bl 0x00201d68
+00202f22  cmp r0,#0x2
+00202f24  bhi 0x00202f38
+00202f26  ldrd r2,r3,[sp,#0xa0]
+00202f2a  ldr r0,[0x00202fb8]
+00202f2c  strd r2,r3,[sp,#0x0]
+00202f30  ldrd r2,r3,[sp,#0x98]
+00202f34  bl 0x00209594
+00202f38  bl 0x00201d68
+00202f3c  cmp r0,#0x2
+00202f3e  bhi 0x00202f4a
+00202f40  ldr r0,[0x00202fbc]
+00202f42  ldr r1,[sp,#0xa8]
+00202f44  ldr r2,[sp,#0xb0]
+00202f46  bl 0x00209594
+00202f4a  ldrd r2,r3,[sp,#0xa0]
+00202f4e  add r5,sp,#0x50
+00202f50  mov r0,r5
+00202f52  strd r2,r3,[sp,#0x8]
+00202f56  bl 0x002021a0
+00202f5a  ldr r6,[r4,#0x4]
+00202f5c  movs r1,#0x4
+00202f5e  str r0,[sp,#0x10]
+00202f60  add r0,sp,#0x10
+00202f62  blx r6
+00202f64  ldr r0,[sp,#0x10]
+00202f66  ldrd r2,r3,[sp,#0x8]
+00202f6a  cbnz r0,0x00202f94
+00202f6c  str r0,[sp,#0x4]
+00202f6e  str r5,[sp,#0x0]
+00202f70  ldrd r0,r1,[sp,#0x98]
+00202f74  bl 0x00201cfc
+00202f78  str r0,[sp,#0x10]
+00202f7a  bl 0x00201d68
+00202f7e  cmp r0,#0x1
+00202f80  bhi 0x00202f8a
+00202f82  ldr r0,[0x00202fc0]
+00202f84  ldr r1,[sp,#0x10]
+00202f86  bl 0x00209594
+00202f8a  ldr r3,[r4,#0x4]
+00202f8c  add r0,sp,#0x10
+00202f8e  movs r1,#0x4
+00202f90  blx r3
+00202f92  ldr r0,[sp,#0x10]
+00202f94  add sp,#0xc8
+00202f96  pop {r4,r5,r6,pc}
+
+===== FUNC FUN_002029cc entry=002029cc body=[[002029cc, 00202a15]] =====
+----- DECOMPILED -----
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+undefined4 FUN_002029cc(undefined4 *param_1,undefined4 param_2)
+
+{
+  undefined4 uVar1;
+  uint uVar2;
+  int iVar3;
+  undefined4 uStack_10;
+  undefined4 uStack_c;
+  
+  uStack_10 = 4;
+  uStack_c = param_2;
+  uVar2 = FUN_00201d68();
+  uVar1 = _DAT_00202a1c;
+  if (uVar2 < 3) {
+    iVar3 = *_DAT_00202a18;
+    *_DAT_00202a18 = iVar3 + 1;
+    FUN_00209594(uVar1,iVar3,_DAT_00202a20);
+  }
+  (*(code *)*param_1)(&uStack_c,&uStack_10);
+  *(undefined4 *)(_DAT_00202a24 + 0x24) = uStack_c;
+  (**(code **)(_DAT_00202a28 + 0x10))();
+  uVar2 = FUN_00201d68();
+  if (uVar2 < 3) {
+    FUN_00209594(_DAT_00202a2c,uStack_c);
+  }
+  return 0;
+}
+
+
+----- LISTING -----
+002029cc  push {r0,r1,r4,lr}
+002029ce  movs r3,#0x4
+002029d0  mov r4,r0
+002029d2  str r3,[sp,#0x0]
+002029d4  bl 0x00201d68
+002029d8  cmp r0,#0x2
+002029da  bhi 0x002029ec
+002029dc  ldr r3,[0x00202a18]
+002029de  ldr r0,[0x00202a1c]
+002029e0  ldr r1,[r3,#0x0]
+002029e2  adds r2,r1,#0x1
+002029e4  str r2,[r3,#0x0]
+002029e6  ldr r2,[0x00202a20]
+002029e8  bl 0x00209594
+002029ec  mov r1,sp
+002029ee  ldr r3,[r4,#0x0]
+002029f0  add r0,sp,#0x4
+002029f2  blx r3
+002029f4  ldr r0,[sp,#0x4]
+002029f6  ldr r3,[0x00202a24]
+002029f8  str r0,[r3,#0x24]
+002029fa  ldr r3,[0x00202a28]
+002029fc  ldr r3,[r3,#0x10]
+002029fe  blx r3
+00202a00  bl 0x00201d68
+00202a04  cmp r0,#0x2
+00202a06  bhi 0x00202a10
+00202a08  ldr r0,[0x00202a2c]
+00202a0a  ldr r1,[sp,#0x4]
+00202a0c  bl 0x00209594
+00202a10  movs r0,#0x0
+00202a12  add sp,#0x8
+00202a14  pop {r4,pc}
+
+===== FUNC FUN_00202c7c entry=00202c7c body=[[00202c7c, 00202cc9]] =====
+----- DECOMPILED -----
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+undefined4 FUN_00202c7c(int param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4)
+
+{
+  int *piVar1;
+  uint uVar2;
+  undefined4 uVar3;
+  int iVar4;
+  undefined *puVar5;
+  
+  uVar2 = FUN_00201d68();
+  uVar3 = _DAT_00202cd0;
+  piVar1 = _DAT_00202ccc;
+  if (uVar2 < 3) {
+    iVar4 = *_DAT_00202ccc;
+    *_DAT_00202ccc = iVar4 + 1;
+    FUN_00209594(uVar3,iVar4,_DAT_00202cd4,piVar1,param_4);
+  }
+  puVar5 = PTR_s_preloader_00202cdc;
+  if ((*(uint *)(_DAT_00202cd8 + 8) & 2) == 0) {
+    puVar5 = PTR_DAT_00202ce0;
+  }
+  uVar2 = FUN_00201d68();
+  if (uVar2 < 3) {
+    FUN_00209594(PTR_s_it_is__s_mode_00202ce4,puVar5);
+  }
+  uVar3 = FUN_00209c6c(puVar5);
+  (**(code **)(param_1 + 4))(puVar5,uVar3);
+  return 0;
+}
+
+
+----- LISTING -----
+00202c7c  push {r3,r4,r5,lr}
+00202c7e  mov r5,r0
+00202c80  bl 0x00201d68
+00202c84  cmp r0,#0x2
+00202c86  bhi 0x00202c98
+00202c88  ldr r3,[0x00202ccc]
+00202c8a  ldr r0,[0x00202cd0]
+00202c8c  ldr r1,[r3,#0x0]
+00202c8e  adds r2,r1,#0x1
+00202c90  str r2,[r3,#0x0]
+00202c92  ldr r2,[0x00202cd4]
+00202c94  bl 0x00209594
+00202c98  ldr r3,[0x00202cd8]
+00202c9a  ldr r4,[0x00202cdc]
+00202c9c  ldr r3,[r3,#0x8]
+00202c9e  tst r3,#0x2
+00202ca2  ldr r3,[0x00202ce0]
+00202ca4  it eq
+00202ca6  mov.eq r4,r3
+00202ca8  bl 0x00201d68
+00202cac  cmp r0,#0x2
+00202cae  bhi 0x00202cb8
+00202cb0  ldr r0,[0x00202ce4]
+00202cb2  mov r1,r4
+00202cb4  bl 0x00209594
+00202cb8  mov r0,r4
+00202cba  bl 0x00209c6c
+00202cbe  ldr r3,[r5,#0x4]
+00202cc0  mov r1,r0
+00202cc2  mov r0,r4
+00202cc4  blx r3
+00202cc6  movs r0,#0x0
+00202cc8  pop {r3,r4,r5,pc}
+
+===== FUNC FUN_00202b54 entry=00202b54 body=[[00202b54, 00202bc7]] =====
+----- DECOMPILED -----
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+undefined4 FUN_00202b54(int param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4)
+
+{
+  int *piVar1;
+  undefined4 uVar2;
+  uint uVar3;
+  int iVar4;
+  undefined8 uVar5;
+  
+  uVar3 = FUN_00201d68();
+  uVar2 = _DAT_00202bcc;
+  piVar1 = _DAT_00202bc8;
+  if (uVar3 < 3) {
+    iVar4 = *_DAT_00202bc8;
+    *_DAT_00202bc8 = iVar4 + 1;
+    FUN_00209594(uVar2,iVar4,_DAT_00202bd0,piVar1,param_4);
+  }
+  piVar1 = _DAT_00202bd4;
+  (**(code **)(param_1 + 4))(_DAT_00202bd4,0x68);
+  if (*piVar1 != 0) {
+    uVar3 = FUN_00201d68();
+    if (uVar3 < 3) {
+      FUN_00209594(PTR_s_emmc_type__d_00202bd8,*piVar1);
+    }
+    uVar5 = FUN_00201d68();
+    if ((uint)uVar5 < 3) {
+      FUN_00209594(PTR_s_boot1_size__llx_00202bdc,(int)((ulonglong)uVar5 >> 0x20),piVar1[2],
+                   piVar1[3]);
+    }
+    uVar5 = FUN_00201d68();
+    if ((uint)uVar5 < 3) {
+      FUN_00209594(PTR_s_boot2_size__llx_00202be0,(int)((ulonglong)uVar5 >> 0x20),piVar1[4],
+                   piVar1[5]);
+    }
+    uVar5 = FUN_00201d68();
+    if ((uint)uVar5 < 3) {
+      FUN_00209594(PTR_s_user_size__llx_00202be4,(int)((ulonglong)uVar5 >> 0x20),piVar1[0x10],
+                   piVar1[0x11]);
+    }
+  }
+  return 0;
+}
+
+
+----- LISTING -----
+00202b54  push {r3,r4,r5,lr}
+00202b56  mov r5,r0
+00202b58  bl 0x00201d68
+00202b5c  cmp r0,#0x2
+00202b5e  bhi 0x00202b70
+00202b60  ldr r3,[0x00202bc8]
+00202b62  ldr r0,[0x00202bcc]
+00202b64  ldr r1,[r3,#0x0]
+00202b66  adds r2,r1,#0x1
+00202b68  str r2,[r3,#0x0]
+00202b6a  ldr r2,[0x00202bd0]
+00202b6c  bl 0x00209594
+00202b70  ldr r4,[0x00202bd4]
+00202b72  movs r1,#0x68
+00202b74  ldr r3,[r5,#0x4]
+00202b76  mov r0,r4
+00202b78  blx r3
+00202b7a  ldr r3,[r4,#0x0]
+00202b7c  cbz r3,0x00202bc4
+00202b7e  bl 0x00201d68
+00202b82  cmp r0,#0x2
+00202b84  bhi 0x00202b8e
+00202b86  ldr r0,[0x00202bd8]
+00202b88  ldr r1,[r4,#0x0]
+00202b8a  bl 0x00209594
+00202b8e  bl 0x00201d68
+00202b92  cmp r0,#0x2
+00202b94  bhi 0x00202ba0
+00202b96  ldr r0,[0x00202bdc]
+00202b98  ldr r2,[r4,#0x8]
+00202b9a  ldr r3,[r4,#0xc]
+00202b9c  bl 0x00209594
+00202ba0  bl 0x00201d68
+00202ba4  cmp r0,#0x2
+00202ba6  bhi 0x00202bb2
+00202ba8  ldr r0,[0x00202be0]
+00202baa  ldr r2,[r4,#0x10]
+00202bac  ldr r3,[r4,#0x14]
+00202bae  bl 0x00209594
+00202bb2  bl 0x00201d68
+00202bb6  cmp r0,#0x2
+00202bb8  bhi 0x00202bc4
+00202bba  ldr r0,[0x00202be4]
+00202bbc  ldr r2,[r4,#0x40]
+00202bbe  ldr r3,[r4,#0x44]
+00202bc0  bl 0x00209594
+00202bc4  movs r0,#0x0
+00202bc6  pop {r3,r4,r5,pc}
+
+===== FUNC FUN_00202ad8 entry=00202ad8 body=[[00202ad8, 00202b3b]] =====
+----- DECOMPILED -----
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+undefined4 FUN_00202ad8(int param_1,undefined4 param_2,undefined4 param_3)
+
+{
+  int *piVar1;
+  undefined4 uVar2;
+  undefined4 *puVar3;
+  uint uVar4;
+  int iVar5;
+  int iVar6;
+  
+  iVar6 = param_1;
+  uVar4 = FUN_00201d68();
+  uVar2 = _DAT_00202b40;
+  piVar1 = _DAT_00202b3c;
+  if (uVar4 < 3) {
+    iVar5 = *_DAT_00202b3c;
+    *_DAT_00202b3c = iVar5 + 1;
+    FUN_00209594(uVar2,iVar5,_DAT_00202b44,piVar1,iVar6,param_2,param_3);
+  }
+  puVar3 = _DAT_00202b48;
+  (**(code **)(param_1 + 4))(_DAT_00202b48,0x30);
+  uVar4 = FUN_00201d68();
+  if (uVar4 < 3) {
+    FUN_00209594(_DAT_00202b4c,*puVar3,puVar3[2],puVar3[3],puVar3[4],puVar3[5],param_3);
+  }
+  uVar4 = FUN_00201d68();
+  if (uVar4 < 3) {
+    FUN_00209594(_DAT_00202b50,puVar3[6],puVar3[8],puVar3[9],puVar3[10],puVar3[0xb]);
+  }
+  return 0;
+}
+
+
+----- LISTING -----
+00202ad8  push {r0,r1,r2,r4,r5,lr}
+00202ada  mov r5,r0
+00202adc  bl 0x00201d68
+00202ae0  cmp r0,#0x2
+00202ae2  bhi 0x00202af4
+00202ae4  ldr r3,[0x00202b3c]
+00202ae6  ldr r0,[0x00202b40]
+00202ae8  ldr r1,[r3,#0x0]
+00202aea  adds r2,r1,#0x1
+00202aec  str r2,[r3,#0x0]
+00202aee  ldr r2,[0x00202b44]
+00202af0  bl 0x00209594
+00202af4  ldr r4,[0x00202b48]
+00202af6  movs r1,#0x30
+00202af8  ldr r3,[r5,#0x4]
+00202afa  mov r0,r4
+00202afc  blx r3
+00202afe  bl 0x00201d68
+00202b02  cmp r0,#0x2
+00202b04  bhi 0x00202b1a
+00202b06  ldrd r2,r3,[r4,#0x10]
+00202b0a  ldr r0,[0x00202b4c]
+00202b0c  ldr r1,[r4,#0x0]
+00202b0e  strd r2,r3,[sp,#0x0]
+00202b12  ldrd r2,r3,[r4,#0x8]
+00202b16  bl 0x00209594
+00202b1a  bl 0x00201d68
+00202b1e  cmp r0,#0x2
+00202b20  bhi 0x00202b36
+00202b22  ldrd r0,r1,[r4,#0x28]
+00202b26  ldrd r2,r3,[r4,#0x20]
+00202b2a  strd r0,r1,[sp,#0x0]
+00202b2e  ldr r0,[0x00202b50]
+00202b30  ldr r1,[r4,#0x18]
+00202b32  bl 0x00209594
+00202b36  movs r0,#0x0
+00202b38  add sp,#0xc
+00202b3a  pop {r4,r5,pc}
+

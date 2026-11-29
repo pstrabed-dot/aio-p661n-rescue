@@ -1,0 +1,233 @@
+===== FUNC FUN_4000729c entry=4000729c body=[[4000729c, 40007315]] =====
+----- DECOMPILED -----
+
+undefined4 FUN_4000729c(undefined4 param_1,uint *param_2,undefined4 param_3,undefined4 param_4)
+
+{
+  int iVar1;
+  int iVar2;
+  undefined4 uVar3;
+  int local_80 [2];
+  uint local_78;
+  undefined4 uStack_20;
+  
+  iVar1 = DAT_40007318;
+  uStack_20 = param_4;
+  if (*(int *)(DAT_40007318 + 8) << 0x1e < 0) {
+    FUN_40007270();
+  }
+  iVar2 = DAT_4000731c;
+  (**(code **)(DAT_4000731c + 8))(local_80,0xc);
+  if (local_80[0] == DAT_40007320) {
+    if (*param_2 < local_78) {
+      if (*(int *)(iVar1 + 8) << 0x1e < 0) {
+        FUN_40007288();
+      }
+      uVar3 = DAT_40007328;
+    }
+    else {
+      *param_2 = local_78;
+      (**(code **)(iVar2 + 8))(param_1);
+      uVar3 = 0;
+      if ((*(uint *)(iVar1 + 8) & 2) != 0) {
+        FUN_40007288();
+        uVar3 = 0;
+      }
+    }
+  }
+  else {
+    if (*(int *)(iVar1 + 8) << 0x1e < 0) {
+      FUN_40007288();
+    }
+    uVar3 = DAT_40007324;
+  }
+  return uVar3;
+}
+
+
+----- LISTING -----
+4000729c  push {r3,r4,r5,r6,r7,r8,r9,lr}
+400072a0  mov r9,r1
+400072a2  ldr r4,[0x40007318]
+400072a4  add r7,sp,#0x0
+400072a6  sub sp,#0x80
+400072a8  mov r8,r0
+400072aa  add.w r5,sp,#0x3f
+400072ae  ldr r3,[r4,#0x8]
+400072b0  bic r5,r5,#0x3f
+400072b4  lsls r1,r3,#0x1e
+400072b6  bpl 0x400072bc
+400072b8  bl 0x40007270
+400072bc  ldr r6,[0x4000731c]
+400072be  mov r0,r5
+400072c0  movs r1,#0xc
+400072c2  ldr r3,[r6,#0x8]
+400072c4  blx r3
+400072c6  ldr r2,[r5,#0x0]
+400072c8  ldr r3,[0x40007320]
+400072ca  cmp r2,r3
+400072cc  beq 0x400072da
+400072ce  ldr r3,[r4,#0x8]
+400072d0  lsls r2,r3,#0x1e
+400072d2  bpl 0x4000730a
+400072d4  bl 0x40007288
+400072d8  b 0x4000730a
+400072da  ldr r1,[r5,#0x8]
+400072dc  ldr.w r3,[r9,#0x0]
+400072e0  cmp r3,r1
+400072e2  bcs 0x400072f0
+400072e4  ldr r3,[r4,#0x8]
+400072e6  lsls r3,r3,#0x1e
+400072e8  bpl 0x4000730e
+400072ea  bl 0x40007288
+400072ee  b 0x4000730e
+400072f0  str.w r1,[r9,#0x0]
+400072f4  mov r0,r8
+400072f6  ldr r3,[r6,#0x8]
+400072f8  blx r3
+400072fa  ldr r0,[r4,#0x8]
+400072fc  ands r0,r0,#0x2
+40007300  beq 0x40007310
+40007302  bl 0x40007288
+40007306  movs r0,#0x0
+40007308  b 0x40007310
+4000730a  ldr r0,[0x40007324]
+4000730c  b 0x40007310
+4000730e  ldr r0,[0x40007328]
+40007310  mov sp,r7
+40007312  pop.w {r3,r4,r5,r6,r7,r8,r9,pc}
+
+===== FUNC FUN_4000732c entry=4000732c body=[[4000732c, 4000736f]] =====
+----- DECOMPILED -----
+
+undefined4 FUN_4000732c(undefined4 param_1,undefined4 param_2)
+
+{
+  int iVar1;
+  int iVar2;
+  undefined4 local_24;
+  undefined4 local_20;
+  undefined4 local_1c;
+  
+  iVar1 = DAT_40007374;
+  local_24 = DAT_40007370;
+  local_20 = 1;
+  local_1c = param_2;
+  if ((*(uint *)(DAT_40007374 + 8) & 2) != 0) {
+    FUN_40007270();
+  }
+  iVar2 = DAT_40007378;
+  (**(code **)(DAT_40007378 + 0xc))(&local_24,0xc);
+  (**(code **)(iVar2 + 0xc))(param_1,param_2);
+  if (*(int *)(iVar1 + 8) << 0x1e < 0) {
+    FUN_40007288();
+  }
+  return 0;
+}
+
+
+----- LISTING -----
+4000732c  ldr r3,[0x40007370]
+4000732e  push {r4,r5,r6,r7,lr}
+40007330  sub sp,#0x14
+40007332  mov r7,r0
+40007334  mov r5,r1
+40007336  str r3,[sp,#0x4]
+40007338  movs r3,#0x1
+4000733a  str r3,[sp,#0x8]
+4000733c  ldr r3,[0x40007374]
+4000733e  str r1,[sp,#0xc]
+40007340  ldr r2,[r3,#0x8]
+40007342  mov r4,r3
+40007344  tst r2,#0x2
+40007348  beq 0x4000734e
+4000734a  bl 0x40007270
+4000734e  ldr r6,[0x40007378]
+40007350  movs r1,#0xc
+40007352  add r0,sp,#0x4
+40007354  ldr r3,[r6,#0xc]
+40007356  blx r3
+40007358  ldr r3,[r6,#0xc]
+4000735a  mov r0,r7
+4000735c  mov r1,r5
+4000735e  blx r3
+40007360  ldr r3,[r4,#0x8]
+40007362  lsls r3,r3,#0x1e
+40007364  bpl 0x4000736a
+40007366  bl 0x40007288
+4000736a  movs r0,#0x0
+4000736c  add sp,#0x14
+4000736e  pop {r4,r5,r6,r7,pc}
+
+===== FUNC FUN_4000737c entry=4000737c body=[[4000737c, 400073ab]] =====
+----- DECOMPILED -----
+
+undefined4 FUN_4000737c(undefined4 param_1,int param_2)
+
+{
+  int iVar1;
+  undefined4 local_20;
+  undefined4 uStack_1c;
+  int local_18;
+  undefined4 local_14;
+  
+  iVar1 = DAT_400073b0;
+  local_20 = DAT_400073ac;
+  uStack_1c = 2;
+  local_18 = param_2 + 4;
+  local_14 = 1;
+  if (*(code **)(DAT_400073b0 + 0x10) != (code *)0x0) {
+    (**(code **)(DAT_400073b0 + 0x10))(&local_20,0x10);
+    (**(code **)(iVar1 + 0x10))(param_1,param_2);
+  }
+  return 0;
+}
+
+
+----- LISTING -----
+4000737c  push {r0,r1,r2,r3,r4,r5,r6,lr}
+4000737e  movs r3,#0x2
+40007380  ldr r2,[0x400073ac]
+40007382  mov r6,r0
+40007384  mov r4,r1
+40007386  ldr r5,[0x400073b0]
+40007388  stm sp,{r2,r3}
+4000738c  adds r3,r1,#0x4
+4000738e  str r3,[sp,#0x8]
+40007390  movs r3,#0x1
+40007392  str r3,[sp,#0xc]
+40007394  ldr r3,[r5,#0x10]
+40007396  cbz r3,0x400073a6
+40007398  movs r1,#0x10
+4000739a  mov r0,sp
+4000739c  blx r3
+4000739e  ldr r3,[r5,#0x10]
+400073a0  mov r0,r6
+400073a2  mov r1,r4
+400073a4  blx r3
+400073a6  movs r0,#0x0
+400073a8  add sp,#0x10
+400073aa  pop {r4,r5,r6,pc}
+
+===== FUNC FUN_400073b4 entry=400073b4 body=[[400073b4, 400073c1]] =====
+----- DECOMPILED -----
+
+undefined4 FUN_400073b4(void)
+
+{
+  if (*(code **)(DAT_400073c4 + 0x14) != (code *)0x0) {
+    (**(code **)(DAT_400073c4 + 0x14))();
+  }
+  return 0;
+}
+
+
+----- LISTING -----
+400073b4  push {r3,lr}
+400073b6  ldr r3,[0x400073c4]
+400073b8  ldr r3,[r3,#0x14]
+400073ba  cbz r3,0x400073be
+400073bc  blx r3
+400073be  movs r0,#0x0
+400073c0  pop {r3,pc}
+

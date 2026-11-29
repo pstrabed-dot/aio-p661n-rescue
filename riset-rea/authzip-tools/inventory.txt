@@ -1,0 +1,44 @@
+=== MTKAUTHBYPASS_V26.zip entries: 10
+           0  MTK AUTH BYPASS V26/
+           0  MTK AUTH BYPASS V26/.github/
+          39  MTK AUTH BYPASS V26/.github/FUNDING.yml
+         207  MTK AUTH BYPASS V26/.gitignore
+       35134  MTK AUTH BYPASS V26/LICENSE
+       32763  MTK AUTH BYPASS V26/LICENSE.txt
+    46386688  MTK AUTH BYPASS V26/MTKAuthBypassToolV26.exe
+     1273168  MTK AUTH BYPASS V26/NEWS.txt
+       11271  MTK AUTH BYPASS V26/README.md
+          78  MTK AUTH BYPASS V26/requirements.txt
+=== SP_Flash_Tool_Modified_With_Auth_Bypass.zip entries: 32
+           0  SP_Flash_Tool_Modified_Version_With_Auth_Bypass/
+     1209344  SP_Flash_Tool_Modified_Version_With_Auth_Bypass/assistant.exe
+         639  SP_Flash_Tool_Modified_Version_With_Auth_Bypass/BromAdapterTool.ini
+       29401  SP_Flash_Tool_Modified_Version_With_Auth_Bypass/console_mode.xsd
+         777  SP_Flash_Tool_Modified_Version_With_Auth_Bypass/CustPT.ini
+    18207900  SP_Flash_Tool_Modified_Version_With_Auth_Bypass/DA_PL.bin
+    18207900  SP_Flash_Tool_Modified_Version_With_Auth_Bypass/DA_PL_CRYPTO20.bin
+     2194648  SP_Flash_Tool_Modified_Version_With_Auth_Bypass/DA_SWSEC.bin
+     2194648  SP_Flash_Tool_Modified_Version_With_Auth_Bypass/DA_SWSEC_CRYPTO20.bin
+        1115  SP_Flash_Tool_Modified_Version_With_Auth_Bypass/dl_without_scatter.xml
+          73  SP_Flash_Tool_Modified_Version_With_Auth_Bypass/download_scene.ini
+     1494016  SP_Flash_Tool_Modified_Version_With_Auth_Bypass/FlashToolLib.dll
+     2978304  SP_Flash_Tool_Modified_Version_With_Auth_Bypass/FlashToolLib.v1.dll
+     5044736  SP_Flash_Tool_Modified_Version_With_Auth_Bypass/FlashtoollibEx.dll
+    22517760  SP_Flash_Tool_Modified_Version_With_Auth_Bypass/flash_tool.exe
+         543  SP_Flash_Tool_Modified_Version_With_Auth_Bypass/history.ini
+        2685  SP_Flash_Tool_Modified_Version_With_Auth_Bypass/key.ini
+           0  SP_Flash_Tool_Modified_Version_With_Auth_Bypass/Log/
+         846  SP_Flash_Tool_Modified_Version_With_Auth_Bypass/Log/ADPT_20240119-193428_0.log
+        5271  SP_Flash_Tool_Modified_Version_With_Auth_Bypass/Log/GLB_20240119-193428_0.log
+      568832  SP_Flash_Tool_Modified_Version_With_Auth_Bypass/msvcp90.dll
+      655872  SP_Flash_Tool_Modified_Version_With_Auth_Bypass/msvcr90.dll
+    18273732  SP_Flash_Tool_Modified_Version_With_Auth_Bypass/MTK_AllInOne_DA.bin
+         753  SP_Flash_Tool_Modified_Version_With_Auth_Bypass/option.ini
+      266752  SP_Flash_Tool_Modified_Version_With_Auth_Bypass/phonon4.dll
+       31913  SP_Flash_Tool_Modified_Version_With_Auth_Bypass/platform.xml
+        1330  SP_Flash_Tool_Modified_Version_With_Auth_Bypass/rb_without_scatter.xml
+        3792  SP_Flash_Tool_Modified_Version_With_Auth_Bypass/readback_ui_bak.xsd
+          74  SP_Flash_Tool_Modified_Version_With_Auth_Bypass/registry.ini
+       24576  SP_Flash_Tool_Modified_Version_With_Auth_Bypass/SLA_Challenge.dll
+       48679  SP_Flash_Tool_Modified_Version_With_Auth_Bypass/storage_setting.xml
+         502  SP_Flash_Tool_Modified_Version_With_Auth_Bypass/usb_setting.xml

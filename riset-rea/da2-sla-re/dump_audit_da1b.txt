@@ -1,0 +1,114 @@
+===== FUNC FUN_002026b4 entry=002026b4 body=[[002026b4, 002026d3]] =====
+----- DECOMPILED -----
+
+/* WARNING: Control flow encountered bad instruction data */
+
+void FUN_002026b4(void)
+
+{
+  undefined4 extraout_r1;
+  undefined4 unaff_r6;
+  int unaff_r7;
+  undefined4 unaff_r10;
+  undefined4 unaff_r11;
+  undefined1 in_NG;
+  undefined1 in_ZR;
+  bool in_CY;
+  char in_OV;
+  undefined4 in_cr9;
+  
+  if (in_CY) {
+    unaff_r11 = 0x51f;
+  }
+  func_0x016c06c6();
+  if ((bool)in_ZR || in_NG != in_OV) {
+    *(BADSPACEBASE **)unaff_r7 = register0x00000054;
+    *(undefined4 *)(unaff_r7 + -4) = unaff_r11;
+    *(undefined4 *)(unaff_r7 + -8) = extraout_r1;
+  }
+  if (!(bool)in_ZR) {
+    coprocessor_moveto2(8,1,unaff_r6,unaff_r10,in_cr9);
+  }
+  if ((bool)in_NG) {
+                    /* WARNING: Bad instruction - Truncating control flow here */
+    halt_baddata();
+  }
+                    /* WARNING: Bad instruction - Truncating control flow here */
+  halt_baddata();
+}
+
+
+----- LISTING -----
+002026b4  movwcs r11,#0x51f
+002026b8  movwcs r9,#0x4301
+002026bc  movwls r4,#0x3604
+002026c0  blx 0x016c06c6
+002026c4  stmdale r7,{r1,r11,sp}
+002026c8  ldmdami r8,{r0,r1,r2,r4,r8,r9,r11,lr}
+002026cc  mcrrne p8,0x1,r6,r10,cr9
+002026d0  bmi 0x007da740
+
+===== FUNC FUN_002033ec entry=002033ec body=[[002033ec, 0020341b]] =====
+----- DECOMPILED -----
+
+undefined4 FUN_002033ec(undefined4 param_1,int param_2)
+
+{
+  int iVar1;
+  undefined4 local_20;
+  undefined4 uStack_1c;
+  int local_18;
+  undefined4 local_14;
+  
+  iVar1 = DAT_00203420;
+  local_20 = DAT_0020341c;
+  uStack_1c = 2;
+  local_18 = param_2 + 4;
+  local_14 = 1;
+  if (*(code **)(DAT_00203420 + 0x10) != (code *)0x0) {
+    (**(code **)(DAT_00203420 + 0x10))(&local_20,0x10);
+    (**(code **)(iVar1 + 0x10))(param_1,param_2);
+  }
+  return 0;
+}
+
+
+----- LISTING -----
+002033ec  push {r0,r1,r2,r3,r4,r5,r6,lr}
+002033ee  movs r3,#0x2
+002033f0  ldr r2,[0x0020341c]
+002033f2  mov r6,r0
+002033f4  mov r4,r1
+002033f6  ldr r5,[0x00203420]
+002033f8  stm sp,{r2,r3}
+002033fc  adds r3,r1,#0x4
+002033fe  str r3,[sp,#0x8]
+00203400  movs r3,#0x1
+00203402  str r3,[sp,#0xc]
+00203404  ldr r3,[r5,#0x10]
+00203406  cbz r3,0x00203416
+00203408  movs r1,#0x10
+0020340a  mov r0,sp
+0020340c  blx r3
+0020340e  ldr r3,[r5,#0x10]
+00203410  mov r0,r6
+00203412  mov r1,r4
+00203414  blx r3
+00203416  movs r0,#0x0
+00203418  add sp,#0x10
+0020341a  pop {r4,r5,r6,pc}
+
+===== FUNC FUN_00203380 entry=00203380 body=[[00203380, 00203385]] =====
+----- DECOMPILED -----
+
+void FUN_00203380(void)
+
+{
+  return;
+}
+
+
+----- LISTING -----
+00203380  mov sp,r7
+00203382  pop.w {r3,r4,r5,r6,r7,r8,r9,pc}
+

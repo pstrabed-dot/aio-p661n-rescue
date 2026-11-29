@@ -1,0 +1,140 @@
+===== FUNC FUN_40042c18 entry=40042c18 body=[[40042c18, 40042c51]] =====
+----- DECOMPILED -----
+
+undefined4 FUN_40042c18(int param_1,undefined2 param_2,undefined2 param_3)
+
+{
+  undefined2 *puVar1;
+  int iVar2;
+  int iVar3;
+  
+  puVar1 = DAT_40042c54;
+  if (param_1 == 0) {
+    *DAT_40042c54 = 0;
+    puVar1[1] = 0;
+    FUN_400422e8();
+  }
+  else {
+    iVar2 = 0x19;
+    *DAT_40042c54 = param_2;
+    puVar1[1] = param_3;
+    do {
+      iVar3 = 10000;
+      do {
+        FUN_400419f8();
+        iVar3 = iVar3 + -1;
+      } while (iVar3 != 0);
+      iVar2 = iVar2 + -1;
+    } while (iVar2 != 0);
+    FUN_400426e4(1,1);
+    *DAT_40042c58 = 0;
+    FUN_40041428();
+  }
+  return 0;
+}
+
+
+----- LISTING -----
+40042c18  push {r3,r4,r5,lr}
+40042c1a  ldr r3,[0x40042c54]
+40042c1c  cbz r0,0x40042c46
+40042c1e  movs r4,#0x19
+40042c20  strh r1,[r3,#0x0]
+40042c22  strh r2,[r3,#0x2]
+40042c24  movw r5,#0x2710
+40042c28  bl 0x400419f8
+40042c2c  subs r5,#0x1
+40042c2e  bne 0x40042c28
+40042c30  subs r4,#0x1
+40042c32  bne 0x40042c24
+40042c34  movs r0,#0x1
+40042c36  mov r1,r0
+40042c38  bl 0x400426e4
+40042c3c  ldr r3,[0x40042c58]
+40042c3e  str r4,[r3,#0x0]
+40042c40  bl 0x40041428
+40042c44  b 0x40042c4e
+40042c46  strh r0,[r3,#0x0]
+40042c48  strh r0,[r3,#0x2]
+40042c4a  bl 0x400422e8
+40042c4e  movs r0,#0x0
+40042c50  pop {r3,r4,r5,pc}
+
+===== FUNC FUN_40041428 entry=40041428 body=[[40041428, 4004147f]] =====
+----- DECOMPILED -----
+
+void FUN_40041428(void)
+
+{
+  int *piVar1;
+  undefined1 *puVar2;
+  int iVar3;
+  int iVar4;
+  uint uVar5;
+  uint uVar6;
+  
+  piVar1 = DAT_40041480;
+  if (*DAT_40041480 != 1) {
+    FUN_400413ec();
+    iVar3 = 1;
+    do {
+      FUN_40040fd0(iVar3);
+      iVar4 = iVar3 + 1;
+      FUN_40041324(iVar3,0);
+      iVar3 = iVar4;
+    } while (iVar4 != 5);
+    uVar5 = 1;
+    do {
+      puVar2 = DAT_40041484;
+      *DAT_40041484 = (char)uVar5;
+      *(undefined2 *)(puVar2 + 8) = 0x2000;
+      uVar6 = uVar5 + 1;
+      *DAT_40041488 = *DAT_40041488 & ~(ushort)(1 << (uVar5 & 0xff));
+      FUN_400413a0(uVar5,0);
+      uVar5 = uVar6;
+    } while (uVar6 != 5);
+    *piVar1 = 1;
+  }
+  return;
+}
+
+
+----- LISTING -----
+40041428  ldr r3,[0x40041480]
+4004142a  push {r4,r5,r6,lr}
+4004142c  mov r6,r3
+4004142e  ldr r2,[r3,#0x0]
+40041430  cmp r2,#0x1
+40041432  beq 0x4004147e
+40041434  movs r4,#0x1
+40041436  bl 0x400413ec
+4004143a  mov r0,r4
+4004143c  bl 0x40040fd0
+40041440  mov r0,r4
+40041442  movs r1,#0x0
+40041444  adds r4,#0x1
+40041446  bl 0x40041324
+4004144a  cmp r4,#0x5
+4004144c  bne 0x4004143a
+4004144e  movs r4,#0x1
+40041450  ldr r3,[0x40041484]
+40041452  uxtb r2,r4
+40041454  movs r5,#0x1
+40041456  lsl.w r1,r5,r4
+4004145a  mov r0,r4
+4004145c  strb r2,[r3,#0x0]
+4004145e  mov.w r2,#0x2000
+40041462  strh r2,[r3,#0x8]
+40041464  add r4,r5
+40041466  ldr r2,[0x40041488]
+40041468  ldrh r3,[r2,#0x0]
+4004146a  uxth r3,r3
+4004146c  bic.w r3,r3,r1
+40041470  movs r1,#0x0
+40041472  strh r3,[r2,#0x0]
+40041474  bl 0x400413a0
+40041478  cmp r4,#0x5
+4004147a  bne 0x40041450
+4004147c  str r5,[r6,#0x0]
+4004147e  pop {r4,r5,r6,pc}
+

@@ -1,0 +1,358 @@
+===== FUNC FUN_4004a930 entry=4004a930 body=[[4004a930, 4004a95f]] =====
+----- DECOMPILED -----
+
+undefined4 FUN_4004a930(void)
+
+{
+  uint uVar1;
+  undefined1 auStack_108 [260];
+  
+  FUN_40010c5c(auStack_108,DAT_4004a960,0x100);
+  FUN_40045f88(auStack_108,0x100);
+  uVar1 = FUN_40003d5c();
+  if (uVar1 < 3) {
+    FUN_40010e00(DAT_4004a964);
+  }
+  return 0;
+}
+
+
+----- LISTING -----
+4004a930  push {lr}
+4004a932  mov.w r2,#0x100
+4004a936  ldr r1,[0x4004a960]
+4004a938  sub sp,#0x104
+4004a93a  mov r0,sp
+4004a93c  blx 0x40010c5c
+4004a940  mov r0,sp
+4004a942  mov.w r1,#0x100
+4004a946  bl 0x40045f88
+4004a94a  bl 0x40003d5c
+4004a94e  cmp r0,#0x2
+4004a950  bhi 0x4004a958
+4004a952  ldr r0,[0x4004a964]
+4004a954  bl 0x40010e00
+4004a958  movs r0,#0x0
+4004a95a  add sp,#0x104
+4004a95c  pop.w pc
+
+===== FUNC FUN_40010a4c entry=40010a4c body=[[40010a4c, 40010c0d]] =====
+----- DECOMPILED -----
+
+undefined4 FUN_40010a4c(int param_1,undefined4 param_2)
+
+{
+  int iVar1;
+  undefined1 *puVar2;
+  int *piVar3;
+  uint uVar4;
+  int iVar5;
+  undefined4 uVar6;
+  undefined1 auStack_244 [4];
+  undefined4 local_240;
+  undefined4 local_23c;
+  undefined4 uStack_238;
+  undefined4 local_234;
+  undefined4 uStack_230;
+  undefined1 auStack_22c [32];
+  undefined1 local_20c [32];
+  undefined4 local_1ec;
+  undefined4 uStack_1e8;
+  undefined4 uStack_1e4;
+  undefined4 uStack_1e0;
+  undefined4 local_1dc;
+  undefined4 uStack_1d8;
+  undefined4 uStack_1d4;
+  undefined4 uStack_1d0;
+  undefined1 auStack_1c8 [8];
+  undefined4 local_1c0;
+  undefined4 uStack_1bc;
+  undefined4 uStack_1b8;
+  undefined4 uStack_1b4;
+  undefined4 local_1b0;
+  undefined4 uStack_1ac;
+  undefined4 uStack_1a8;
+  undefined4 uStack_1a4;
+  undefined1 auStack_1a0 [68];
+  undefined1 auStack_15c [68];
+  undefined1 auStack_118 [260];
+  
+  uVar4 = FUN_40003d5c();
+  if (uVar4 < 3) {
+    FUN_40010e00(DAT_40010c10);
+  }
+  FUN_40010c5c(auStack_118,DAT_40010c14,0x100);
+  FUN_40010c5c(auStack_244,DAT_40010c18,3);
+  uVar4 = FUN_40003d5c();
+  if (uVar4 < 3) {
+    FUN_40010e00(DAT_40010c1c);
+  }
+  local_240 = 0;
+  iVar5 = FUN_40048660(1,0,0,auStack_244,3,auStack_118,0x100,param_1,param_2,param_2,&local_240);
+  piVar3 = DAT_40010c24;
+  if (iVar5 == 0) {
+    if (*DAT_40010c24 == 0) {
+      uVar4 = FUN_40003d5c();
+      if (uVar4 < 3) {
+        FUN_40010e00(DAT_40010c28);
+      }
+      *piVar3 = 0;
+    }
+    else {
+      FUN_40010d6c(&local_23c,0,0x10);
+      local_23c = *DAT_40010c2c;
+      uStack_238 = DAT_40010c2c[1];
+      local_234 = local_23c;
+      uStack_230 = uStack_238;
+      FUN_40010d6c(auStack_22c,0,0x20);
+      thunk_FUN_40049814(&local_23c,0x10,auStack_22c);
+      FUN_40010d6c(&local_1ec,0,0x21);
+      iVar5 = 0;
+      do {
+        puVar2 = auStack_22c + iVar5;
+        iVar1 = iVar5 * 2;
+        iVar5 = iVar5 + 1;
+        FUN_400114cc(local_20c + iVar1 + 0x20,DAT_40010c30,*puVar2);
+      } while (iVar5 != 0x10);
+      uVar4 = FUN_40003d5c();
+      if (uVar4 < 3) {
+        FUN_40010e00(DAT_40010c34,&local_1ec);
+      }
+      FUN_40010d6c(auStack_1c8,0,0x28);
+      FUN_40010c5c(auStack_1c8,param_1,8);
+      local_1c0 = local_1ec;
+      uStack_1bc = uStack_1e8;
+      uStack_1b8 = uStack_1e4;
+      uStack_1b4 = uStack_1e0;
+      local_1b0 = local_1dc;
+      uStack_1ac = uStack_1d8;
+      uStack_1a8 = uStack_1d4;
+      uStack_1a4 = uStack_1d0;
+      FUN_40010d6c(local_20c,0,0x20);
+      iVar5 = 0;
+      thunk_FUN_40049814(auStack_1c8,0x28,local_20c);
+      FUN_40010d6c(auStack_1a0,0,0x41);
+      do {
+        puVar2 = local_20c + iVar5;
+        iVar1 = iVar5 * 2;
+        iVar5 = iVar5 + 1;
+        FUN_400114cc(auStack_1a0 + iVar1,DAT_40010c30,*puVar2);
+      } while (iVar5 != 0x20);
+      uVar4 = FUN_40003d5c();
+      if (uVar4 < 3) {
+        FUN_40010e00(DAT_40010c38,auStack_1a0);
+      }
+      FUN_40010d6c(auStack_15c,0,0x41);
+      FUN_40010c5c(auStack_15c,param_1 + 8,0x40);
+      uVar4 = FUN_40003d5c();
+      if (uVar4 < 3) {
+        FUN_40010e00(DAT_40010c3c,auStack_15c);
+      }
+      iVar5 = FUN_400114e0(auStack_15c,auStack_1a0,0x40);
+      if (iVar5 == 0) {
+        uVar4 = FUN_40003d5c();
+        if (uVar4 < 3) {
+          FUN_40010e00(DAT_40010c44);
+        }
+        return 0;
+      }
+      uVar4 = FUN_40003d5c();
+      if (uVar4 < 3) {
+        FUN_40010e00(DAT_40010c40);
+      }
+    }
+    uVar6 = DAT_40010c4c;
+  }
+  else {
+    uVar4 = FUN_40003d5c();
+    if (uVar4 < 3) {
+      FUN_40010e00(DAT_40010c20);
+    }
+    uVar6 = DAT_40010c48;
+  }
+  return uVar6;
+}
+
+
+----- LISTING -----
+40010a4c  push {r4,r5,r6,r7,lr}
+40010a4e  mov r6,r0
+40010a50  mov r4,r1
+40010a52  sub.w sp,sp,#0x254
+40010a56  bl 0x40003d5c
+40010a5a  cmp r0,#0x2
+40010a5c  bhi 0x40010a64
+40010a5e  ldr r0,[0x40010c10]
+40010a60  bl 0x40010e00
+40010a64  add r5,sp,#0x150
+40010a66  ldr r1,[0x40010c14]
+40010a68  mov.w r2,#0x100
+40010a6c  mov r0,r5
+40010a6e  blx 0x40010c5c
+40010a72  ldr r1,[0x40010c18]
+40010a74  movs r2,#0x3
+40010a76  add r0,sp,#0x24
+40010a78  blx 0x40010c5c
+40010a7c  bl 0x40003d5c
+40010a80  cmp r0,#0x2
+40010a82  bhi 0x40010a8a
+40010a84  ldr r0,[0x40010c1c]
+40010a86  bl 0x40010e00
+40010a8a  movs r1,#0x0
+40010a8c  add r3,sp,#0x28
+40010a8e  movs r2,#0x3
+40010a90  str r4,[sp,#0x10]
+40010a92  stm sp,{r2,r5}
+40010a96  str r4,[sp,#0x14]
+40010a98  mov.w r2,#0x100
+40010a9c  str r3,[sp,#0x18]
+40010a9e  movs r0,#0x1
+40010aa0  str r2,[sp,#0x8]
+40010aa2  add r3,sp,#0x24
+40010aa4  str r6,[sp,#0xc]
+40010aa6  mov r2,r1
+40010aa8  str r1,[sp,#0x28]
+40010aaa  bl 0x40048660
+40010aae  mov r4,r0
+40010ab0  cbz r0,0x40010ac4
+40010ab2  bl 0x40003d5c
+40010ab6  cmp r0,#0x2
+40010ab8  bhi.w 0x40010bfe
+40010abc  ldr r0,[0x40010c20]
+40010abe  bl 0x40010e00
+40010ac2  b 0x40010bfe
+40010ac4  ldr r3,[0x40010c24]
+40010ac6  mov r5,r3
+40010ac8  ldr r2,[r3,#0x0]
+40010aca  cbnz r2,0x40010ae0
+40010acc  bl 0x40003d5c
+40010ad0  cmp r0,#0x2
+40010ad2  bhi 0x40010ada
+40010ad4  ldr r0,[0x40010c28]
+40010ad6  bl 0x40010e00
+40010ada  movs r3,#0x0
+40010adc  str r3,[r5,#0x0]
+40010ade  b 0x40010c02
+40010ae0  add r5,sp,#0x2c
+40010ae2  mov r1,r4
+40010ae4  movs r2,#0x10
+40010ae6  mov r0,r5
+40010ae8  blx 0x40010d6c
+40010aec  ldr r3,[0x40010c2c]
+40010aee  add r2,sp,#0x34
+40010af0  add r7,sp,#0x3c
+40010af2  ldm.w r3,{r0,r1}
+40010af6  stm r5,{r0,r1}
+40010afa  stm r2,{r0,r1}
+40010afe  mov r1,r4
+40010b00  movs r2,#0x20
+40010b02  mov r0,r7
+40010b04  blx 0x40010d6c
+40010b08  movs r1,#0x10
+40010b0a  mov r2,r7
+40010b0c  mov r0,r5
+40010b0e  bl 0x40048e44
+40010b12  add r0,sp,#0x7c
+40010b14  mov r1,r4
+40010b16  movs r2,#0x21
+40010b18  blx 0x40010d6c
+40010b1c  add r3,sp,#0x7c
+40010b1e  ldrb r2,[r7,r4]
+40010b20  add.w r0,r3,r4, lsl #0x1
+40010b24  ldr r1,[0x40010c30]
+40010b26  adds r4,#0x1
+40010b28  bl 0x400114cc
+40010b2c  cmp r4,#0x10
+40010b2e  bne 0x40010b1c
+40010b30  bl 0x40003d5c
+40010b34  cmp r0,#0x2
+40010b36  bhi 0x40010b40
+40010b38  ldr r0,[0x40010c34]
+40010b3a  add r1,sp,#0x7c
+40010b3c  bl 0x40010e00
+40010b40  add r4,sp,#0x7c
+40010b42  movs r1,#0x0
+40010b44  movs r2,#0x28
+40010b46  add r0,sp,#0xa0
+40010b48  add r5,sp,#0xa8
+40010b4a  blx 0x40010d6c
+40010b4e  mov r1,r6
+40010b50  movs r2,#0x8
+40010b52  add r0,sp,#0xa0
+40010b54  blx 0x40010c5c
+40010b58  ldmia r4!,{r0,r1,r2,r3}
+40010b5a  stmia r5!,{r0,r1,r2,r3}
+40010b5c  ldm.w r4,{r0,r1,r2,r3}
+40010b60  stm r5,{r0,r1,r2,r3}
+40010b64  add r5,sp,#0x5c
+40010b66  movs r1,#0x0
+40010b68  movs r2,#0x20
+40010b6a  mov r0,r5
+40010b6c  blx 0x40010d6c
+40010b70  movs r4,#0x0
+40010b72  movs r1,#0x28
+40010b74  mov r2,r5
+40010b76  add r0,sp,#0xa0
+40010b78  bl 0x40048e44
+40010b7c  add r0,sp,#0xc8
+40010b7e  movs r1,#0x0
+40010b80  movs r2,#0x41
+40010b82  blx 0x40010d6c
+40010b86  add r3,sp,#0xc8
+40010b88  ldrb r2,[r5,r4]
+40010b8a  add.w r0,r3,r4, lsl #0x1
+40010b8e  ldr r1,[0x40010c30]
+40010b90  adds r4,#0x1
+40010b92  bl 0x400114cc
+40010b96  cmp r4,#0x20
+40010b98  bne 0x40010b86
+40010b9a  bl 0x40003d5c
+40010b9e  cmp r0,#0x2
+40010ba0  bhi 0x40010baa
+40010ba2  ldr r0,[0x40010c38]
+40010ba4  add r1,sp,#0xc8
+40010ba6  bl 0x40010e00
+40010baa  movs r1,#0x0
+40010bac  movs r2,#0x41
+40010bae  add r0,sp,#0x10c
+40010bb0  blx 0x40010d6c
+40010bb4  add.w r1,r6,#0x8
+40010bb8  movs r2,#0x40
+40010bba  add r0,sp,#0x10c
+40010bbc  blx 0x40010c5c
+40010bc0  bl 0x40003d5c
+40010bc4  cmp r0,#0x2
+40010bc6  bhi 0x40010bd0
+40010bc8  ldr r0,[0x40010c3c]
+40010bca  add r1,sp,#0x10c
+40010bcc  bl 0x40010e00
+40010bd0  add r0,sp,#0x10c
+40010bd2  add r1,sp,#0xc8
+40010bd4  movs r2,#0x40
+40010bd6  bl 0x400114e0
+40010bda  mov r4,r0
+40010bdc  cbz r0,0x40010bee
+40010bde  bl 0x40003d5c
+40010be2  cmp r0,#0x2
+40010be4  bhi 0x40010c02
+40010be6  ldr r0,[0x40010c40]
+40010be8  bl 0x40010e00
+40010bec  b 0x40010c02
+40010bee  bl 0x40003d5c
+40010bf2  cmp r0,#0x2
+40010bf4  bhi 0x40010c06
+40010bf6  ldr r0,[0x40010c44]
+40010bf8  bl 0x40010e00
+40010bfc  b 0x40010c06
+40010bfe  ldr r0,[0x40010c48]
+40010c00  b 0x40010c08
+40010c02  ldr r0,[0x40010c4c]
+40010c04  b 0x40010c08
+40010c06  mov r0,r4
+40010c08  add.w sp,sp,#0x254
+40010c0c  pop {r4,r5,r6,r7,pc}
+
+===== FUNC FUN_40010974 entry=40010974 body=[[40010974, 40010a29]] =====
+----- DECOMPILED -----
+
+int FUN_40010974(undefined4 param_1,undefined4 *param_2,undefined4 p

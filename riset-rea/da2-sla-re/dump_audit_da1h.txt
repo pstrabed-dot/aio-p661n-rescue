@@ -1,0 +1,309 @@
+===== 00202310 -> fixthumb_00202310 00202310 [[00202310, 00202333]] =====
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+undefined4 fixthumb_00202310(int param_1)
+
+{
+  uint uVar1;
+  undefined4 extraout_r2;
+  undefined4 extraout_r2_00;
+  undefined4 uVar2;
+  int iVar3;
+  undefined4 uStack_c;
+  
+  uStack_c = _DAT_00202334;
+  iVar3 = param_1;
+  uVar1 = FUN_00201d68();
+  uVar2 = extraout_r2;
+  if (uVar1 < 5) {
+    FUN_00209594(_DAT_00202338);
+    uVar2 = extraout_r2_00;
+  }
+  (**(code **)(param_1 + 4))(&uStack_c,4,uVar2,*(code **)(param_1 + 4),iVar3);
+  return 0;
+}
+
+
+----- LISTING -----
+00202310  ldr r3,[0x00202334]
+00202312  push {r0,r1,r4,lr}
+00202314  mov r4,r0
+00202316  str r3,[sp,#0x4]
+00202318  bl 0x00201d68
+0020231c  cmp r0,#0x4
+0020231e  bhi 0x00202326
+00202320  ldr r0,[0x00202338]
+00202322  bl 0x00209594
+00202326  ldr r3,[r4,#0x4]
+00202328  add r0,sp,#0x4
+0020232a  movs r1,#0x4
+0020232c  blx r3
+0020232e  movs r0,#0x0
+00202330  add sp,#0x8
+00202332  pop {r4,pc}
+
+===== 0020a180 -> fixthumb_0020a180 0020a180 [[0020a180, 0020a1bd]] =====
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+undefined4 fixthumb_0020a180(int param_1)
+
+{
+  int *piVar1;
+  undefined4 uVar2;
+  uint uVar3;
+  int iVar4;
+  int iVar5;
+  undefined4 uStack_c;
+  
+  uStack_c = 100;
+  iVar5 = param_1;
+  uVar3 = FUN_00201d68();
+  uVar2 = _DAT_0020a1c4;
+  piVar1 = _DAT_0020a1c0;
+  if (uVar3 < 3) {
+    iVar4 = *_DAT_0020a1c0;
+    *_DAT_0020a1c0 = iVar4 + 1;
+    FUN_00209594(uVar2,iVar4,_DAT_0020a1c8,piVar1,iVar5);
+  }
+  (**(code **)(param_1 + 4))(&uStack_c,4);
+  uVar3 = FUN_00201d68();
+  if (uVar3 < 3) {
+    FUN_00209594(_DAT_0020a1cc,uStack_c);
+  }
+  return 0;
+}
+
+
+----- LISTING -----
+0020a180  push {r0,r1,r4,lr}
+0020a182  movs r3,#0x64
+0020a184  mov r4,r0
+0020a186  str r3,[sp,#0x4]
+0020a188  bl 0x00201d68
+0020a18c  cmp r0,#0x2
+0020a18e  bhi 0x0020a1a0
+0020a190  ldr r3,[0x0020a1c0]
+0020a192  ldr r0,[0x0020a1c4]
+0020a194  ldr r1,[r3,#0x0]
+0020a196  adds r2,r1,#0x1
+0020a198  str r2,[r3,#0x0]
+0020a19a  ldr r2,[0x0020a1c8]
+0020a19c  bl 0x00209594
+0020a1a0  ldr r3,[r4,#0x4]
+0020a1a2  movs r1,#0x4
+0020a1a4  add r0,sp,#0x4
+0020a1a6  blx r3
+0020a1a8  bl 0x00201d68
+0020a1ac  cmp r0,#0x2
+0020a1ae  bhi 0x0020a1b8
+0020a1b0  ldr r0,[0x0020a1cc]
+0020a1b2  ldr r1,[sp,#0x4]
+0020a1b4  bl 0x00209594
+0020a1b8  movs r0,#0x0
+0020a1ba  add sp,#0x8
+0020a1bc  pop {r4,pc}
+
+===== 0020a1d0 -> fixthumb_0020a1d0 0020a1d0 [[0020a1d0, 0020a273]] =====
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+undefined4 fixthumb_0020a1d0(int param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4)
+
+{
+  int *piVar1;
+  undefined2 *puVar2;
+  uint uVar3;
+  int iVar4;
+  undefined4 uVar5;
+  
+  uVar3 = FUN_00201d68();
+  uVar5 = _DAT_0020a278;
+  piVar1 = _DAT_0020a274;
+  if (uVar3 < 3) {
+    iVar4 = *_DAT_0020a274;
+    *_DAT_0020a274 = iVar4 + 1;
+    FUN_00209594(uVar5,iVar4,_DAT_0020a27c,piVar1,param_4);
+  }
+  puVar2 = _DAT_0020a280;
+  *_DAT_0020a280 = uRam08000000;
+  puVar2[1] = *_DAT_0020a284;
+  puVar2[2] = *_DAT_0020a288;
+  puVar2[3] = *_DAT_0020a28c;
+  iVar4 = FUN_00235684(0x70);
+  if (iVar4 == 0) {
+    uVar5 = 1;
+  }
+  else {
+    uVar5 = 2;
+  }
+  *(undefined4 *)(puVar2 + 4) = uVar5;
+  uVar3 = FUN_00201d68();
+  if (uVar3 < 3) {
+    FUN_00209594(_DAT_0020a290,*puVar2);
+  }
+  uVar3 = FUN_00201d68();
+  if (uVar3 < 3) {
+    FUN_00209594(_DAT_0020a294,puVar2[1]);
+  }
+  uVar3 = FUN_00201d68();
+  if (uVar3 < 3) {
+    FUN_00209594(_DAT_0020a298,puVar2[2]);
+  }
+  uVar3 = FUN_00201d68();
+  if (uVar3 < 3) {
+    FUN_00209594(_DAT_0020a29c,puVar2[3]);
+  }
+  uVar3 = FUN_00201d68();
+  if (uVar3 < 3) {
+    FUN_00209594(_DAT_0020a2a0,*(undefined4 *)(puVar2 + 4));
+  }
+  (**(code **)(param_1 + 4))(_DAT_0020a280,0xc);
+  return 0;
+}
+
+
+----- LISTING -----
+0020a1d0  push {r3,r4,r5,lr}
+0020a1d2  mov r5,r0
+0020a1d4  bl 0x00201d68
+0020a1d8  cmp r0,#0x2
+0020a1da  bhi 0x0020a1ec
+0020a1dc  ldr r3,[0x0020a274]
+0020a1de  ldr r0,[0x0020a278]
+0020a1e0  ldr r1,[r3,#0x0]
+0020a1e2  adds r2,r1,#0x1
+0020a1e4  str r2,[r3,#0x0]
+0020a1e6  ldr r2,[0x0020a27c]
+0020a1e8  bl 0x00209594
+0020a1ec  mov.w r3,#0x8000000
+0020a1f0  ldr r4,[0x0020a280]
+0020a1f2  ldrh r3,[r3,#0x0]
+0020a1f4  movs r0,#0x70
+0020a1f6  strh r3,[r4,#0x0]
+0020a1f8  ldr r3,[0x0020a284]
+0020a1fa  ldrh r3,[r3,#0x0]
+0020a1fc  strh r3,[r4,#0x2]
+0020a1fe  ldr r3,[0x0020a288]
+0020a200  ldrh r3,[r3,#0x0]
+0020a202  strh r3,[r4,#0x4]
+0020a204  ldr r3,[0x0020a28c]
+0020a206  ldrh r3,[r3,#0x0]
+0020a208  strh r3,[r4,#0x6]
+0020a20a  bl 0x00235684
+0020a20e  cmp r0,#0x0
+0020a210  ite ne
+0020a212  mov.ne r3,#0x2
+0020a214  mov.eq r3,#0x1
+0020a216  str r3,[r4,#0x8]
+0020a218  bl 0x00201d68
+0020a21c  cmp r0,#0x2
+0020a21e  bhi 0x0020a228
+0020a220  ldr r0,[0x0020a290]
+0020a222  ldrh r1,[r4,#0x0]
+0020a224  bl 0x00209594
+0020a228  bl 0x00201d68
+0020a22c  cmp r0,#0x2
+0020a22e  bhi 0x0020a238
+0020a230  ldr r0,[0x0020a294]
+0020a232  ldrh r1,[r4,#0x2]
+0020a234  bl 0x00209594
+0020a238  bl 0x00201d68
+0020a23c  cmp r0,#0x2
+0020a23e  bhi 0x0020a248
+0020a240  ldr r0,[0x0020a298]
+0020a242  ldrh r1,[r4,#0x4]
+0020a244  bl 0x00209594
+0020a248  bl 0x00201d68
+0020a24c  cmp r0,#0x2
+0020a24e  bhi 0x0020a258
+0020a250  ldr r0,[0x0020a29c]
+0020a252  ldrh r1,[r4,#0x6]
+0020a254  bl 0x00209594
+0020a258  bl 0x00201d68
+0020a25c  cmp r0,#0x2
+0020a25e  bhi 0x0020a268
+0020a260  ldr r0,[0x0020a2a0]
+0020a262  ldr r1,[r4,#0x8]
+0020a264  bl 0x00209594
+0020a268  ldr r3,[r5,#0x4]
+0020a26a  movs r1,#0xc
+0020a26c  ldr r0,[0x0020a280]
+0020a26e  blx r3
+0020a270  movs r0,#0x0
+0020a272  pop {r3,r4,r5,pc}
+
+===== 00202fc4 -> fixthumb_00202fc4 00202fc4 [[00202fc4, 0020301b]] =====
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+undefined4 fixthumb_00202fc4(void)
+
+{
+  undefined4 uVar1;
+  undefined4 uVar2;
+  uint uVar3;
+  int iVar4;
+  
+  uVar2 = func_0x00204b4c();
+  uVar3 = FUN_00201d68();
+  uVar1 = _DAT_00203020;
+  if (uVar3 < 3) {
+    iVar4 = *_DAT_0020301c;
+    *_DAT_0020301c = iVar4 + 1;
+    FUN_00209594(uVar1,iVar4,_DAT_00203024);
+  }
+  uVar2 = (**(code **)(_DAT_00203028 + 0x10))(uVar2,9,0,0,0,0,0);
+  uVar3 = FUN_00201d68();
+  uVar1 = _DAT_0020302c;
+  if (uVar3 < 3) {
+    iVar4 = *_DAT_0020301c;
+    *_DAT_0020301c = iVar4 + 1;
+    FUN_00209594(uVar1,iVar4,_DAT_00203024,uVar2);
+  }
+  return uVar2;
+}
+
+
+----- LISTING -----
+00202fc4  push {r4,r5,lr}
+00202fc6  sub sp,#0x14
+00202fc8  bl 0x00204b4c
+00202fcc  mov r5,r0
+00202fce  bl 0x00201d68
+00202fd2  cmp r0,#0x2
+00202fd4  bhi 0x00202fe6
+00202fd6  ldr r3,[0x0020301c]
+00202fd8  ldr r0,[0x00203020]
+00202fda  ldr r1,[r3,#0x0]
+00202fdc  adds r2,r1,#0x1
+00202fde  str r2,[r3,#0x0]
+00202fe0  ldr r2,[0x00203024]
+00202fe2  bl 0x00209594
+00202fe6  ldr r3,[0x00203028]
+00202fe8  movs r2,#0x0
+00202fea  str r2,[sp,#0x0]
+00202fec  movs r1,#0x9
+00202fee  str r2,[sp,#0x4]
+00202ff0  mov r0,r5
+00202ff2  str r2,[sp,#0x8]
+00202ff4  ldr r4,[r3,#0x10]
+00202ff6  mov r3,r2
+00202ff8  blx r4
+00202ffa  mov r4,r0
+00202ffc  bl 0x00201d68
+00203000  cmp r0,#0x2
+00203002  bhi 0x00203016
+00203004  ldr r3,[0x0020301c]
+00203006  ldr r0,[0x0020302c]
+00203008  ldr r1,[r3,#0x0]
+0020300a  adds r2,r1,#0x1
+0020300c  str r2,[r3,#0x0]
+0020300e  mov r3,r4
+00203010  ldr r2,[0x00203024]
+00203012  bl 0x00209594
+00203016  mov r0,r4
+00203018  add sp,#0x14
+0020301a  pop {r4,r5,pc}
+

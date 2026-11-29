@@ -1,0 +1,14 @@
+===== FUNC FUN_4004a930 entry=4004a930 body=[[4004a930, 4004a95f]] ===== (GhidraScript)  
+
+===== FUNC FUN_40010a4c entry=40010a4c body=[[40010a4c, 40010c0d]] ===== (GhidraScript)  
+
+===== XREFS TO 40052202 ===== (GhidraScript)  
+  from 40010994 type=PARAM in FUN_40010974@40010974 (GhidraScript)  
+===== XREFS TO 40052389 ===== (GhidraScript)  
+  from 40010bf6 type=PARAM in FUN_40010a4c@40010a4c (GhidraScript)  
+===== XREFS TO 4005230c ===== (GhidraScript)  
+  from 40010abc type=PARAM in FUN_40010a4c@40010a4c (GhidraScript)  
+===== FUNC FUN_40006890 entry=40006890 body=[[40006890, 400068ed] [400068f0, 40006925]] ===== (GhidraScript)  
+
+NOFUNC containing 400070b8 (GhidraScript)  
+NOFUNC containing 400067f0 (GhidraScript)  
