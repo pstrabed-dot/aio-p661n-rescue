@@ -2,22 +2,42 @@
 
 # AIO P661N Rescue — Project & Research Archive
 
+![Version](https://img.shields.io/badge/version-v1.3.10-212121?style=flat-square) ![Platform](https://img.shields.io/badge/platform-Android-212121?style=flat-square) ![Kotlin](https://img.shields.io/badge/Kotlin-2.0.20-212121?style=flat-square) ![Device](https://img.shields.io/badge/device-itel%20P55%205G%20%28P661N%29-212121?style=flat-square) ![Chipset](https://img.shields.io/badge/chipset-MediaTek%20MT6833-212121?style=flat-square)
+
 An all-in-one Android rescue app for the **itel P55 5G (P661N, MediaTek MT6833)**:
-a Bugjaeger replacement that works phone-to-phone over USB OTG, with a DA flasher,
-`.img`-only partition flashing, force reboot to fastboot, brick / dead-device handling,
-and ADB sideload. Material 3, no gimmicks — every feature has to be proven working on a real P661N.
+a Bugjaeger replacement that works phone-to-phone over USB OTG. No PC required —
+the host phone drives the bricked unit through BROM, Download Agent, fastboot, and ADB.
+Material 3, no gimmicks — every feature has to be proven working on a real P661N.
 
 > **Read this first:** [`proyek/STATUS.md`](proyek/STATUS.md) — the project's compact source of truth
 > (gate status, release history, verification evidence), and [`proyek/GOAL.md`](proyek/GOAL.md).
 
-## Current release
+## Features
+
+- **BROM / DA session** — classic SEND_DA flow with a Transsion DA that passes DAA on V660 firmware; full XFlash conversation with live storage readout (UFS type, capacity, CID)
+- **Fastboot partition flasher** — `.img`-only flashing with a one-door **Full Flash** flow
+- **UBL & Lock BL wizards** — bootloader unlock/lock gated on verified device identity
+- **Force Fastboot** — spams FASTBOOT tokens to the preloader over USB until the unit drops into fastboot
+- **ADB sideload** — pushes update packages from the host phone
+- **Brick Diagnosis** — classifies the unit into 13 brick classes with a guided verdict
+- **NVRAM / NVDATA backup** — read-only backup over the DA session
+- **Persistent BROM log** — exportable, with sensitive identifiers (IMEI / MEID / SOC) masked
+
+## Download
 
 | | |
 |---|---|
 | Version | **v1.3.10** (versionCode 120) |
 | APK | [`proyek/AIO-P661N-Rescue-v1.3.10.apk`](proyek/AIO-P661N-Rescue-v1.3.10.apk) (1,826,226 bytes) |
 | APK SHA-256 | `c3a4d6b823d372e2db5436165eec5ea1d2569c1c3a56d13f2555c4ee219ac739` |
-| Status | Gate 3a PROVEN; 3b is blocked by the DA2 SLA (`0xC002004A RsaOaepFailed`, device-proven). New in v1.3.10: a read-only DA1-stage discriminator probe — awaiting a single device test. Full details in STATUS.md. |
+| Signing certificate | SHA-256 `108c3f3fb84e3f78ff7a1c548355a09cc2e18160259ddf6553cd83c302d68af4` (pinned since v1.1.0) |
+
+## Status & known limitations
+
+- **Gate 3a — PROVEN on device** (29 Nov 2026): full XFlash session against a V660 unit, UFS storage read back (LU2 ±122 GB, Hynix H9QT0GECN6X145).
+- **Gate 3b — blocked by the DA2 SLA**: the DA enforces real RSA-OAEP SLA verification at the DA2 stage (`0xC002004A RsaOaepFailed`, device-proven). Partition reads/writes over DA stay gated until that is solved; the DA write layer exists at protocol level but is deliberately not wired to any button.
+- **Red state** (Transsion) is a separate class and is not covered by the DA path.
+- The fastboot side reads and writes for real; the BROM/DA side is read-only by design until gate 3b falls.
 
 ## Repository layout
 
@@ -52,3 +72,7 @@ Build outputs (`out/`, `*.class`, `build/`) are deliberately not committed — s
 
 **Binary files:** 263 binary files (APKs, DA `*.bin`, `*.auth`, images, audio; ±52 MB) cannot be pushed through GitHub's text API, so for now they are only indexed in [`BINARI.md`](BINARI.md), with the size & SHA-256 of each. The original files are available as a Release asset, **[v1.3.10-archive](https://github.com/pstrabed-dot/aio-p661n-rescue/releases/tag/v1.3.10-archive)** (`arsip-biner-p661n.zip`, 40 MB, SHA-256 `d2f0cdd1998248f8ee5444429094fcdabfa159b53e3922be6aa6daab0c92bfb4`).
 Original archive: `HASIL-AIO-P661N-ARSIP-FINAL` (29 Nov 2026), 1,813 files before build-output cleanup.
+
+---
+
+*Built & maintained by **@imaycry** — itel P55 5G community.*
