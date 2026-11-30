@@ -23,6 +23,18 @@ Material 3, no gimmicks — every feature has to be proven working on a real P66
 - **NVRAM / NVDATA backup** — read-only backup over the DA session
 - **Persistent BROM log** — exportable, with sensitive identifiers (IMEI / MEID / SOC) masked
 
+## How it works
+
+The target unit is driven entirely from a second Android phone over USB OTG — no PC, no server.
+
+1. **Detect** — the host watches for the target's MediaTek USB interfaces as the unit cycles through preloader / BROM.
+2. **Handshake** — the app opens the preloader session, reads the chip identity (HW code `0x0989` = MT6833) and the target security config, then classifies the connection.
+3. **Send DA** — the stock Transsion Download Agent is uploaded with the classic SEND_DA flow; on V660 firmware it passes DAA and syncs.
+4. **XFlash session** — once DA1 is alive, the app speaks XFlash: it reads the storage geometry (UFS logical units, capacity, CID) and keeps the session synced for read-only work such as NVRAM backup.
+5. **Fastboot side** — units that still reach fastboot are handled there: partition flashing, Full Flash, UBL & Lock BL, and ADB sideload.
+
+The deep research records live in [`proyek/STATUS.md`](proyek/STATUS.md) and the `referensi/` folder.
+
 ## Screenshots
 
 | Screen | Dark | Light |
