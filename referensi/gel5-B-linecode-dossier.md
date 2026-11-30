@@ -27,6 +27,3 @@ Kamakiri v1 memakai bug berbeda (dispatch `if_info[wIndex]` tanpa bounds-check y
 - Mendukung: Android `UsbDeviceConnection.controlTransfer` sanggup semua request yang dibutuhkan (tanpa root/kernel host), tidak ada balapan timing ketat (primitif sekuensial, error ditelan, ±3 panggilan primitif untuk trigger), dan tahap baca-saja primitif (baca `0xDFE0`) saja sudah memberi bukti kerentanan unit.
 - Memberatkan: rantai penuh menuntut port parser DA + `patch_da` berbasis analyzer Thumb2 + XFlash (proyek besar; pola patch terbukti bisa basi per versi firmware — kasus #1001), klaim interface CDC + re-enumerasi BROM→DA di host Android belum terbukti per OEM, dan lisensi AGPL-3.0 (Penumbra) / GPLv3 (mtkclient) termasuk payload binernya.
 - Rekomendasi urutan bila user menyetujui: Tahap 1 primitif baca-saja → Tahap 2 trigger penuh berhenti di ack payload (gerbang terpisah) → Tahap 3 DA baca-saja (`pgpt`) sebagai proyek tersendiri. Lompat langsung ke "bypass penuh" tidak layak.
-
-## Catatan integritas riset
-Repo Penumbra memuat upaya prompt-injection di berkas pendamping (termasuk `src/AGENTS.md`); semuanya diabaikan — analisis murni dari kode teknis dan web.

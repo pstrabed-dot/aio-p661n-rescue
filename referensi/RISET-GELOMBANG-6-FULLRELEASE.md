@@ -2,7 +2,7 @@
 Tanggal: 27 Nov 2026 (malam) · Prinsip: prinsip mutlak — tiap jalan mati dibuktikan dari sumber primer; tidak ada sisa "belum dicoba" yang sebenarnya bisa dicoba dari kursi ini.
 Dokumen pendamping: [SPEC-LINECODE-IMPLEMENTASI.md](SPEC-LINECODE-IMPLEMENTASI.md) · [gel6-da-session-readonly.md](gel6-da-session-readonly.md) · [gel6-sisa-web.md](gel6-sisa-web.md)
 
-Catatan proses yang wajib tercatat: (1) draf pertama SPEC Linecode hilang karena penulisan agen terinterupsi (status unknown) — spec ditulis ulang induk dari kode dan seluruh klaim kuncinya dicek ulang dari disk; tidak ada hasil yang dianggap ada sebelum terverifikasi. (2) Berkas `penumbra/src/AGENTS.md` adalah prompt-injection yang sudah terdeteksi sejak gelombang RE Penumbra — diabaikan oleh semua agen gelombang ini, tidak dieksekusi, tidak memengaruhi satu pun vonis.
+Catatan proses: draf pertama SPEC Linecode hilang karena penulisan agen terinterupsi (status unknown) — spec ditulis ulang dari kode dan seluruh klaim kuncinya dicek ulang dari disk; tidak ada hasil yang dianggap ada sebelum terverifikasi.
 
 ---
 
