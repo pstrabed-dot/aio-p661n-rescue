@@ -6,7 +6,7 @@
 
 AIO P661N Rescue is an Android application for diagnosing and assisting with the recovery of the MediaTek MT6833-based itel P55 5G (P661N). A second Android phone acts as the host and communicates with the target device over USB OTG. The project includes MediaTek USB/BROM, Download Agent (DA), Fastboot, and ADB workflows, device-state diagnostics, and a Material 3 interface.
 
-> **Project status:** The latest release is v1.3.10. The project is parked, not complete. This README distinguishes implemented code, offline test results, and capabilities that have actually been demonstrated on a physical device. Detailed status notes are available in [`proyek/STATUS.md`](proyek/STATUS.md), and the project goals are documented in [`proyek/GOAL.md`](proyek/GOAL.md).
+> **Project status:** The latest release is v1.3.10. The project is parked, not complete. This README distinguishes implemented code, offline test results, and capabilities that have actually been demonstrated on a physical device. See the [detailed status notes](proyek/STATUS.md) and [project goals](proyek/GOAL.md).
 
 ## Capabilities and evidence at a glance
 
@@ -38,7 +38,7 @@ The DA write-protocol layer exists in the code, but it is not connected to a UI 
 
 ## Fastboot, ADB, and diagnostics
 
-**Fastboot** is a bootloader interface separate from BROM and DA/XFlash sessions. AIO provides Fastboot operations to read device information and issue selected image/partition operations. Some use of Fastboot through the application has been recorded on a physical device. The evidence status for each wizard or partition should still be checked in [`proyek/STATUS.md`](proyek/STATUS.md); do not assume an operation is safe or tested merely because it appears in the UI.
+**Fastboot** is a bootloader interface separate from BROM and DA/XFlash sessions. AIO provides Fastboot operations to read device information and issue selected image/partition operations. Some use of Fastboot through the application has been recorded on a physical device. Check the [detailed status notes](proyek/STATUS.md) for the evidence behind each wizard or partition; do not assume an operation is safe or tested merely because it appears in the UI.
 
 The application also includes Force Fastboot, ADB sideload, diagnostics for several brick categories, and logging. Diagnostics classify the evidence gathered and provide guidance; they do not guarantee that a device can be recovered. Log export masks sensitive identifiers recognized by the application, but users should still review files before sharing them.
 
@@ -77,18 +77,18 @@ AIO v1.3.10 does not integrate a Kamakiri2 hard-brick mode. The project notes de
 
 ## Repository structure
 
-- [`proyek/`](proyek/) contains the project goals and status, the release APK, related project files, and the canonical application source.
-- [`proyek/sumber-aplikasi-kanonik/`](proyek/sumber-aplikasi-kanonik/) contains the Kotlin application source. `MainActivity.kt` and `ui/` define the interface; `usb/` contains BROM, DA/XFlash, Fastboot, ADB, diagnostics, and image-processing logic.
-- [`proyek/sumber-aplikasi-v1.3.10/`](proyek/sumber-aplikasi-v1.3.10/) is the source snapshot corresponding to release v1.3.10.
-- [`pengujian/`](pengujian/) contains offline harnesses, per-version test results, and DA-pair tests.
-- [`riset-rea/`](riset-rea/) and [`referensi/`](referensi/) contain reverse-engineering analyses, protocol notes, public-source comparisons, and evidence limitations.
-- [`dokumen/`](dokumen/) contains project journals; [`log-perangkat/`](log-perangkat/) stores device-test logs; [`catatan-panel/`](catatan-panel/) contains panel notes and UI inventories.
+- [Project files](proyek/) contain the project goals and status, the release APK, related files, and the canonical application source.
+- [Canonical application source](proyek/sumber-aplikasi-kanonik/) contains the Kotlin application source. `MainActivity.kt` and `ui/` define the interface; `usb/` contains BROM, DA/XFlash, Fastboot, ADB, diagnostics, and image-processing logic.
+- [v1.3.10 source snapshot](proyek/sumber-aplikasi-v1.3.10/) corresponds to release v1.3.10.
+- [Offline testing](pengujian/) contains harnesses, per-version test results, and DA-pair tests.
+- [Reverse-engineering research](riset-rea/) and [reference materials](referensi/) contain analyses, protocol notes, public-source comparisons, and evidence limitations.
+- [Project journals](dokumen/), [device-test logs](log-perangkat/), and [UI panel notes](catatan-panel/) contain their respective records and inventories.
 
 ## Source and binary files
 
 The application uses Kotlin 2.0.20, Jetpack Compose/Material 3, Android Gradle Plugin 8.5.2, and the Android USB Host API. The application package is `com.khajat.p661nrescue`.
 
-The repository archives various DAs, authentication files, third-party APKs, images, and research materials. These files are not necessarily project-owned or freely redistributable; their rights and licenses may differ. Check each source's terms before sharing or reusing any file. Some large binaries are listed only in [`BINARI.md`](BINARI.md) and the [`v1.3.10-archive`](https://github.com/pstrabed-dot/aio-p661n-rescue/releases/tag/v1.3.10-archive) release archive.
+The repository archives various DAs, authentication files, third-party APKs, images, and research materials. These files are not necessarily project-owned or freely redistributable; their rights and licenses may differ. Check each source's terms before sharing or reusing any file. Some large binaries are listed only in the [binary manifest](BINARI.md) and the [`v1.3.10-archive`](https://github.com/pstrabed-dot/aio-p661n-rescue/releases/tag/v1.3.10-archive) release archive.
 
 ## References
 
