@@ -23,6 +23,14 @@ Material 3, no gimmicks — every feature has to be proven working on a real P66
 - **NVRAM / NVDATA backup** — read-only backup over the DA session
 - **Persistent BROM log** — exportable, with sensitive identifiers (IMEI / MEID / SOC) masked
 
+## Screenshots
+
+| Screen | Dark | Light |
+|---|---|---|
+| **Home** | <img src="Screenshot_20261130-072556_AIO%20P661N.png" alt="Home — Dark" width="250"> | <img src="Screenshot_20261130-072629_AIO%20P661N.png" alt="Home — Light" width="250"> |
+| **Flasher** | <img src="Screenshot_20261130-072719_AIO%20P661N.png" alt="Flasher — Dark" width="250"> | <img src="Screenshot_20261130-072726_AIO%20P661N.png" alt="Flasher — Light" width="250"> |
+| **About** | <img src="Screenshot_20261130-072612_AIO%20P661N.png" alt="About — Dark" width="250"> | <img src="Screenshot_20261130-072633_AIO%20P661N.png" alt="About — Light" width="250"> |
+
 ## Download
 
 | | |
