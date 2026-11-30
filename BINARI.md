@@ -1,8 +1,8 @@
-# Indeks File Biner
+# Binary File Index
 
-File berikut adalah file biner (APK, DA, auth, gambar, audio) sehingga tidak dapat di-push lewat GitHub API teks. File aslinya ada di paket biner pendamping: Release [v1.3.10-archive](https://github.com/pstrabed-dot/aio-p661n-rescue/releases/tag/v1.3.10-archive) (`arsip-biner-p661n.zip`). SHA-256 untuk verifikasi:
+The following are binary files (APKs, DAs, auth files, images, audio), so they cannot be pushed through GitHub's text API. The original files live in the companion binary package: Release [v1.3.10-archive](https://github.com/pstrabed-dot/aio-p661n-rescue/releases/tag/v1.3.10-archive) (`arsip-biner-p661n.zip`). SHA-256 for verification:
 
-| File | Ukuran (byte) | SHA-256 |
+| File | Size (bytes) | SHA-256 |
 |---|---:|---|
 | `dokumen/banner-aio-p661n-rescue-v134.png` | 52564 | `8eca0f7cdd805d6541ab803d27626266187ea25c7849ec72cb2859f8dfee6f41` |
 | `pengujian/authzip-work/MT6833_15_2025_DA1.bin` | 337208 | `722bc21475bca1a6794ae0a703808d148b457768ee1258ca3532a758408b61b9` |
