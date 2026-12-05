@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-feature
+        android:name="android.hardware.usb.host"
+        android:required="true" />
+
+    <!-- Akses berkas SEMUA lewat SAF (pemilih folder/berkas sistem:
+         OpenDocument / OpenDocumentTree) — izin per-URI dari sistem,
+         bukan akses penyimpanan luas. MANAGE_EXTERNAL_STORAGE
+         dicabut di v0.27 (perbaikan audit F6): tidak ada jalur kode
+         yang memakainya sejak konsol manual dihapus (v0.24).
+         READ_EXTERNAL_STORAGE lama dipertahankan hanya sebagai
+         cadangan pemilih berkas di Android <= 12. -->
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+
+    <application
+        android:label="AIO P661N"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|keyboardHidden">
+            <!-- singleTask (perbaikan bug 24 Nov 2026): tanpa ini, setiap
+                 colok OTG saat aplikasi sudah terbuka, Android membuat
+                 salinan MainActivity BARU di atas yang lama — target yang
+                 bootloop (colok-lepas berulang) menumpuk puluhan salinan,
+                 tombol jadi tidak bisa dipencet dan Back terasa seperti
+                 membuka banyak tab. Dengan singleTask, intent
+                 USB_DEVICE_ATTACHED diteruskan ke activity yang sudah ada
+                 (onNewIntent) dan deteksi tetap jalan lewat receiver pasif. -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
+                android:resource="@xml/device_filter" />
+        </activity>
+    </application>
+</manifest>

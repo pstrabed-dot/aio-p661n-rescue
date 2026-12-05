@@ -1,0 +1,8 @@
+HASIL UJI v150-test (v1.4.9) — dijalankan 3 Des 2026 melawan pohon final v1.4.9.
+TOTAL: 14 PASS / 0 FAIL (SEMUA UJI LULUS).
+Suite penuh (runner run-suite-v151.sh, log suite-v151-final.log + lari ulang
+terarah v150-test sesudah mkdir out/): 1675 PASS / 0 FAIL dari 38 harness —
+rekonsiliasi persis dari baseline v1.4.8 (1661): +14 cek baru v150-test,
+nol cek hilang. Pin v149-test T1/T2 DIBALIK (nol literal -> hitungan persis
+8 fontSize / 5 fontWeight, semuanya wilayah Force). Pin versi 129->130 /
+1.4.8->1.4.9 diperbarui di 17 harness (transisi standar).
