@@ -111,7 +111,7 @@ fun main(args: Array<String>) {
     check("SRC tidak ada kata AUP di baris log PreloaderBurst", !logLinesAup)
     val terlarang = listOf("gaya Penumbra", "baca-saja", "Baca-Saja", "setara AUP")
     check("SRC frasa terlarang nol di dua file integrasi", terlarang.none { burstSrc.contains(it) || logicSrc.contains(it) })
-    check("SRC versi aplikasi 1.4.13 / 134 (label diperbarui v1.4.13)", gradleSrc.contains("versionName = \"1.4.13\"") && gradleSrc.contains("versionCode = 134"))
+    check("SRC versi aplikasi 1.4.14 / 135 (label diperbarui v1.4.14)", gradleSrc.contains("versionName = \"1.4.14\"") && gradleSrc.contains("versionCode = 135"))
 
     println("TOTAL: $pass PASS / $fail FAIL")
     if (fail == 0) println("SEMUA UJI LULUS")

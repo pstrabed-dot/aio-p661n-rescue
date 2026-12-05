@@ -39,8 +39,8 @@ fun main(args: Array<String>) {
     val adbSrc = File(args[2]).readText()
     val manifestSrc = File(args[3]).readText()
 
-    check("V0 versi aplikasi 1.4.13 / versionCode 134",
-        gradleSrc.contains("versionName = \"1.4.13\"") && gradleSrc.contains("versionCode = 134"))
+    check("V0 versi aplikasi 1.4.14 / versionCode 135",
+        gradleSrc.contains("versionName = \"1.4.14\"") && gradleSrc.contains("versionCode = 135"))
 
     // --- #1 gerbang Scatter (logika murni) ---
     val mismatch = packageModelCheck(null, listOf("preloader_k73v1_64.bin", "boot.img"))
@@ -132,7 +132,7 @@ fun main(args: Array<String>) {
     check("B3 compact memakai labelSmall + ikon 14.dp",
         mainSrc.contains("MaterialTheme.typography.labelSmall") && mainSrc.contains("if (compact) 14.dp else 16.dp"))
     val plainBadge = mainSrc.split("ExperimentalBadge()").size - 1
-    check("B4 pemakaian standar (layar BROM) tetap ada persis 1 (aktual $plainBadge)", plainBadge == 1)
+    check("B4 pemakaian standar: layar BROM + seksi BROM Patch (Kamakiri2) = 2 (aktual $plainBadge)", plainBadge == 2)
     check("B5 teks badge tetap persis \"Experimental\"", mainSrc.contains("\"Experimental\""))
 
     println("TOTAL: $pass PASS / $fail FAIL")

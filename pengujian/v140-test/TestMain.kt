@@ -232,8 +232,8 @@ fun main(args: Array<String>) {
         mainSrc.contains("Sertakan persist (bawaan OFF"))
 
     // ---- J: versi ----
-    check("J: versionCode 134", gradle.contains("versionCode = 134"))
-    check("J: versionName 1.4.13", gradle.contains("versionName = \"1.4.13\""))
+    check("J: versionCode 135", gradle.contains("versionCode = 135"))
+    check("J: versionName 1.4.14", gradle.contains("versionName = \"1.4.14\""))
 
     println("TOTAL: $pass PASS / $fail FAIL")
     if (fail == 0) println("SEMUA UJI LULUS")

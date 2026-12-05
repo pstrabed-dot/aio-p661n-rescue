@@ -37,8 +37,8 @@ fun main(args: Array<String>) {
     val fEnd = mainSrc.indexOf("// Tab Flasher", fStart)
     val forceSeg = if (fStart >= 0 && fEnd > fStart) mainSrc.substring(fStart, fEnd) else ""
 
-    check("F0 versi aplikasi 1.4.13 / versionCode 134",
-        gradleSrc.contains("versionName = \"1.4.13\"") && gradleSrc.contains("versionCode = 134"))
+    check("F0 versi aplikasi 1.4.14 / versionCode 135",
+        gradleSrc.contains("versionName = \"1.4.14\"") && gradleSrc.contains("versionCode = 135"))
     check("F1 segmen Force ditemukan", forceSeg.isNotEmpty())
     check("F2 statusTitle v1.4.3 harfiah (Bold 18.sp, warna status)",
         forceSeg.contains("Text(statusTitle, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = statusColor)"))

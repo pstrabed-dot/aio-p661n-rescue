@@ -189,7 +189,7 @@ fun main(args: Array<String>) {
     // v1.4.6 DIBALIK KE BENTUK v1.4.3: judul status Force memakai
     // token mentah StatusWarn seperti pohon v1.4.3 (pasangan dua
     // tema v1.4.4 poin 8 tidak ikut basis yang user tunjuk).
-    check("L4 judul status Force: LISTENING kuning + BURSTING/WAITING biru primary (planning user v1.4.13, MENGGANTI pemetaan v1.4.3)", mainSrc.contains("SessionState.LISTENING -> StatusWarn") && mainSrc.contains("SessionState.BURSTING, SessionState.WAITING_FASTBOOT -> MaterialTheme.colorScheme.primary"))
+    check("L4 judul status Force: LISTENING kuning + BURSTING/WAITING biru primary (planning user v1.4.14, MENGGANTI pemetaan v1.4.3)", mainSrc.contains("SessionState.LISTENING -> StatusWarn") && mainSrc.contains("SessionState.BURSTING, SessionState.WAITING_FASTBOOT -> MaterialTheme.colorScheme.primary"))
     // v1.4.5 SENGAJA DIBALIK (perintah user 2 Des 19:42): stepper
     // Force DIBUANG dari UI (restorasi tampilan era v1.4.2) —
     // ForceStageStepper & label Stage tidak ada lagi di source.
@@ -223,8 +223,8 @@ fun main(args: Array<String>) {
 
     // --- J: versi ---
     val gradleSrc = File(args[1]).readText()
-    check("J1 versionName 1.4.13", gradleSrc.contains("versionName = \"1.4.13\""))
-    check("J2 versionCode 134", gradleSrc.contains("versionCode = 134"))
+    check("J1 versionName 1.4.14", gradleSrc.contains("versionName = \"1.4.14\""))
+    check("J2 versionCode 135", gradleSrc.contains("versionCode = 135"))
 
     println("TOTAL: $pass PASS / $fail FAIL")
     if (fail == 0) println("SEMUA UJI LULUS")

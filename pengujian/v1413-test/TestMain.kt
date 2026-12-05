@@ -8,7 +8,7 @@ import com.khajat.p661nrescue.usb.FullFlashMethods
 import com.khajat.p661nrescue.usb.FullFlashMethod
 import com.khajat.p661nrescue.usb.readSparseExpandedHead
 
-// Uji offline v1.4.13 — paket PLANNING hasil ronde inspeksi
+// Uji offline v1.4.14 — paket PLANNING hasil ronde inspeksi
 // 3 Des 2026 sore (semua planning, dibangun atas perintah user
 // 17:49 "Build dulu aplikasi nya, untuk di tes ke ddani"):
 //   M: peringatan ISI file Flash Partition (ImageMagicLogic) —
@@ -40,8 +40,8 @@ fun main(args: Array<String>) {
     val mainSrc = File(args[0]).readText()
     val gradleSrc = File(args[1]).readText()
 
-    check("V1 versi aplikasi 1.4.13 / versionCode 134",
-        gradleSrc.contains("versionName = \"1.4.13\"") && gradleSrc.contains("versionCode = 134"))
+    check("V1 versi aplikasi 1.4.14 / versionCode 135",
+        gradleSrc.contains("versionName = \"1.4.14\"") && gradleSrc.contains("versionCode = 135"))
 
     // ---- M: ImageMagicLogic ----
     val bootHead = headOf { b -> "ANDROID!".toByteArray().copyInto(b) }

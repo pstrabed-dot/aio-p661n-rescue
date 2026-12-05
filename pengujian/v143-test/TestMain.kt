@@ -73,8 +73,8 @@ fun main(args: Array<String>) {
     check("E10 tanpa INIT_EXT_RAM crafted di jalur probe baru", !clientSrc.contains("runDa1DevinfoProbe") || !mainSrc.contains("emi_count"))
 
     // --- J. Versi ---
-    check("J1 versionName 1.4.13", gradleSrc.contains("versionName = \"1.4.13\""))
-    check("J2 versionCode 134", gradleSrc.contains("versionCode = 134"))
+    check("J1 versionName 1.4.14", gradleSrc.contains("versionName = \"1.4.14\""))
+    check("J2 versionCode 135", gradleSrc.contains("versionCode = 135"))
 
     println("TOTAL: $pass PASS / $fail FAIL")
     if (fail == 0) println("SEMUA UJI LULUS")

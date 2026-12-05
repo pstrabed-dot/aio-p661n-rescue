@@ -54,8 +54,8 @@ fun main(args: Array<String>) {
 
     // --- A: versi ---
     // v1.4.7: pin versi digeser 127/"1.4.6" -> 128/"1.4.7" (transisi standar).
-    check("A1 versionCode 134", gradleSrc.contains("versionCode = 134"))
-    check("A2 versionName 1.4.13", gradleSrc.contains("versionName = \"1.4.13\""))
+    check("A1 versionCode 135", gradleSrc.contains("versionCode = 135"))
+    check("A2 versionName 1.4.14", gradleSrc.contains("versionName = \"1.4.14\""))
 
     // --- B: tap dihapus total ---
     check("B1 nol pemanggilan .tap() di MainActivity", !mainSrc.contains(".tap()"))

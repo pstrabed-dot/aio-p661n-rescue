@@ -106,8 +106,8 @@ fun main(args: Array<String>) {
 
     // --- J: versi ---
     val gradleSrc = File(args[3]).readText()
-    check("J1 versionName 1.4.13", gradleSrc.contains("versionName = \"1.4.13\""))
-    check("J2 versionCode 134", gradleSrc.contains("versionCode = 134"))
+    check("J1 versionName 1.4.14", gradleSrc.contains("versionName = \"1.4.14\""))
+    check("J2 versionCode 135", gradleSrc.contains("versionCode = 135"))
 
     println("TOTAL: $pass PASS / $fail FAIL")
     if (fail == 0) println("SEMUA UJI LULUS")
