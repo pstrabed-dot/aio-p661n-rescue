@@ -9,6 +9,8 @@ a Bugjaeger replacement that works phone-to-phone over USB OTG. No PC required �
 the host phone drives the bricked unit through BROM, Download Agent, fastboot, and ADB.
 Material 3, no gimmicks — every feature has to be proven working on a real P661N.
 
+**Free & open source** (MIT — see [`LICENSE`](LICENSE)). This archive publishes the project's full progress: what worked, what failed, and the evidence for both — release notes, test results, daily journals, and the research record in `proyek/STATUS.md`.
+
 > **Read this first:** [`proyek/STATUS.md`](proyek/STATUS.md) — the project's compact source of truth
 > (gate status, release history, verification evidence), and [`proyek/GOAL.md`](proyek/GOAL.md).
 
