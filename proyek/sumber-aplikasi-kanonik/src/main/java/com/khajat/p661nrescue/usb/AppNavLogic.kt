@@ -59,13 +59,15 @@ object AppNavLogic {
     }
 
     /**
-     * Mode dari nilai tersimpan. v1.3.1 (spec user): bawaan =
-     * GELAP — nilai kosong ATAU tidak dikenal berarti belum ada
-     * pilihan tersimpan, jadi ikut bawaan. Pilihan eksplisit
-     * user di Tentang (sistem/terang/gelap) selalu dihormati.
+     * Mode dari nilai tersimpan. v1.4.1 (spec user, menggantikan
+     * bawaan v1.3.1): bawaan = SISTEM — nilai kosong ATAU tidak
+     * dikenal berarti belum ada pilihan tersimpan, jadi tema
+     * mengikuti sistem. Pilihan eksplisit user di Tentang
+     * (sistem/terang/gelap) selalu dihormati seperti sebelumnya.
+     * Navigasi tetap charcoal di kedua mode (tidak berubah).
      */
     fun themeModeFromStored(value: String?): ThemeMode =
-        ThemeMode.values().firstOrNull { it.stored == value } ?: ThemeMode.GELAP
+        ThemeMode.values().firstOrNull { it.stored == value } ?: ThemeMode.SISTEM
 
     /** Keputusan gelap/terang final dari mode + keadaan sistem. */
     fun isDark(mode: ThemeMode, systemDark: Boolean): Boolean = when (mode) {

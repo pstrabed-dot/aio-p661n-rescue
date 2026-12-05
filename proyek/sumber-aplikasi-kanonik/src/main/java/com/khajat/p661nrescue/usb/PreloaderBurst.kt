@@ -27,6 +27,24 @@ import kotlinx.coroutines.delay
  *
  * Fungsi ini hanya MENULIS string itu. Keberhasilan tidak diputuskan di sini,
  * melainkan dari perangkat yang muncul kembali sebagai perangkat fastboot.
+ *
+ * v1.4.1: di awal burst, pada interface pertama yang berhasil diklaim &
+ * disiapkan, dilakukan SATU percobaan switch terstruktur (AupSwitchLogic,
+ * dari bedah CMD_BootAsFASTBOOT di rea-cases/aup-v165): berburu banner
+ * "READY" di endpoint IN, dan HANYA bila tertangkap, kirim urutan switch
+ * lengkapnya sekali. Bila READY tidak tertangkap atau satu tulisan gagal,
+ * burst lama di bawah berjalan persis seperti sebelumnya untuk sisa sesi.
+ * Sukses percobaan itu dipetakan ke Result.DeviceGone — vonis akhirnya
+ * tetap re-enumerasi fastboot + getvar di ForceScreen, bukan terkirimnya
+ * urutan.
+ *
+ * v1.4.3 (Switch READY v2, SwitchReadyV2Logic): percobaan switch
+ * tidak lagi sekali per burst() — ia boleh SATU kali per interface
+ * yang diklaim di burst() ini (burst baru = siklus baru = daftar
+ * direset), dengan jendela berburu ADAPTIF (tumbuh per percobaan,
+ * dibatasi). Gerbang mutlak tetap: urutan hanya jalan bila READY
+ * tertangkap di percobaan itu; fallback burst lama tetap persis
+ * berjalan sesudah percobaan yang gagal.
  */
 class PreloaderBurst(
     private val log: (String) -> Unit,
@@ -68,13 +86,35 @@ class PreloaderBurst(
             ?.takeIf { it.interfaceClass == CdcAcm.CLASS_CDC_DATA }?.id
 
         var sent = 0
-        var consecutiveFailures = 0
         val payload = "FASTBOOT".toByteArray(Charsets.US_ASCII)
+        // v1.4.3 (Switch READY v2): daftar interface yang sudah
+        // dicoba switch-nya di burst() ini — percobaan boleh satu
+        // kali PER INTERFACE (keputusan SwitchReadyV2Logic.
+        // shouldAttemptOnInterface); burst() baru mereset daftar
+        // ini, jadi tiap siklus preloader dapat percobaannya lagi.
+        // (v1.4.1: maksimal sekali per burst(), interface pertama.)
+        val switchAttemptedIfaces = mutableSetOf<Int>()
 
-        outer@ for (iface in candidates) {
+        // v1.4.0: ROTASI INTERFACE round-robin (ForceFastbootLogic.
+        // burstAction). Dulu burst menempel di interface PERTAMA yang
+        // bisa diklaim sampai perangkat lepas / sesi habis — interface
+        // yang menulis OK tapi tidak didengar preloader membuang
+        // seluruh sesi. Kini tiap interface dapat irisan
+        // BURST_SLICE_MS, lalu burst pindah ke kandidat berikutnya
+        // dan berputar lagi dari pertama selama shouldContinue().
+        // Kegagalan beruntun >= FAILURE_THRESHOLD hanya jadi vonis
+        // DEVICE_GONE di interface TERAKHIR; di interface lain ia
+        // berarti pindah (bisa jadi interface-nya yang mati).
+        var round = 0
+        roundRobin@ while (shouldContinue()) {
+            val pos = round % candidates.size
+            val isLastInterface = pos == candidates.size - 1
+            round++
+            val iface = candidates[pos]
             if (!connection.claimInterface(iface, true)) {
                 log("Gagal klaim interface ${iface.id}, coba berikutnya.")
-                continue
+                delay(CdcAcm.BURST_INTERVAL_MS)
+                continue@roundRobin
             }
             // Siapkan port: jalur CDC ACM penuh bila interface ini adalah
             // data CDC dan ada interface komunikasinya; selain itu fallback
@@ -90,10 +130,48 @@ class PreloaderBurst(
             if (outEndpoint == null) {
                 claimedComm?.let { connection.releaseInterface(it) }
                 connection.releaseInterface(iface)
-                continue
+                continue@roundRobin
             }
+            // v1.4.0: bersihkan halt endpoint SEBELUM burst di
+            // interface ini (best-effort, pola FastbootClient.
+            // resetEndpointsAfterForceFastboot) — endpoint yang
+            // stall dari siklus bootloop sebelumnya membuat semua
+            // tulisan gagal diam-diam.
+            clearEndpointHalts(
+                connection,
+                outEndpoint,
+                bulkEndpoint(iface, UsbConstants.USB_DIR_IN),
+            )
             log("Burst dimulai di interface ${iface.id} (endpoint 0x${Integer.toHexString(outEndpoint.address)}).")
 
+            // v1.4.3 (Switch READY v2): percobaan switch READY
+            // SATU kali di interface ini (bila interface ini belum
+            // dicoba di burst ini), sebelum burst buta berjalan di
+            // irisan ini. Sukses = perangkat diharapkan lepas
+            // menuju fastboot (Result.DeviceGone, semantik yang
+            // sama dengan burst yang berhenti dijawab). Gagal /
+            // READY tidak ada = null, burst lama lanjut untuk
+            // sisa irisan & interface berikutnya dapat giliran
+            // percobaannya sendiri.
+            if (SwitchReadyV2Logic.shouldAttemptOnInterface(switchAttemptedIfaces, iface.id)) {
+                val attemptIndex = SwitchReadyV2Logic.nextAttemptIndex(switchAttemptedIfaces)
+                switchAttemptedIfaces.add(iface.id)
+                val inEndpoint = bulkEndpoint(iface, UsbConstants.USB_DIR_IN)
+                if (inEndpoint == null) {
+                    log("Switch READY: tidak ada endpoint IN di interface ini; lewati, lanjut burst.")
+                } else {
+                    val aupWrites = tryAupSwitch(connection, outEndpoint, inEndpoint, shouldContinue, attemptIndex)
+                    if (aupWrites != null) {
+                        claimedComm?.let { connection.releaseInterface(it) }
+                        connection.releaseInterface(iface)
+                        return Result.DeviceGone(aupWrites)
+                    }
+                }
+            }
+
+            val ifaceStartMs = System.currentTimeMillis()
+            var consecutiveFailures = 0
+            var action = ForceFastbootLogic.BurstAction.CONTINUE
             while (shouldContinue()) {
                 val written = connection.bulkTransfer(outEndpoint, payload, payload.size, 120)
                 // v1.3.0 (audit H-4): tulisan SEBAGIAN (>= 0 tapi kurang
@@ -107,21 +185,161 @@ class PreloaderBurst(
                     if (sent % 25 == 0) log("FASTBOOT terkirim x$sent ...")
                 } else {
                     consecutiveFailures++
-                    if (consecutiveFailures >= 6) {
-                        // Perangkat berhenti menjawab: hampir pasti ia sudah lepas
-                        // dari mode preloader (reboot menuju fastboot atau siklus berikut).
-                        claimedComm?.let { connection.releaseInterface(it) }
-                        connection.releaseInterface(iface)
-                        return Result.DeviceGone(sent)
-                    }
                 }
+                action = ForceFastbootLogic.burstAction(
+                    System.currentTimeMillis() - ifaceStartMs,
+                    consecutiveFailures,
+                    isLastInterface,
+                )
+                if (action != ForceFastbootLogic.BurstAction.CONTINUE) break
                 delay(CdcAcm.BURST_INTERVAL_MS)
             }
             claimedComm?.let { connection.releaseInterface(it) }
             connection.releaseInterface(iface)
-            break@outer
+            when {
+                !shouldContinue() -> break@roundRobin
+                action == ForceFastbootLogic.BurstAction.DEVICE_GONE -> {
+                    // Perangkat berhenti menjawab di interface terakhir:
+                    // hampir pasti ia sudah lepas dari mode preloader
+                    // (reboot menuju fastboot atau siklus berikut).
+                    return Result.DeviceGone(sent)
+                }
+                action == ForceFastbootLogic.BurstAction.NEXT_INTERFACE ->
+                    log("Burst pindah interface (rotasi; tembakan sejauh ini $sent).")
+            }
         }
         return Result.Cancelled(sent)
+    }
+
+    /**
+     * v1.4.1 (v2 di v1.4.3): satu percobaan urutan switch
+     * terstruktur (AupSwitchLogic.sequence()) di satu interface.
+     * Mengembalikan jumlah tulisan
+     * utuh bila SELURUH urutan terkirim, atau null bila percobaan
+     * tidak berlaku / gagal di tengah (pemanggil lalu menjalankan
+     * burst lama). Langkah ReadResponse best-effort: byte yang
+     * datang dicatat hex-nya, kosong pun tidak menggagalkan.
+     * Langkah Write WAJIB utuh — tulisan sebagian membatalkan
+     * urutan, karena payload terpotong bukan perintah apa pun.
+     */
+    private fun tryAupSwitch(
+        connection: UsbDeviceConnection,
+        outEndpoint: UsbEndpoint,
+        inEndpoint: UsbEndpoint,
+        shouldContinue: () -> Boolean,
+        attemptIndex: Int = 0,
+    ): Int? {
+        // (a) Berburu banner READY dalam jendela ADAPTIF v1.4.3
+        // (SwitchReadyV2Logic.huntWindowMs: basis
+        // AupSwitchLogic.READY_WINDOW_MS, tumbuh per percobaan,
+        // dibatasi), potongan kecil — banner boleh terpotong di
+        // tengah antar-baca (ReadyScanner membawa ekornya).
+        // Timing tertangkapnya READY dicatat dalam ms.
+        val scanner = AupSwitchLogic.ReadyScanner()
+        val huntWindowMs = maxOf(AupSwitchLogic.READY_WINDOW_MS, SwitchReadyV2Logic.huntWindowMs(attemptIndex))
+        val huntStartMs = System.currentTimeMillis()
+        val huntDeadline = huntStartMs + huntWindowMs
+        val chunk = ByteArray(512)
+        while (shouldContinue() && System.currentTimeMillis() < huntDeadline && !scanner.found) {
+            val n = try {
+                connection.bulkTransfer(
+                    inEndpoint, chunk, chunk.size,
+                    AupSwitchLogic.READ_CHUNK_TIMEOUT_MS.toInt(),
+                )
+            } catch (_: Exception) {
+                -1
+            }
+            if (n > 0) scanner.feed(chunk, n)
+        }
+        val huntElapsedMs = System.currentTimeMillis() - huntStartMs
+        log(
+            "Switch READY: ${scanner.totalBytes} byte terlihat dalam jendela ${huntWindowMs} ms (percobaan interface ke-${attemptIndex + 1}); " +
+                if (scanner.found) "READY tertangkap pada +${huntElapsedMs} ms." else "READY tidak tertangkap."
+        )
+        // (b) Urutan HANYA jalan di cabang READY tertangkap.
+        if (!scanner.found) return null
+
+        var writes = 0
+        for (step in AupSwitchLogic.sequence()) {
+            if (!shouldContinue()) return null
+            when (step) {
+                is AupSwitchLogic.Step.Write -> {
+                    val written = try {
+                        connection.bulkTransfer(outEndpoint, step.data, step.data.size, 500)
+                    } catch (_: Exception) {
+                        -1
+                    }
+                    if (written != step.data.size) {
+                        log("Switch READY: langkah ${step.label} tertulis $written/${step.data.size} — urutan dibatalkan, lanjut burst.")
+                        return null
+                    }
+                    writes++
+                    log("Switch READY: ${step.label} terkirim.")
+                }
+                is AupSwitchLogic.Step.ReadResponse -> {
+                    val resp = readSwitchResponse(connection, inEndpoint, step)
+                    log(
+                        if (resp.isEmpty()) "Switch READY: respons kosong."
+                        else "Switch READY: respons ${resp.size} byte: ${toHex(resp)}"
+                    )
+                }
+            }
+        }
+        // (c) Semua tulisan utuh: perangkat diharapkan lepas
+        // menuju fastboot; vonis tetap di re-enumerasi + getvar.
+        log("Switch READY: urutan switch lengkap terkirim ($writes tulisan).")
+        return writes
+    }
+
+    /** Baca respons switch sampai maxBytes atau timeout total
+     *  langkah habis (potongan pendek, best-effort). */
+    private fun readSwitchResponse(
+        connection: UsbDeviceConnection,
+        inEndpoint: UsbEndpoint,
+        step: AupSwitchLogic.Step.ReadResponse,
+    ): ByteArray {
+        val collected = mutableListOf<Byte>()
+        val deadline = System.currentTimeMillis() + step.timeoutMs
+        val tmp = ByteArray(step.maxBytes)
+        while (collected.size < step.maxBytes && System.currentTimeMillis() < deadline) {
+            val want = minOf(step.maxBytes - collected.size, tmp.size)
+            val n = try {
+                connection.bulkTransfer(
+                    inEndpoint, tmp, want,
+                    AupSwitchLogic.READ_CHUNK_TIMEOUT_MS.toInt(),
+                )
+            } catch (_: Exception) {
+                -1
+            }
+            if (n > 0) for (i in 0 until n) collected.add(tmp[i])
+        }
+        return ByteArray(collected.size) { collected[it] }
+    }
+
+    private fun toHex(bytes: ByteArray): String =
+        bytes.joinToString(" ") { "%02X".format(it.toInt() and 0xFF) }
+
+    /**
+     * v1.4.0: CLEAR_FEATURE(ENDPOINT_HALT) best-effort ke endpoint
+     * OUT dan IN interface yang akan di-burst — bmRequestType 0x02
+     * (standard, recipient endpoint), bRequest 0x01, wValue 0,
+     * wIndex = alamat endpoint; persis pola FastbootClient.
+     * resetEndpointsAfterForceFastboot. Kegagalan dicatat lalu
+     * diabaikan: pembersihan ini tidak pernah menggagalkan burst.
+     */
+    private fun clearEndpointHalts(
+        connection: UsbDeviceConnection,
+        outEndpoint: UsbEndpoint,
+        inEndpoint: UsbEndpoint?,
+    ) {
+        for (ep in listOfNotNull(outEndpoint, inEndpoint)) {
+            try {
+                val r = connection.controlTransfer(0x02, 0x01, 0, ep.address, null, 0, 1000)
+                log("Burst: CLEAR_FEATURE(ENDPOINT_HALT) 0x${Integer.toHexString(ep.address)} -> $r.")
+            } catch (e: Exception) {
+                log("Burst: CLEAR_FEATURE 0x${Integer.toHexString(ep.address)} dilewati (${e.message}).")
+            }
+        }
     }
 
     /**

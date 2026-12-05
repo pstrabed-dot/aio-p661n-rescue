@@ -1,0 +1,20 @@
+HASIL UJI v147-test — harness BARU v1.4.6 (ronde perbaikan vonis user atas v1.4.5)
+Dijalankan sebagai bagian suite penuh run-suite-v148.sh, 2 Des 2026.
+Hasil: TOTAL: 34 PASS / 0 FAIL — SEMUA UJI LULUS.
+
+Isi: pin-pin ronde v1.4.6 —
+A versi 127/1.4.6; B tap DIHAPUS TOTAL (nol .tap(), Sfx tanpa
+tap/pop/boing, aset .ogg ketiganya absen, success/error tetap);
+C banner video original edit-teks (BannerIntro.kt absen,
+banner_intro.mp4 ada, BannerVideo ter-wire, StaticBanner tetap,
+crossfade 500 ms); D History + Device Info ADA di Beranda
+(anti-regresi insiden v1.4.5); E basis UI v1.4.3 (wadah Tools,
+ForceStageStepper + label Stage:, badge AssistChip + ikon Info);
+F About (Built by @Evenimaycry7 + S&C tulis-ulang, baris Rose/
+Neko absen); G warna log lembut dua tema (6 token + akses log*);
+H Bootloader disederhanakan (checkbox ringkas, InfoHint rincian,
+peringatan Lock BL verbatim, dialog format data terkunci);
+I FlashFileRow + format "flash • total"; J latar ikon hitam
+(pindahan dari v146-test yang pensiun ronde ini).
+
+ADDENDUM v1.4.7 (3 Des 2026): pin A1/A2 digeser 127/"1.4.6" -> 128/"1.4.7" (transisi versi standar). Pin lain tidak berubah; 34/34 tetap lulus.

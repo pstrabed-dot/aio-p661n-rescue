@@ -1,0 +1,64 @@
+HASIL-UJI v144-test + suite penuh — RILIS v1.4.3 (2 Des 2026)
+==============================================================
+Suite penuh (run-suite-v144.sh, 31 harness aktif) di pohon final:
+TOTAL 1535 PASS / 0 FAIL (baseline v1.4.2 = 1486 + 49 cek baru).
+v100/v101/v110/v111 format total lama — run.log masing-masing
+hijau penuh (86/47/60/32 PASS, 0 FAIL) seperti catatan rilis lalu.
+
+v144-test (49 cek): A SwitchReadyV2Logic jendela adaptif &
+per-interface (7), B ForceStageLogic 6 tahap (8), C
+PreflightLogic vonis/parse/shortHash (13), D
+SideloadDeviceLogic persen perangkat (5), E ikatan source
+(14), J pin versi 1.4.3/124 (2).
+
+Riwayat perbaikan selama pengembangan (jujur):
+- Lari pertama v144: B8 GAGAL — semantik ForceStageLogic.
+  stageDone di tahap Result dikoreksi di PRODUKSI (gagal tidak
+  menuntaskan tahap mana pun; hanya sukses yang menuntaskan),
+  lalu asersi B8 ditulis ulang memin semantik itu persis.
+- Suite lari pertama: v134 2 FAIL (kartu file radius 16dp
+  melanggar pin radius 20dp; HorizontalDivider melanggar
+  aturan desain v1.3.4 "pemisah = spasi/tonal") — keduanya
+  diperbaiki di PRODUKSI (radius 20dp; divider diganti jarak
+  kelompok Spacing + judul Lock BL berwarna error), bukan
+  asersinya yang dilemahkan. v140 1 FAIL (pin sessionSummary).
+- Build Gradle lari pertama GAGAL kompilasi: ikon
+  RadioButtonUnchecked & Description tidak ada di set ikon
+  lokal (material-icons-core) — diganti lingkaran border
+  (pending) + ikon List (file); planFullFlash perlu scan!!.
+  Build ulang: BUILD SUCCESSFUL.
+
+Pengungkapan asersi lama yang berubah:
+- Pin versi 1.4.2/123 -> 1.4.3/124 di 14 harness (pola transisi
+  rilis standar, hanya pin versi): v125 R6, v130, v131, v1310,
+  v132, v133, v134, v135, v136 J, v137 J, v139 J, v140 J,
+  v142, v143 J.
+- v142-test SENGAJA DIBALIK: asersi penanda "satu percobaan
+  (aupAttempted)" diganti asersi bentuk v2
+  (switchAttemptedIfaces + SwitchReadyV2Logic.
+  shouldAttemptOnInterface + aupAttempted absen) — perilaku
+  poin 1 rancangan v1.4.3 memang mengubahnya.
+- v140-test SENGAJA DIBALIK: pin "kartu status memakai
+  sessionSummary" diganti pin chip sesi (poin 5 rancangan:
+  angka sesi = Chip M3). Fungsi sessionSummary tetap ada dan
+  tetap diuji di seksi D harness yang sama.
+
+Verifikasi biner APK final:
+- aapt badging: versionName 1.4.3 / versionCode 124.
+- apksigner: sertifikat 108c3f3f...af4 (pin sama).
+- sha256 1e53e5bdd30a7dcb2628eb69dfd8ac38f8d03e64be85e98180b9c4674f51043f,
+  1.863.454 byte; cmp build = goal files/ = your_files/ IDENTIK.
+- Dex: frasa terlarang "gaya Penumbra"/"baca-saja"/"Baca-Saja"/
+  "setara AUP" = 0 semua. Penanda baru hadir: SwitchReadyV2Logic,
+  PreflightLogic, ForceStageLogic, SideloadDeviceLogic,
+  "Lanjut Flash", "Pre-flight: OK for", "Pre-flight: BLOCKED",
+  "READY tertangkap pada", "Perangkat memasang", "Experimental",
+  "Belum tuntas", "Stage:", "Cycles". (Nama fungsi komposabel
+  privat WizardStepChecklist/ForceStageStepper/ExperimentalBadge
+  tidak muncul sebagai string dex — ter-inline R8; kehadirannya
+  dibuktikan string uniknya + harness E6/E10/E12.)
+- Kata "AUP" di dex: 3 string teks bantuan historis v1.4.0
+  (identik di dex v1.4.2 — BUKAN tambahan v1.4.3); nol string
+  log/UI baru v1.4.3 memakai kata itu (harness E13).
+
+ADDENDUM v1.4.7 (3 Des 2026): pin versi digeser 127/"1.4.6" -> 128/"1.4.7" (transisi versi standar). Pin lain tidak berubah; tetap lulus penuh.

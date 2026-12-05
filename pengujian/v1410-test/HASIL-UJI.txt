@@ -1,0 +1,38 @@
+HASIL UJI v1410-test (v1.4.10, bundel audit) — 3 Des 2026
+==========================================================
+TOTAL: 35 PASS / 0 FAIL (SEMUA UJI LULUS)
+
+Cakupan: gerbang Scatter MISMATCH_OTHER (logika murni packageModelCheck
+G1-G3 + pin gerbang tombol G4 + pin cek ulang startScatterFlash G5);
+parse partition-size hex/desimal/null (P1-P4) + hitungan situs wizard
+hex-aware = 5 + nol parse polos tersisa (P5-P6); Erase verify-sebelum-
+erase (E1); sideload byte-check AdbClient: perbandingan ada, SEBELUM
+blok penutup, gagal jujur return null (S1-S3) + clamp persen UI (S4);
+History.timeLabel tanggal+jam persis "03 Des 09:12" untuk epoch
+2026-12-03 09:12 UTC (H1); batal aman Flasher: infrastruktur Job,
+cancel kooperatif cancel+join+History, 12 situs launchFlasher, gerbang
+kembali 2 tempat, laporan busy ke rangka (J1-J5); keep-screen-on
+Flasher+BROM 4 situs flag + nol WakeLock/permission baru (K1-K2);
+FlashSession jalur manual start/step/end (F1-F3); label "Command"
+(T1-T2); badge Experimental compact Home: definisi berparameter,
+pemakaian compact di Home, labelSmall+ikon 14dp, pemakaian standar
+layar BROM tetap 1, teks persis (B1-B5); versi 131/1.4.10 (V0).
+
+Suite penuh (run-suite-v1410.sh, log suite-v1410-run.log):
+38 harness, 1710 PASS / 0 FAIL. Rekonsiliasi: baseline v1.4.9
+1675 + harness baru v1410-test 35 = 1710 persis, nol cek hilang.
+
+Pengungkapan perubahan pin harness lama:
+(1) Pin versi 130/"1.4.9" -> 131/"1.4.10" di 19 harness (transisi
+    standar tiap rilis).
+(2) v145-test: pencarian segmen badge "private fun
+    ExperimentalBadge()" -> "private fun ExperimentalBadge(" (2
+    situs: badgeStart & rowEnd) + pin A3 ditulis ulang (ikon Info
+    standar 16dp / compact Home 14dp) + iBadge Tools
+    "ExperimentalBadge()" -> "ExperimentalBadge(" — semua karena
+    perintah user 3 Des 09:19 mengecilkan badge Home (definisi
+    kini berparameter compact; pemakaian Home berargumen).
+(3) v147-test: badgeStart sama seperti (2).
+(4) v148-test: iBadge Tools sama seperti (2).
+Tidak ada asersi logika yang dilemahkan; perubahan murni mengikuti
+bentuk kode yang diperintahkan user.

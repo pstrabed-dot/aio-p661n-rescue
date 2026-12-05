@@ -1,0 +1,91 @@
+HASIL UJI v145-test — AIO P661N Rescue v1.4.4 (hotfix 9 poin)
+==============================================================
+Tanggal: 2 Des 2026. Harness: v145-test/TestMain.kt (54 cek).
+Suite penuh (run-suite-v145.sh, 32 harness): 1589 PASS / 0 FAIL
+= baseline v1.4.3 1535 + 54 cek baru. Log: hidden_files/suite-v145.log.
+
+ISI BUNDEL (perintah user 2 Des 18:56-19:12, dari screenshot perangkat v1.4.3):
+1. Badge Experimental desain ulang: komponen kustom compact
+   (Surface tertiaryContainer radius penuh, tinggi 22dp, titik
+   6dp, teks 11sp SemiBold, TANPA AssistChip/ikon Info). Kartu
+   alat BROM Beranda direstruktur: baris judul (judul+badge+
+   chevron), tagline satu blok full-width. Di layar BROM badge
+   pindah ke header kartu Connection via SectionCard.headerBadge;
+   subteks tetap satu baris pendek.
+2. Kredit About PERSIS "Built by @Evenimaycry7" (perintah
+   eksplisit user 18:58) di kartu About, SemiBold 13sp, sebelum
+   baris App Version. String literal tunggal — utuh di dex.
+3. Daftar Flasher -> pola M3 ListItem (composable FlashFileRow):
+   ringkasan Scatter, Cara Grup (slotted+userdata+super luar/
+   dalam), langkah Upgrade. Headline 1 baris ellipsis,
+   supporting "file • ukuran" di bawahnya. Format ringkasan
+   Scatter diperbaiki: "17 flash • total 21.0 KB" (dulu label
+   "Langkah flash / total data" kehilangan pemisah).
+4. Suara klik: pilihan (b) aset baru — tap.ogg disintesis ulang
+   gaya klik Material (55 ms, klik noise+sinus, sha256
+   31fbed00..., 4.670 byte), volume tap 0,35 -> 0,9;
+   success/error 0,45 -> 0,75 (di bawah tap). Alasan (a)
+   ditolak: sfx.tap() dipanggil dari banyak titik tanpa View;
+   mengganti ke SoundEffectConstants = ubah arsitektur
+   satu-pintu SoundPool. Tok 185 Hz lama dibuang.
+5. Adaptif DPI/resolusi: audit grep — NOL lebar tetap
+   .width(N.dp) di MainActivity.kt & ui/*.kt; komponen baru
+   fillMaxWidth/weight, font sp, ListItem tanpa lebar tetap.
+6. Panel log: container surfaceContainerHigh -> Highest +
+   elevasi 3dp (melayang terpisah), baris ringkasan terlipat
+   Medium. Header LOG onSurface Bold tetap.
+7. Tangga lapisan kartu (mode gelap melebur): wadah SectionCard
+   Low -> Container + outline outlineVariant 1dp; kartu alat &
+   ExpandableSection Container -> High + outline; kartu hero
+   Force, kartu Device Response, kartu identitas Flasher
+   Low -> Container + outline; panel log Highest (teratas).
+   Nav bawah charcoal TIDAK diubah.
+8. Warna teks dua tema: akses komposabel statusOkText/
+   statusBadText/statusWarnText (pasangan: gelap = nilai lama
+   66BB6A/E57373/C6C6C6; terang = 2E7D32/BA1A1A/5C5C5C dipilih
+   dari luminansi skema). Dipakai: panel log (logLineColorThemed
+   baru, klasifikasi LogSeverityLogic sama), judul status Force,
+   stepper Force (nonaktif -> outlineVariant, bukan alpha),
+   checklist langkah wizard, baris FlashFileRow, chip identitas,
+   modeColor (A6A6A6 dibuang).
+9. Polish simple (mandat terbuka + addendum "simple, ga ramai
+   teks"): NOL teks/label baru ditambahkan. Tokenisasi komponen
+   bersama: padding ExpandableSection 14/10 -> Spacing.MD/SM,
+   inset log 14 -> MD, SectionCard padding 20 -> CARD_INNER
+   (nilai sama), kartu Device Response 16 -> MD (nilai sama);
+   tangga type: judul SectionCard & sheet info -> titleMedium,
+   judul ExpandableSection -> titleMedium, judul kartu alat ->
+   titleSmall, tagline -> bodySmall, InfoRow 13sp ->
+   labelLarge/bodyMedium, statusDetail Force 13sp -> bodyMedium,
+   checklist -> bodySmall/labelMedium, EmptyState 12.5sp ->
+   bodySmall. Audit teks: tidak ditemukan subteks redundan yang
+   aman dipangkas (badge tetap 1 kata, subteks BROM 1 baris,
+   peringatan keselamatan Lock BL utuh tidak disentuh).
+
+PENGUNGKAPAN (asesi/pin yang SENGAJA diubah):
+- Pin versi 15 harness lama diperbarui 124/1.4.3 -> 125/1.4.4
+  (pola transisi standar rilis).
+- v136-test seksi F SENGAJA DIBALIK: hash tap.ogg lama
+  acc319be... (tok 185 Hz v1.3.6) kini dipin sebagai
+  KETAKSAMAAN; hash baru 31fbed00... dipin positif.
+- Aturan desain v1.3.0 "kartu TANPA border" SENGAJA diubah
+  user lewat poin 7 (screenshot mode gelap) — outline halus
+  outlineVariant kini standar kartu.
+- logLineColor lama dipertahankan (fungsi murni, tak lagi
+  dipakai panel) — panel memakai logLineColorThemed.
+- DITUNDA (poin 9, pilih stabilitas): tokenisasi massal fontSize
+  12.5sp di badan layar Flasher/BROM (ukuran de-facto konsisten
+  se-aplikasi; churn massal berisiko visual tak terukur di
+  hotfix) dan spacedBy 12dp SectionCard (ritme kartu disengaja,
+  tidak ada token 12 di Spacing).
+- Dua lari suite awal sesi ini dibatalkan sendiri (SIGTERM)
+  karena spec poin tambahan masuk di tengah lari — BUKAN gagal
+  uji; suite final di atas dijalankan utuh dari awal di pohon
+  final (exit 0).
+
+STATUS JUJUR: semua terverifikasi OFFLINE (suite + build +
+dex). Bukti perangkat v1.4.4 belum ada — menunggu pasang &
+cek visual user (badge, About, daftar Flasher, klik, kontras
+dua tema) + protokol uji v1.4.3 yang masih terbuka.
+
+ADDENDUM v1.4.7 (3 Des 2026): pin B2 DIBALIK atas perintah user 03:29 — badge Experimental pindah dari samping kolom tagline (bentuk v1.4.3) ke baris judul kartu BROM; urutan pin kini judul < badge < tagline utuh. Pin J1/J2 digeser ke 128/"1.4.7". Sisanya tidak berubah; 55/55 tetap lulus.

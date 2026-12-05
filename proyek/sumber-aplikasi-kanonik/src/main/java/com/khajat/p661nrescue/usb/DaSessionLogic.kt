@@ -87,6 +87,16 @@ object DaSessionLogic {
         GET_PACKET_LENGTH(0x040007),
         GET_PARTITION_TBL_CATA(0x040009),
         GET_CONNECTION_AGENT(0x04000A),
+        // v1.4.2: devctrl GET untuk probe devinfo DA1 + set baca
+        // reinit DA2 — kode identik di kedua acuan (mtkclient
+        // xflash_param.py:48-69; Penumbra cmd.rs:65-93), semua
+        // dikirim acuan lewat send_devctrl. Murni baca.
+        GET_USB_SPEED(0x04000B),
+        GET_RAM_INFO(0x04000C),
+        GET_CHIP_ID(0x04000D),
+        GET_RANDOM_ID(0x040008),
+        GET_HRID(0x040014),
+        DA_STOR_LIFE_CYCLE_CHECK(0x080007),
         // v1.3.8: panggilan PERTAMA kedua acuan sesudah BOOT_TO
         // (mtkclient get_sla_status, xflash_lib.py:638; Penumbra
         // handle_sla, protocol.rs:845) — GET read-only, nilai

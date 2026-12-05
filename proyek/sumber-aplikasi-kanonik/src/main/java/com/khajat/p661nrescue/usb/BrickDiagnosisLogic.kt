@@ -39,7 +39,7 @@ object BrickDiagnosisLogic {
             id = "bootloop_fastboot",
             symptom = "Bootloop — fastboot masih bisa masuk",
             cause = "Partisi boot/sistem/vendor rusak atau tidak cocok (flash terputus, OTA gagal, atau image salah versi). Bootloader sendiri masih hidup.",
-            provenExit = "Full flash firmware stok. Empat jalur: Up FW, Full Flash (Cara Grup), Full Flash Scatter, atau flash manual per partisi (vbmeta disable kalau HP menolak boot).",
+            provenExit = "Full flash firmware stok. Empat jalur: Vbmeta Off, Lock BL Prep, Full Flash Scatter, atau flash manual per partisi (vbmeta disable kalau HP menolak boot).",
             sourceClass = "Komunitas P661N (metode terbukti); eksekusi dari aplikasi ini belum pernah diuji di HP",
             appTarget = AppTarget.FASTBOOT_WIZARD,
             appNote = "Ini wilayah utama tab Flasher — semua wizard full-flash ada di sana.",

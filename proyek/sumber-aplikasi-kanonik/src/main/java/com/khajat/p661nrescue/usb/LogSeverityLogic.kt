@@ -33,7 +33,7 @@ package com.khajat.p661nrescue.usb
  */
 object LogSeverityLogic {
 
-    enum class Level { NEUTRAL, OK, WARN, ERROR }
+    enum class Level { NEUTRAL, OK, WARN, ERROR, STAGE }
 
     /**
      * Penimpa NETRAL: potongan baris (huruf kecil) dari emisi yang
@@ -117,6 +117,20 @@ object LogSeverityLogic {
         "mengamati", "memindai",
     )
 
+    /**
+     * v1.4.13 (permintaan user 3 Des 2026 17:47): baris TAHAP —
+     * penanda sesi/tahap ("=== … ===") dan baris progres persen
+     * pengiriman ("Mengirim data: 62%", "Mengirim paket: 62%").
+     * Keluhan user: log "abu-abu semuanya" — mayoritas baris memang
+     * NEUTRAL; baris tahap & progres kini tampil BIRU lembut di
+     * panel (pemetaan warna di UI). Pola SENGAJA sempit: kata
+     * "mengirim" generik (mis. "mengirim otentikasi") tetap WARN
+     * seperti sebelumnya — yang berubah hanya penanda tahap dan
+     * progres persen yang eksplisit. Dicek sesudah ERROR & OK
+     * (vonis tetap menang) dan sebelum WARN.
+     */
+    private val STAGE_PROGRESS = Regex("""mengirim (data|paket): \d+%""")
+
     fun classify(line: String): Level {
         val lower = line.lowercase()
         if (NEUTRAL_OVERRIDES.any { lower.contains(it) }) return Level.NEUTRAL
@@ -124,6 +138,9 @@ object LogSeverityLogic {
             return Level.ERROR
         }
         if (OK_PATTERNS.any { lower.contains(it) }) return Level.OK
+        if (line.trimStart().startsWith("===") || STAGE_PROGRESS.containsMatchIn(lower)) {
+            return Level.STAGE
+        }
         if (WARN_PATTERNS.any { lower.contains(it) }) return Level.WARN
         return Level.NEUTRAL
     }

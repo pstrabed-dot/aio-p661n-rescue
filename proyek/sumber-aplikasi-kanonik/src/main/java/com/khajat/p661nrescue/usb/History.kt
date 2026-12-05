@@ -49,6 +49,9 @@ object History {
         }
     }
 
+    // v1.4.10 (audit #6): label waktu menyertakan TANGGAL — entri
+    // lintas hari (History menyimpan 50 entri) tidak lagi terlihat
+    // seperti kejadian hari ini hanya karena jamnya sama.
     fun timeLabel(time: Long): String =
-        SimpleDateFormat("HH:mm", Locale.US).format(Date(time))
+        SimpleDateFormat("dd MMM HH:mm", Locale.forLanguageTag("id-ID")).format(Date(time))
 }

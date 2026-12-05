@@ -107,12 +107,47 @@ private val DarkColors = darkColorScheme(
     scrim = Color(0xFF000000),
 )
 
+/**
+ * Token jarak Material 3 (grid 8dp) — v1.4.3.
+ * Semua padding/spacing baru di layar Force & Flasher memakai
+ * token ini, bukan angka acak: kelipatan 4/8dp, padding layar
+ * 16dp, dalam kartu 16dp, antar kelompok tugas 24dp (hukum
+ * kedekatan Gestalt: satu tugas rapat 8dp, antar kelompok
+ * berjauhan jelas), antar kartu 12dp.
+ */
+object Spacing {
+    val XS = 4.dp
+    val SM = 8.dp
+    val MD = 12.dp
+    val LG = 16.dp
+    val XL = 24.dp
+    val XXL = 32.dp
+    /** Padding tepi layar. */
+    val SCREEN = 16.dp
+    /** Jarak antar seksi / kelompok tugas. */
+    val SECTION = 24.dp
+    /** Padding dalam kartu. */
+    val CARD_INNER = 16.dp
+    /** Jarak antar kartu dalam satu kelompok. */
+    val CARD_GAP = 12.dp
+}
+
 // Token bentuk Material 3.
+// v1.4.7 (full Material 3 upgrade): radius kartu aplikasi 20 dp
+// kini TOKEN RESMI shapes.large — semua Card di MainActivity
+// merujuk MaterialTheme.shapes.large, tidak ada lagi literal
+// RoundedCornerShape(20.dp) tersebar. Nilai visual TIDAK berubah
+// (kartu memang 20 dp sejak v1.3.4); yang berubah hanya bahwa
+// radius itu sekarang satu token skema, bukan angka liar per
+// situs. large aman digeser 16 -> 20: tidak ada komponen M3
+// terpakai yang mengambil defaults dari shapes.large di aplikasi
+// ini (tombol = CornerFull, dialog/sheet = extraLarge, chip =
+// small, kartu = dirujuk eksplisit).
 private val AppShapes = Shapes(
     extraSmall = RoundedCornerShape(4.dp),
     small = RoundedCornerShape(8.dp),
     medium = RoundedCornerShape(12.dp),
-    large = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(20.dp),
     extraLarge = RoundedCornerShape(28.dp),
 )
 

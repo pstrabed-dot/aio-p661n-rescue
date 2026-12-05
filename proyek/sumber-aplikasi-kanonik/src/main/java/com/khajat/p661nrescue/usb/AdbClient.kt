@@ -403,7 +403,7 @@ class AdbClient(
      * Mengirim paket zip lewat sideload. Mengembalikan teks status akhir
      * perangkat (mis. "OKAY" / pesan gagal), atau null bila gagal di jalan.
      */
-    fun sideload(size: Long, openStream: () -> InputStream?, onProgress: (Long) -> Unit): String? {
+    fun sideload(size: Long, openStream: () -> InputStream?, onProgress: (Long) -> Unit, onDeviceProgress: ((Int) -> Unit)? = null): String? {
         if (!openSideloadStream()) return null
         val stream = openStream() ?: run {
             log("File zip tidak bisa dibuka.")
@@ -445,6 +445,15 @@ class AdbClient(
                 onProgress(sentFileBytes)
             }
         }
+        // v1.4.10 (audit #5): verifikasi byte terkirim vs ukuran file
+        // yang dinyatakan pemanggil. File yang berubah/terpotong di
+        // tengah baca (penyimpanan dicabut, ditimpa aplikasi lain)
+        // TIDAK boleh dilaporkan "semua paket terkirim" — gagal
+        // jujur di sini, blok penutup tidak dikirim.
+        if (size > 0 && sentFileBytes != size) {
+            log("SIDELOAD DIBATALKAN: byte terkirim $sentFileBytes tidak sama dengan ukuran file yang dinyatakan $size — file berubah/terpotong di tengah baca. Blok penutup TIDAK dikirim.")
+            return null
+        }
         enqueue(byteArrayOf(0, 0, 0, 0)) // blok penutup panjang 0
         if (!flush(true)) return null
         log("Semua paket terkirim ($sentFileBytes byte). Menunggu hasil dari perangkat (verifikasi signature + install)...")
@@ -478,6 +487,15 @@ class AdbClient(
                         if (text.isNotEmpty()) {
                             log("  perangkat: $text")
                             verdict = text
+                            // v1.4.3: persen pemasangan dari
+                            // perangkat (bila teks statusnya
+                            // menyertakan persen) diteruskan ke
+                            // UI — parser murni SideloadDeviceLogic;
+                            // teks tanpa persen tidak menghasilkan
+                            // angka apa pun.
+                            if (onDeviceProgress != null) {
+                                SideloadDeviceLogic.parseDevicePercent(text)?.let { onDeviceProgress(it) }
+                            }
                         }
                         sendMessage(A_OKAY, localId, remoteId, ByteArray(0))
                     }

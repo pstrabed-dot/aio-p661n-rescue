@@ -28,6 +28,11 @@ package com.khajat.p661nrescue.usb
  *    vbmeta sudah di-disable; HP boot normal tanpa keduanya; efek
  *    samping satu-satunya OTA gagal. Jadi keduanya bawaan MATI di
  *    rencana (bisa dinyalakan per item oleh user dengan peringatan).
+ *  - persist (v1.4.0, F6 — Persist Partition Guard, usul panel):
+ *    isinya data kalibrasi UNIK perangkat ini (sensor & sidik
+ *    jari); image persist dari paket firmware bersifat generik,
+ *    menimpanya bisa mematikan kalibrasi permanen. Ikut bawaan
+ *    MATI dengan sakelar per item seperti tkv/tranfs.
  *  - Paket stok punya DUA scatter: root (utama) dan di subfolder
  *    Global. Pola grup (VendoraTools): tulis scatter root dulu,
  *    lalu scatter Global — partisi Global menimpa hasil tahap root
@@ -200,17 +205,23 @@ val SCATTER_DEFAULT_SLOTTED: Set<String> = setOf(
 )
 
 /** Partisi opsional yang bawaan mati (lihat header file). */
-val SCATTER_OPTIONAL_OFF: Set<String> = setOf("tkv", "tranfs")
+val SCATTER_OPTIONAL_OFF: Set<String> = setOf("tkv", "tranfs", "persist")
 
 /** Alasan baku tkv/tranfs dilewati — temuan Hovatek/XDA. */
 const val SCATTER_TKV_TRANFS_REASON: String =
     "selalu error verified-boot kecuali vbmeta sudah di-disable; HP boot normal tanpanya; efek samping hanya OTA gagal"
 
+/** Alasan baku persist dilewati (v1.4.0 F6) — data kalibrasi unik
+ *  perangkat; alasan tampil di rencana sebagai
+ *  "persist dilewati (bawaan mati): <teks ini>". */
+const val SCATTER_PERSIST_REASON: String =
+    "isinya data kalibrasi unik perangkat ini (sensor & sidik jari) — image persist dari paket bersifat generik dan menimpanya bisa mematikan kalibrasi permanen"
+
 enum class ScatterSkipKind {
     /** Preloader: dikecualikan permanen, tidak ada sakelar. */
     PRELOADER_LOCKED,
 
-    /** tkv/tranfs yang sakelarnya sedang mati. */
+    /** tkv/tranfs/persist yang sakelarnya sedang mati. */
     OPTIONAL_OFF,
 
     /** Punya file_name tapi is_download=false di scatter. */
@@ -349,7 +360,8 @@ private fun scatterBasename(fileName: String): String =
  * @param globalFiles file di subfolder Global, kunci sama.
  * @param slottedBases base huruf kecil yang di-flash ke kedua slot
  *  (gabungan [SCATTER_DEFAULT_SLOTTED] + jawaban has-slot perangkat).
- * @param includeTkv / includeTranfs sakelar per item dari UI.
+ * @param includeTkv / includeTranfs / includePersist sakelar per
+ *  item dari UI (semua bawaan mati).
  * @param formatData bila true, rencana ditutup erase userdata +
  *  metadata (= `fastboot -w`).
  */
@@ -362,6 +374,7 @@ fun buildScatterPlan(
     includeTkv: Boolean,
     includeTranfs: Boolean,
     formatData: Boolean,
+    includePersist: Boolean = false,
 ): ScatterPlan {
     val steps = mutableListOf<ScatterStep>()
     val skipped = mutableListOf<ScatterSkipped>()
@@ -416,12 +429,20 @@ fun buildScatterPlan(
                 continue
             }
             if (base in SCATTER_OPTIONAL_OFF) {
-                val on = if (base == "tkv") includeTkv else includeTranfs
+                val on = when (base) {
+                    "tkv" -> includeTkv
+                    "persist" -> includePersist
+                    else -> includeTranfs
+                }
                 if (!on) {
+                    // v1.4.0 (F6): persist punya alasan sendiri
+                    // (kalibrasi unik); tkv/tranfs tidak berubah.
+                    val reason =
+                        if (base == "persist") SCATTER_PERSIST_REASON else SCATTER_TKV_TRANFS_REASON
                     skipped.add(
                         ScatterSkipped(
                             entry.name, entry.fileName, ScatterSkipKind.OPTIONAL_OFF,
-                            "$base dilewati (bawaan mati): $SCATTER_TKV_TRANFS_REASON",
+                            "$base dilewati (bawaan mati): $reason",
                             stage,
                         )
                     )

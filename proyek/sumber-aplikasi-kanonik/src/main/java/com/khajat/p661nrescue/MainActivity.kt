@@ -22,8 +22,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Easing
-import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -81,10 +82,15 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -93,9 +99,12 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.NavigationBar
@@ -115,6 +124,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.foundation.isSystemInDarkTheme
+import com.khajat.p661nrescue.ui.BannerVideo
 import com.khajat.p661nrescue.ui.StaticBanner
 import com.khajat.p661nrescue.usb.History
 import com.khajat.p661nrescue.usb.Sfx
@@ -124,6 +134,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -139,6 +150,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
@@ -152,6 +164,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.khajat.p661nrescue.R
 import com.khajat.p661nrescue.ui.AioP661NTheme
+import com.khajat.p661nrescue.ui.Spacing
 import com.khajat.p661nrescue.usb.AdbClient
 import com.khajat.p661nrescue.usb.AppNavLogic
 import com.khajat.p661nrescue.usb.BromClient
@@ -171,11 +184,17 @@ import com.khajat.p661nrescue.usb.LogMaskLogic
 import com.khajat.p661nrescue.usb.LogSeverityLogic
 import com.khajat.p661nrescue.usb.KnownDaDatabase
 import com.khajat.p661nrescue.usb.FastbootClient
+import com.khajat.p661nrescue.usb.ForceFastbootLogic
+import com.khajat.p661nrescue.usb.ForceStageLogic
+import com.khajat.p661nrescue.usb.PreflightLogic
+import com.khajat.p661nrescue.usb.parseSparse
 import com.khajat.p661nrescue.usb.FlashSession
 import com.khajat.p661nrescue.usb.MtkDevices
 import com.khajat.p661nrescue.usb.TargetCheckLogic
 import com.khajat.p661nrescue.usb.SparseFlasher
 import com.khajat.p661nrescue.usb.peekIsSparse
+import com.khajat.p661nrescue.usb.ImageMagicLogic
+import com.khajat.p661nrescue.usb.readSparseExpandedHead
 import com.khajat.p661nrescue.usb.FolderEntry
 import com.khajat.p661nrescue.usb.FullFlashMethod
 import com.khajat.p661nrescue.usb.FullFlashMethods
@@ -199,6 +218,7 @@ import com.khajat.p661nrescue.usb.PackageCheck
 import com.khajat.p661nrescue.usb.PackageModelVerdict
 import com.khajat.p661nrescue.usb.packageModelCheck
 import com.khajat.p661nrescue.usb.PreloaderBurst
+import com.khajat.p661nrescue.usb.ProbeV142Logic
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -213,6 +233,9 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+// v1.4.8: batas putaran banner TERPUTUS sebelum banner
+// menyerah ke foto statis — angka FINAL dari user (04:42).
+private const val BANNER_VIDEO_MAX_INTERRUPTIONS = 2
 private const val ACTION_USB_PERMISSION = "com.khajat.p661nrescue.USB_PERMISSION"
 private const val ACTION_USB_PERMISSION_FLASH = "com.khajat.p661nrescue.USB_PERMISSION_FLASH"
 private const val ACTION_USB_PERMISSION_BROM = "com.khajat.p661nrescue.USB_PERMISSION_BROM"
@@ -241,12 +264,37 @@ private val StatusOk = Color(0xFF66BB6A)
 private val StatusBad = Color(0xFFE57373)
 private val StatusWarn = Color(0xFFC6C6C6)
 
+// v1.4.4 (poin 8 — audit kontras dua tema, komplain screenshot
+// mode terang user 19:07): tiga nilai di atas disetel untuk
+// latar GELAP — di latar terang abu C6C6C6 & merah muda E57373
+// tenggelam total. Akses TEKS bertema ini memilih pasangan
+// dua tema dari luminansi skema aktif: tema gelap = nilai
+// lama persis (semantik Hukum Warna v1.3.6 utuh), tema terang
+// = varian terbaca (hijau 2E7D32; merah BA1A1A = error skema
+// terang; abu 5C5C5C = tertiary skema terang). Dipakai semua
+// teks status di permukaan yang diaudit: panel log, kartu
+// status & stepper Force, checklist langkah, baris Flasher.
+@Composable
+private fun statusOkText(): Color =
+    if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) StatusOk else Color(0xFF2E7D32)
+
+@Composable
+private fun statusBadText(): Color =
+    if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) StatusBad else Color(0xFFBA1A1A)
+
+@Composable
+private fun statusWarnText(): Color =
+    if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) StatusWarn else Color(0xFF5C5C5C)
+
+// v1.4.4 (poin 8): modeColor jadi komposabel bertema — dulu
+// StatusWarn/A6A6A6 hardcode latar-gelap untuk teks chip mode.
+@Composable
 private fun modeColor(mode: MtkDevices.Mode): Color = when (mode) {
-    MtkDevices.Mode.FASTBOOT -> StatusOk
-    MtkDevices.Mode.PRELOADER -> StatusWarn
-    MtkDevices.Mode.BROM -> StatusBad
-    MtkDevices.Mode.DA_MODE -> StatusWarn
-    MtkDevices.Mode.UNKNOWN -> Color(0xFFA6A6A6)
+    MtkDevices.Mode.FASTBOOT -> statusOkText()
+    MtkDevices.Mode.PRELOADER -> statusWarnText()
+    MtkDevices.Mode.BROM -> statusBadText()
+    MtkDevices.Mode.DA_MODE -> statusWarnText()
+    MtkDevices.Mode.UNKNOWN -> MaterialTheme.colorScheme.onSurfaceVariant
 }
 
 /** Warna satu baris log. v1.3.6 (D — Hukum Warna user): klasifikasi
@@ -259,7 +307,61 @@ private fun logLineColor(line: String, defaultColor: Color = Color(0xFFD8D8DC)):
         LogSeverityLogic.Level.ERROR -> StatusBad
         LogSeverityLogic.Level.OK -> StatusOk
         LogSeverityLogic.Level.WARN -> StatusWarn
+        // v1.4.13: baris tahap & progres = biru lembut.
+        LogSeverityLogic.Level.STAGE -> Color(0xFF8AB4F8)
         LogSeverityLogic.Level.NEUTRAL -> defaultColor
+    }
+}
+
+// v1.4.6 (perintah user 20:45 — pengecualian baru dari kunci
+// "log jangan diubah"): teks baris log BERWARNA sesuai jenisnya
+// (bukan hitam-putih polos), tapi warnanya LEMBUT — "kalo merah
+// itu merahnya jangan merah banget". Pasangan dua tema di bawah
+// ini HANYA dipakai panel log (statusOkText/statusBadText/
+// statusWarnText untuk elemen UI lain tidak berubah):
+//   gelap : sukses #81C784 (hijau 300 pastel), peringatan
+//           #FFD54F (amber 300 lembut), error #E57373 (merah 300
+//           muda-terang, nilai lama yang memang sudah lembut).
+//   terang: sukses #43A047 (hijau medium lembut), peringatan
+//           #B26A00 (amber terbaca di latar terang), error
+//           #EF5350 (merah 400 koral lembut — menggantikan
+//           BA1A1A yang terlalu tua/jenuh).
+// Baris netral/info tetap onSurface skema. Keterbacaan utama:
+// semua nilai terang dipilih tetap terbaca di permukaan terang.
+@Composable
+private fun logOkText(): Color =
+    if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color(0xFF81C784) else Color(0xFF43A047)
+
+// v1.4.13: biru lembut baris tahap & progres panel log — gelap
+// #8AB4F8 (biru 300 pastel), terang #3367D6 (terbaca di latar
+// terang). Font panel TIDAK berubah (perintah user).
+@Composable
+private fun logStageText(): Color =
+    if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color(0xFF8AB4F8) else Color(0xFF3367D6)
+
+@Composable
+private fun logBadText(): Color =
+    if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color(0xFFE57373) else Color(0xFFEF5350)
+
+@Composable
+private fun logWarnText(): Color =
+    if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color(0xFFFFD54F) else Color(0xFFB26A00)
+
+/** v1.4.4 (poin 8): varian logLineColor yang DIPAKAI panel log —
+ *  klasifikasi sama persis (LogSeverityLogic), warna severity =
+ *  pasangan dua tema dan baris netral = onSurface skema, jadi
+ *  kontrasnya benar di mode terang maupun gelap.
+ *  v1.4.6: warna severity diganti pasangan LEMBUT khusus log
+ *  (logOkText/logBadText/logWarnText, perintah user 20:45). */
+@Composable
+private fun logLineColorThemed(line: String): Color {
+    return when (LogSeverityLogic.classify(line)) {
+        LogSeverityLogic.Level.ERROR -> logBadText()
+        LogSeverityLogic.Level.OK -> logOkText()
+        LogSeverityLogic.Level.WARN -> logWarnText()
+        // v1.4.13: baris tahap & progres = biru lembut dua tema.
+        LogSeverityLogic.Level.STAGE -> logStageText()
+        LogSeverityLogic.Level.NEUTRAL -> MaterialTheme.colorScheme.onSurface
     }
 }
 
@@ -316,10 +418,26 @@ private fun registerUsbReceiver(
 @Composable
 private fun AioApp(bannerRes: Int) {
     val context = LocalContext.current
-    // Efek suara (permintaan user 24 Nov 2026): tap / sukses / gagal.
-    // Selalu aktif — tombol ♪ dihapus atas permintaan user, tidak ada
-    // cara mematikannya.
+    // Efek suara: sukses / gagal saja. v1.4.6 (perintah user
+    // 20:32): suara TAP/KETUKAN DIHAPUS TOTAL dari aplikasi —
+    // tidak ada bunyi apa pun saat tap tombol/kartu/navigasi.
     val sfx = remember { Sfx(context) }
+    // v1.4.6: banner video pembuka diputar SEKALI per proses.
+    // v1.4.8 (perintah user 04:40 — banner dibuka lagi khusus
+    // perilaku putar; dilunakkan 04:42): bendera ini sekarang
+    // berarti SUDAH SELESAI DITONTON, bukan sekadar sudah mulai.
+    // Bug v1.4.6/v1.4.7: bendera lama ter-set saat video MULAI,
+    // jadi user yang pindah tab di tengah putaran tidak pernah
+    // melihat video lagi. Aturan final: penanda ter-set oleh
+    // (a) SATU putaran utuh sampai akhir (onCompleted), ATAU
+    // (b) 2 kali putaran TERPUTUS (user pergi sebelum selesai)
+    // — sesudah itu banner menyerah ke foto statis. Angka 2 =
+    // angka FINAL dari user (04:42) atas frasanya "kalo ga di
+    // tonton full berapa kali gitu boleh lah foto statis".
+    // Putaran terputus di antaranya -> video mulai lagi dari
+    // awal saat user kembali ke Beranda.
+    var bannerVideoCompleted by remember { mutableStateOf(false) }
+    var bannerVideoInterruptions by remember { mutableIntStateOf(0) }
     // v1.3.0: tema Material 3 penuh — mode tema (Sistem/Terang/Gelap)
     // dipilih user di Tentang dan disimpan di SharedPreferences.
     // v1.3.1 (spec user): bawaan = GELAP bila belum ada pilihan
@@ -333,6 +451,11 @@ private fun AioApp(bannerRes: Int) {
     // v1.3.0: destinasi + alat terbuka (arsitektur AppNavLogic).
     var destination by remember { mutableStateOf(AppNavLogic.Destination.BERANDA) }
     var openTool by remember { mutableStateOf<AppNavLogic.Tool?>(null) }
+    // v1.4.10 (audit #2): busy Flasher diangkat ke rangka — kembali
+    // saat busy mengirim sinyal batal kooperatif ke Flasher, BUKAN
+    // menutup layarnya (koneksi USB tidak ditutup di bawah transfer).
+    var flasherBusy by remember { mutableStateOf(false) }
+    var flasherCancelSignal by remember { mutableIntStateOf(0) }
     var logExpanded by remember { mutableStateOf(false) }
     // v1.3.4: pendingSection (deep link pencarian) PENSIUN
     // bersama destinasi Cari — lihat AppNavLogic.
@@ -472,10 +595,12 @@ private fun AioApp(bannerRes: Int) {
             when (intent.action) {
                 UsbManager.ACTION_USB_DEVICE_ATTACHED -> {
                     device?.let { addLog("USB terhubung: ${MtkDevices.idString(it)} (${MtkDevices.classify(it)})") }
+                    sfx.usbConnect() // v1.4.12: bunyi sambung USB (stream ALARM statis, debounce di Sfx)
                     refreshDetected()
                 }
                 UsbManager.ACTION_USB_DEVICE_DETACHED -> {
                     device?.let { addLog("USB terputus: ${MtkDevices.idString(it)}") }
+                    sfx.usbDisconnect() // v1.4.12: bunyi lepas USB (stream ALARM statis, debounce di Sfx)
                     refreshDetected()
                 }
             }
@@ -500,11 +625,14 @@ private fun AioApp(bannerRes: Int) {
             when (backAction) {
                 AppNavLogic.BackAction.COLLAPSE_LOG -> logExpanded = false
                 AppNavLogic.BackAction.CLOSE_TOOL -> {
-                    sfx.tap()
-                    openTool = null
+                    if (openTool == AppNavLogic.Tool.FLASHER && flasherBusy) {
+                        flasherCancelSignal++
+                        addLog("Operasi Flasher sedang berjalan — kembali diblokir; operasi dibatalkan kooperatif dulu. Tunggu sampai berhenti, lalu kembali lagi.")
+                    } else {
+                        openTool = null
+                    }
                 }
                 AppNavLogic.BackAction.GO_BERANDA -> {
-                    sfx.tap()
                     destination = AppNavLogic.Destination.BERANDA
                 }
                 AppNavLogic.BackAction.EXIT -> Unit
@@ -526,10 +654,28 @@ private fun AioApp(bannerRes: Int) {
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = { Text(topTitle, fontWeight = FontWeight.Bold) },
+                    // v1.4.9 (vonis user 3 Des 06:09 "font nya jelek" —
+                    // khusus Force Fastboot): judul layar Force kembali
+                    // ke bentuk v1.4.3 harfiah (fontWeight Bold di atas
+                    // gaya ambient titleLarge TopAppBar). Destinasi &
+                    // alat lain mempertahankan pemetaan v1.4.8.
+                    title = {
+                        if (openTool == AppNavLogic.Tool.FORCE) {
+                            Text(topTitle, fontWeight = FontWeight.Bold)
+                        } else {
+                            Text(topTitle, style = MaterialTheme.typography.titleLarge)
+                        }
+                    },
                     navigationIcon = {
                         if (openTool != null) {
-                            IconButton(onClick = { sfx.tap(); openTool = null }) {
+                            IconButton(onClick = {
+                                if (openTool == AppNavLogic.Tool.FLASHER && flasherBusy) {
+                                    flasherCancelSignal++
+                                    addLog("Operasi Flasher sedang berjalan — kembali diblokir; operasi dibatalkan kooperatif dulu. Tunggu sampai berhenti, lalu kembali lagi.")
+                                } else {
+                                    openTool = null
+                                }
+                            }) {
                                 Icon(Icons.Filled.ArrowBack, contentDescription = "Kembali")
                             }
                         }
@@ -542,9 +688,24 @@ private fun AioApp(bannerRes: Int) {
             },
         ) { padding ->
             Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+                // v1.4.7 (bug screenshot user 3 Des 03:26): bar
+                // LOG melayang + nav bawah MENUTUPI konten Beranda
+                // (baris "Device Info" kepotong di balik pill LOG)
+                // karena daerah gulir membentang sampai dasar
+                // layar, di bawah lapisan melayang — konten yang
+                // lebih pendek dari layar tidak bisa digulir
+                // menjauh. Obat struktural: daerah gulir DIBATASI
+                // berhenti di atas strip melayang, bukan sekadar
+                // padding bawah di dalam guliran. Tinggi strip =
+                // pill LOG terlipat 48 dp + strip nav (padding
+                // atas 8 + tombol 52 + padding bawah 18 = 78 dp)
+                // = 126 dp. Di dalam daerah aman itu konten dapat
+                // margin bawah 24 dp untuk napas di gulir mentok.
+                // Berlaku untuk SEMUA layar (Force/Flasher/BROM/
+                // Tentang berbagi rangka yang sama di sini).
                 Column(
-                    modifier = Modifier.fillMaxSize().verticalScroll(scrollState)
-                        .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 158.dp),
+                    modifier = Modifier.fillMaxSize().padding(bottom = 126.dp).verticalScroll(scrollState)
+                        .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(18.dp),
                 ) {
                     // v1.3.3: transisi destinasi = fade + naik tipis
@@ -558,10 +719,10 @@ private fun AioApp(bannerRes: Int) {
                     AnimatedContent(
                         targetState = destination to openTool,
                         transitionSpec = {
-                            (fadeIn(tween(240, easing = Anim.Ease)) +
-                                slideInVertically(tween(240, easing = Anim.Ease)) { 24 }) togetherWith
-                                (fadeOut(tween(160, easing = Anim.Ease)) +
-                                    slideOutVertically(tween(160, easing = Anim.Ease)) { -12 })
+                            (fadeIn(tween(250, easing = Anim.Ease)) +
+                                slideInVertically(tween(250, easing = Anim.Ease)) { 24 }) togetherWith
+                                (fadeOut(tween(150, easing = Anim.Ease)) +
+                                    slideOutVertically(tween(150, easing = Anim.Ease)) { -12 })
                         },
                         label = "destinationContent",
                     ) { (dest, tool) ->
@@ -573,10 +734,16 @@ private fun AioApp(bannerRes: Int) {
                             verticalArrangement = Arrangement.spacedBy(18.dp),
                         ) {
                             when {
-                                tool == AppNavLogic.Tool.FORCE -> ForceScreen(usbManager, scope, addLog = ::addLog, sfx = sfx)
+                                tool == AppNavLogic.Tool.FORCE -> ForceScreen(usbManager, scope, addLog = ::addLog, sfx = sfx,
+                                    onOpenFlasher = {
+                                        destination = AppNavLogic.Destination.BERANDA
+                                        openTool = AppNavLogic.Tool.FLASHER
+                                    })
                                 tool == AppNavLogic.Tool.FLASHER -> FlasherScreen(
                                     usbManager, scope, addLog = ::addLog, sfx = sfx,
                                     detected = detected, detectedMode = detectedMode,
+                                    onBusyChanged = { flasherBusy = it },
+                                    cancelSignal = flasherCancelSignal,
                                 )
                                 tool == AppNavLogic.Tool.BROM -> BromScreen(
                                     usbManager, scope, panelLog = ::addLog, panelProgress = ::addLogProgress, sfx = sfx,
@@ -588,6 +755,14 @@ private fun AioApp(bannerRes: Int) {
                                 dest == AppNavLogic.Destination.BERANDA -> HomeScreen(
                                     detectedMode, detected, bannerRes,
                                     onOpenTool = { t -> openTool = t },
+                                    bannerVideoCompleted = bannerVideoCompleted,
+                                    onBannerVideoCompleted = { bannerVideoCompleted = true },
+                                    onBannerVideoInterrupted = {
+                                        bannerVideoInterruptions += 1
+                                        if (bannerVideoInterruptions >= BANNER_VIDEO_MAX_INTERRUPTIONS) {
+                                            bannerVideoCompleted = true
+                                        }
+                                    },
                                 )
                                 else -> AboutScreen(
                                     themeMode = themeMode,
@@ -631,7 +806,6 @@ private fun AioApp(bannerRes: Int) {
                         },
                     )
                     FloatingNav(destination, darkTheme) { selected ->
-                        sfx.tap()
                         destination = selected
                         openTool = null
                     }
@@ -672,13 +846,17 @@ private fun AboutScreen(
     }
     SectionCard("About") {
         Text(
-            "Rescue Itel P55 5G (P661N) via USB OTG dari HP kedua, tanpa PC.",
-            fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            "Rescue Itel P55 5G (P661N) via USB OTG dari HP kedua, tanpa PC.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        // v1.4.6: baris kredit pembuat DIPERTAHANKAN dari v1.4.4+
+        // (perintah user — basis v1.4.3 belum punya baris ini).
+        Text(
+            "Built by @Evenimaycry7", style = MaterialTheme.typography.titleSmall,
         )
         InfoRow("App Version", appVersion)
     }
     SectionCard("Settings") {
-        Text("Theme", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Theme", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
             AppNavLogic.ThemeMode.values().forEachIndexed { index, mode ->
                 SegmentedButton(
@@ -697,14 +875,26 @@ private fun AboutScreen(
         }
     }
     SectionCard("Sources & Credits") {
-        Text(
-            "• Jalur Linecode (WRITE32 + payload SRAM) & patch DA anti-rollback: proyek open-source Penumbra.\n" +
-                "• Protokol BROM/DA, percakapan XFlash & penanganan sesi DA: mtkclient (open-source).\n" +
-                "• Force Fastboot: R0rt1z2; serial CDC ACM: fork ardiandideyashidiq (GPL-3.0).\n" +
-                "• Full Flash (Group): catatan grup P661N (Rose + varian Neko).\n" +
-                "• DA MT6833_2.bin: indeks mtkescape (diablosat) — hash terverifikasi, DAA lolos di P661N (V660).",
-            fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        // v1.4.5 (pengecualian bernama user 2 Des 19:51 dari
+        // pembekuan teks): seksi ini DITULIS ULANG atas perintah
+        // user — diksi lama dinilai kekanak-kanakan. Atribusi
+        // hanya sumber teknis yang benar-benar dipakai proyek;
+        // TANPA sebutan grup/komunitas (perintah user 19:51).
+        // Teks lama -> baru tercatat di STATUS v1.4.5.
+        // v1.4.6: teks hasil tulis-ulang ini DIPERTAHANKAN di atas
+        // basis tampilan v1.4.3 (tidak ikut mundur ke teks lama).
+        listOf(
+            "Penumbra" to "Referensi jalur Linecode (WRITE32 dan payload SRAM) serta patch DA anti-rollback.",
+            "mtkclient" to "Referensi protokol BROM/DA, percakapan XFlash, dan penanganan sesi DA.",
+            "R0rt1z2" to "Referensi mekanisme Force Fastboot.",
+            "USB CDC ACM" to "Implementasi serial berdasarkan fork ardiandideyashidiq, dilisensikan di bawah GPL-3.0.",
+            "MT6833_2.bin" to "Berkas DA dari indeks mtkescape (diablosat); hash terverifikasi dan DAA lolos pada P661N (V660).",
+        ).forEach { (name, desc) ->
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(name, style = MaterialTheme.typography.titleSmall)
+                Text(desc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
     }
 }
 
@@ -730,7 +920,15 @@ private fun AboutScreen(
  * 260 ms) dan dibuktikan oleh suite penuh + build rilis.
  */
 private object Anim {
-    val Ease: Easing = FastOutSlowInEasing
+    // v1.4.8 (penyelarasan motion Material 3, perintah user
+    // 04:59): easing bersama diganti dari FastOutSlowInEasing
+    // (kurva standar Material 2) ke kurva EMPHASIZED resmi
+    // Material 3, cubic-bezier(0.2, 0, 0, 1) — semua tween di
+    // aplikasi mewarisi token ini. Durasi transisi layar &
+    // ExpandableSection diselaraskan ke tangga durasi M3
+    // (250/150/200); durasi komponen terkunci (nav, panel log)
+    // TIDAK diubah. Spring tekan/ikon/chevron tetap.
+    val Ease: Easing = CubicBezierEasing(0.2f, 0.0f, 0.0f, 1.0f)
     val Press: SpringSpec<Float> = spring(dampingRatio = 0.55f, stiffness = 900f)
     val Pop: SpringSpec<Float> = spring(dampingRatio = 0.5f, stiffness = 620f)
     val Chevron: SpringSpec<Float> = spring(dampingRatio = 0.7f, stiffness = 800f)
@@ -778,7 +976,7 @@ private fun ExpandableSection(
     // 720p A37f radius sebesar itu memakan isi).
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
@@ -792,7 +990,7 @@ private fun ExpandableSection(
             ) {
                 Text(
                     title,
-                    fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f),
                 )
                 if (infoText != null) {
@@ -825,9 +1023,9 @@ private fun ExpandableSection(
             AnimatedVisibility(
                 visible = expanded,
                 enter = fadeIn(tween(200, easing = Anim.Ease)) +
-                    expandVertically(tween(260, easing = Anim.Ease)),
+                    expandVertically(tween(250, easing = Anim.Ease)),
                 exit = fadeOut(tween(150, easing = Anim.Ease)) +
-                    shrinkVertically(tween(220, easing = Anim.Ease)),
+                    shrinkVertically(tween(200, easing = Anim.Ease)),
             ) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
@@ -1005,17 +1203,23 @@ private fun LogPanel(
     )
     Card(
         modifier = Modifier.fillMaxWidth().height(panelHeight).padding(horizontal = 16.dp, vertical = 6.dp),
-        shape = RoundedCornerShape(20.dp),
-        // v1.3.0: panel log tonal SOLID Material 3 (surfaceContainerHigh)
-        // — tembus pandang + border lama dihapus mengikuti spec
-        // (hierarki tonal menggantikan garis & alpha).
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        shape = MaterialTheme.shapes.large,
+        // v1.4.4 (poin 6 — komplain screenshot user 19:03): panel
+        // log WAJIB terpisah tegas dari konten di belakangnya.
+        // v1.3.0 memakai surfaceContainerHigh rata 0dp — di
+        // perangkat panel menyatu dengan kartu di belakangnya &
+        // teks tenggelam. Kini: surfaceContainerHighest (tonal
+        // paling kontras terhadap surface kartu di belakang) +
+        // elevasi 3dp supaya terasa melayang sebagai lapisan
+        // sendiri. Tetap solid opak — tidak ada alpha/transparan.
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
     ) {
-        Column(modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 6.dp)) {
+        // v1.4.4 (poin 9): inset horizontal token MD (dulu 14 liar).
+        Column(modifier = Modifier.fillMaxSize().padding(horizontal = Spacing.MD, vertical = 6.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth()
-                    .clickable { sfx?.tap(); onExpandedChange(!expanded) }
+                    .clickable { onExpandedChange(!expanded) }
                     .pointerInput(Unit) {
                         detectVerticalDragGestures { _, dragAmount ->
                             if (dragAmount < -6) onExpandedChange(true)
@@ -1027,17 +1231,15 @@ private fun LogPanel(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "LOG",
-                    fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 1.4.sp,
+                    "LOG", style = MaterialTheme.typography.labelSmall, letterSpacing = 1.4.sp,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 if (!expanded) {
                     val lastLine = logs.lastOrNull() ?: "Belum ada aktivitas"
                     Text(
-                        lastLine.substringAfter("  "),
-                        fontSize = 11.sp, fontFamily = FontFamily.Monospace,
+                        lastLine.substringAfter("  "), style = MaterialTheme.typography.labelSmall, fontFamily = FontFamily.Monospace,
                         color = if (logs.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant
-                        else logLineColor(lastLine, MaterialTheme.colorScheme.onSurface),
+                        else logLineColorThemed(lastLine),
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f).padding(horizontal = 10.dp),
                     )
@@ -1045,20 +1247,20 @@ private fun LogPanel(
                 if (expanded) {
                     Row {
                         if (onExportLog != null) {
-                            TextButton(onClick = { sfx?.tap(); onExportLog() }) {
-                                Text("Export", fontSize = 12.sp)
+                            TextButton(onClick = { onExportLog() }) {
+                                Text("Export", style = MaterialTheme.typography.bodySmall)
                             }
                         }
                         if (onShareLog != null) {
-                            TextButton(onClick = { sfx?.tap(); onShareLog() }) {
-                                Text("Share", fontSize = 12.sp)
+                            TextButton(onClick = { onShareLog() }) {
+                                Text("Share", style = MaterialTheme.typography.bodySmall)
                             }
                         }
                         TextButton(onClick = { clipboard.setText(AnnotatedString(logs.joinToString("\n"))) }) {
-                            Text("Copy", fontSize = 12.sp)
+                            Text("Copy", style = MaterialTheme.typography.bodySmall)
                         }
                         TextButton(onClick = { logs.clear(); onClearLog?.invoke() }) {
-                            Text("Clear", fontSize = 12.sp)
+                            Text("Clear", style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }
@@ -1073,13 +1275,45 @@ private fun LogPanel(
                 LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
                     itemsIndexed(logs) { _, line ->
                         Text(
-                            line, fontSize = 11.5.sp, fontFamily = FontFamily.Monospace,
-                            color = logLineColor(line, MaterialTheme.colorScheme.onSurface),
+                            line, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace,
+                            color = logLineColorThemed(line),
                         )
                     }
                 }
             }
         }
+    }
+}
+
+/**
+ * v1.4.13 (planning user 3 Des 2026 16:40 + 17:26): tombol
+ * konfirmasi kelas BAHAYA dengan hitungan mundur 5 detik —
+ * dipakai dialog flash lk dan dialog Execute Lock BL. Tombol
+ * NONAKTIF selama hitungan berjalan (label "Wait Ns…"), aktif
+ * sesudahnya dengan label aslinya; hitungan MULAI ULANG tiap
+ * kali komponen ini tampil (tiap dialog dibuka). Cancel di
+ * dialog induk selalu bisa diketuk sejak detik pertama —
+ * komponen ini hanya mengatur tombol konfirmasinya sendiri.
+ * Kelas dialog biasa TIDAK memakai komponen ini.
+ */
+@Composable
+private fun DangerCountdownButton(
+    label: String,
+    onClick: () -> Unit,
+) {
+    var remaining by remember { mutableStateOf(5) }
+    LaunchedEffect(Unit) {
+        while (remaining > 0) {
+            delay(1000)
+            remaining -= 1
+        }
+    }
+    Button(
+        onClick = onClick,
+        enabled = remaining == 0,
+        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+    ) {
+        Text(if (remaining > 0) "Wait ${remaining}s…" else label)
     }
 }
 
@@ -1139,10 +1373,10 @@ private fun InfoHint(title: String, text: String) {
                     .padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Text(title, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                Text(title, style = MaterialTheme.typography.titleMedium)
                 Text(
                     text,
-                    fontSize = 14.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -1169,7 +1403,7 @@ private fun SectionCard(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 title,
-                fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(start = 4.dp).weight(1f),
             )
             if (infoText != null) {
@@ -1178,7 +1412,7 @@ private fun SectionCard(
         }
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
+            shape = MaterialTheme.shapes.large,
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         ) {
@@ -1221,7 +1455,7 @@ private fun EmptyState(text: String) {
         }
         Text(
             text,
-            fontSize = 12.5.sp,
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -1238,12 +1472,190 @@ private fun EmptyState(text: String) {
 
 private enum class SessionState { IDLE, LISTENING, BURSTING, WAITING_FASTBOOT, SUCCESS, FAILED }
 
+/**
+ * v1.4.3: checklist langkah wizard bersama (Full Flash + tahapan
+ * lain) — status langkah yang SUDAH ada digambar sebagai baris
+ * checklist Material 3: selesai = CheckCircle hijau, berjalan =
+ * CircularProgressIndicator kecil, gagal = Close merah, belum =
+ * lingkaran abu (border). Murni gambar; state & urutan langkah
+ * pemanggil tidak berubah.
+ */
+@Composable
+private fun WizardStepChecklist(steps: List<Pair<String, String>>) {
+    steps.forEach { (label, status) ->
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.SM),
+        ) {
+            when (status) {
+                "Selesai", "Dilewati" -> Icon(
+                    Icons.Filled.CheckCircle, contentDescription = status,
+                    tint = if (status == "Selesai") StatusOk else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp),
+                )
+                "Berjalan" -> CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                "Gagal" -> Icon(
+                    Icons.Filled.Close, contentDescription = status,
+                    tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp),
+                )
+                else -> Box(
+                    modifier = Modifier.size(15.dp).border(
+                        2.dp, MaterialTheme.colorScheme.onSurfaceVariant,
+                        androidx.compose.foundation.shape.CircleShape,
+                    ),
+                )
+            }
+            Text(label, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+            Text(
+                status,
+                style = MaterialTheme.typography.labelMedium,
+                color = when (status) {
+                    "Selesai" -> StatusOk
+                    "Gagal" -> StatusBad
+                    "Berjalan" -> StatusWarn
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun FlashFileRow(
+    headline: String,
+    supporting: String,
+    supportingColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+) {
+    ListItem(
+        headlineContent = {
+            Text(
+                headline,
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+        },
+        supportingContent = {
+            Text(
+                supporting,
+                style = MaterialTheme.typography.bodySmall,
+                color = supportingColor,
+            )
+        },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+/**
+ * Badge "Experimental" (perintah user 2 Des 18:06) — label UI
+ * SAJA untuk bagian yang belum tuntas: chip tonal peringatan
+ * M3 (tertiaryContainer) + ikon Info. Dipakai di kartu alat
+ * BROM di Beranda dan di atas layar BROM. Tidak mengubah
+ * logika/perilaku apa pun di tempat pemakaiannya.
+ */
+@Composable
+private fun ExperimentalBadge(compact: Boolean = false) {
+    // v1.4.10 (perintah user 3 Des 09:19): varian compact KHUSUS
+    // kartu BROM di Beranda — tulisan "Experimental" dinilai
+    // kegedean di sana. Teks TIDAK berubah; yang mengecil cuma
+    // font (labelSmall), ikon, dan tinggi/padding pill. Pemakaian
+    // lain (layar BROM) tetap ukuran standar.
+    AssistChip(
+        onClick = {},
+        modifier = if (compact) Modifier.height(28.dp) else Modifier,
+        label = {
+            Text(
+                "Experimental",
+                style = if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelLarge,
+            )
+        },
+        leadingIcon = {
+            Icon(Icons.Filled.Info, contentDescription = null, modifier = Modifier.size(if (compact) 14.dp else 16.dp))
+        },
+        colors = AssistChipDefaults.assistChipColors(
+            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+            labelColor = MaterialTheme.colorScheme.onTertiaryContainer,
+            leadingIconContentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        ),
+    )
+}
+
+/**
+ * v1.4.3: stepper tahapan Force Fastboot — enam tahap tetap
+ * (ForceStageLogic), tahap aktif digambar sebagai titik besar
+ * berwarna status (berdenyut ringan lewat animateFloatAsState
+ * pada skala — transform saja, aman A37f), tahap selesai
+ * CheckCircle, tahap belum titik abu kecil. Label di bawah
+ * titik tahap aktif saja supaya barisnya muat di layar sempit.
+ */
+@Composable
+private fun ForceStageStepper(state: SessionState, readyCaught: Boolean, switchSent: Boolean) {
+    val active = ForceStageLogic.activeStageIndex(state.name, readyCaught, switchSent)
+    val success = state == SessionState.SUCCESS
+    val pulse by animateFloatAsState(
+        if (state == SessionState.LISTENING || state == SessionState.BURSTING || state == SessionState.WAITING_FASTBOOT) 1.25f else 1f,
+        animationSpec = tween(450, easing = Anim.Ease), label = "forceStagePulse",
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.XS)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ForceStageLogic.STAGE_LABELS.indices.forEach { i ->
+                val done = ForceStageLogic.stageDone(i, active, success)
+                Box(
+                    modifier = Modifier.size(22.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    when {
+                        done -> Icon(
+                            Icons.Filled.CheckCircle, contentDescription = "done",
+                            tint = StatusOk, modifier = Modifier.size(18.dp),
+                        )
+                        i == active -> Box(
+                            modifier = Modifier
+                                .size(12.dp)
+                                .graphicsLayer { scaleX = pulse; scaleY = pulse }
+                                .clip(CircleShape)
+                                .background(
+                                    if (state == SessionState.FAILED) StatusBad
+                                    else if (success) StatusOk else StatusWarn
+                                ),
+                        )
+                        else -> Box(
+                            modifier = Modifier.size(8.dp).clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)),
+                        )
+                    }
+                }
+                if (i < ForceStageLogic.STAGE_LABELS.lastIndex) {
+                    Box(
+                        modifier = Modifier.weight(1f).height(2.dp)
+                            .background(
+                                if (ForceStageLogic.stageDone(i, active, success) || (success && i < active))
+                                    StatusOk else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
+                            ),
+                    )
+                }
+            }
+        }
+        Text(
+            "Stage: ${ForceStageLogic.STAGE_LABELS[active]}",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
 @Composable
 private fun ForceScreen(
     usbManager: UsbManager,
     scope: CoroutineScope,
     addLog: (String) -> Unit,
     sfx: Sfx,
+    // v1.4.3: jembatan ke Flasher sesudah Force Fastboot sukses.
+    onOpenFlasher: () -> Unit = {},
 ) {
     val context = LocalContext.current
     var state by remember { mutableStateOf(SessionState.IDLE) }
@@ -1259,6 +1671,46 @@ private fun ForceScreen(
     // handler & timer 45 dtk yang lahir di generasi lama tidak boleh
     // menulis state sesi baru.
     var sessionGen by remember { mutableStateOf(0) }
+    // v1.4.0 (upgrade Force Fastboot): penghitung sesi satu baris —
+    // siklus preloader yang tertangkap, tembakan burst terakhir,
+    // dan waktu mulai sesi (ringkasan ForceFastbootLogic.
+    // sessionSummary di kartu status).
+    var cycles by remember { mutableStateOf(0) }
+    var lastShots by remember { mutableStateOf(0) }
+    // v1.4.3: penanda tahap untuk stepper — diisi dari baris log
+    // burst (READY tertangkap / urutan switch lengkap terkirim),
+    // direset tiap siklus preloader baru & tiap sesi baru.
+    var readyCaught by remember { mutableStateOf(false) }
+    var switchSent by remember { mutableStateOf(false) }
+    var sessionStartMs by remember { mutableStateOf(0L) }
+    // v1.4.0: buku izin per perangkat — penolakan dicatat (jumlah +
+    // waktu) supaya bisa diminta ulang otomatis terbatas
+    // (ForceFastbootLogic.shouldReRequestPermission), dan waktu
+    // permintaan terakhir supaya loop polling tidak membanjiri
+    // dialog izin. Kunci perangkat = nama USB + VID/PID.
+    val permissionAttempts = remember { mutableMapOf<String, Int>() }
+    val permissionDeniedAt = remember { mutableMapOf<String, Long>() }
+    val permissionRequestedAt = remember { mutableMapOf<String, Long>() }
+    // v1.4.0: perangkat ADB yang sudah dicoba reboot ke bootloader
+    // di sesi ini — jalur ADB hanya sekali per perangkat per sesi.
+    val adbTriedDevices = remember { mutableSetOf<String>() }
+
+    fun forceDeviceKey(device: UsbDevice): String =
+        "${device.deviceName}:${device.vendorId}:${device.productId}"
+
+    // Timer tunggu-fastboot 45 dtk (pola yang sama untuk jalur
+    // burst DeviceGone dan jalur ADB): hanya menulis bila keadaan
+    // dan generasinya masih hidup saat waktu habis.
+    fun armWaitFastbootTimer(gen: Int) {
+        scope.launch {
+            delay(ForceFastbootLogic.WAIT_FASTBOOT_MS)
+            if (state == SessionState.WAITING_FASTBOOT && gen == sessionGen) {
+                state = SessionState.LISTENING
+                statusDetail = "Belum tertangkap di siklus ini. Tetap memantau — bootloop memberi kesempatan lagi."
+                addLog("Fastboot belum muncul dalam 45 detik. Kembali memantau.")
+            }
+        }
+    }
 
     suspend fun handleFastboot(device: UsbDevice, gen: Int) {
         deviceInfo = "${MtkDevices.idString(device)} • FASTBOOT"
@@ -1314,10 +1766,14 @@ private fun ForceScreen(
     }
 
     suspend fun handlePreloader(device: UsbDevice, gen: Int) {
+        cycles++
+        readyCaught = false
+        switchSent = false
         deviceInfo = "${MtkDevices.idString(device)} • PRELOADER"
         state = SessionState.BURSTING
         statusDetail = "Membalap jendela preloader. Jangan cabut kabel."
         addLog("Preloader MediaTek muncul (${MtkDevices.idString(device)}). Memulai burst FASTBOOT...")
+        sfx.usbConnect() // v1.4.12: bunyi preloader tertangkap di Force Fastboot (debounce di Sfx — attach yang sama tidak bunyi dua kali)
         val connection = usbManager.openDevice(device)
         if (connection == null) {
             addLog("Gagal membuka koneksi preloader.")
@@ -1325,14 +1781,23 @@ private fun ForceScreen(
             statusDetail = "Koneksi preloader gagal; tetap memantau siklus berikutnya."
             return
         }
-        val burst = PreloaderBurst { addLog(it) }
+        val burst = PreloaderBurst { msg ->
+            if (msg.contains("READY tertangkap pada")) readyCaught = true
+            if (msg.contains("urutan switch lengkap terkirim")) switchSent = true
+            addLog(msg)
+        }
         val startedAt = System.currentTimeMillis()
         try {
             val result = withContext(Dispatchers.IO) {
                 burst.burst(connection, device) {
                     state == SessionState.BURSTING && gen == sessionGen &&
-                        System.currentTimeMillis() - startedAt < 120_000
+                        System.currentTimeMillis() - startedAt < ForceFastbootLogic.BURST_TOTAL_MS
                 }
+            }
+            lastShots = when (result) {
+                is PreloaderBurst.Result.DeviceGone -> result.sentCount
+                is PreloaderBurst.Result.Cancelled -> result.sentCount
+                is PreloaderBurst.Result.NoWritableInterface -> lastShots
             }
             when (result) {
                 is PreloaderBurst.Result.DeviceGone -> {
@@ -1340,16 +1805,10 @@ private fun ForceScreen(
                     if (state == SessionState.BURSTING && gen == sessionGen) {
                         state = SessionState.WAITING_FASTBOOT
                         statusDetail = "Menunggu perangkat muncul kembali sebagai fastboot."
-                        scope.launch {
-                            delay(45_000)
-                            // v1.3.0 (audit H4): timer hanya boleh
-                            // menulis bila generasinya masih hidup.
-                            if (state == SessionState.WAITING_FASTBOOT && gen == sessionGen) {
-                                state = SessionState.LISTENING
-                                statusDetail = "Belum tertangkap di siklus ini. Tetap memantau — bootloop memberi kesempatan lagi."
-                                addLog("Fastboot belum muncul dalam 45 detik. Kembali memantau.")
-                            }
-                        }
+                        // v1.3.0 (audit H4): timer hanya boleh
+                        // menulis bila generasinya masih hidup —
+                        // kini di armWaitFastbootTimer bersama.
+                        armWaitFastbootTimer(gen)
                     }
                 }
                 is PreloaderBurst.Result.NoWritableInterface -> {
@@ -1370,6 +1829,69 @@ private fun ForceScreen(
         }
     }
 
+    // v1.4.0: jalur ADB — target yang masih menyala normal (USB
+    // debugging aktif) tidak punya jendela preloader untuk dibalap,
+    // tetapi bisa disuruh reboot ke bootloader lewat ADB. Sekali
+    // per perangkat per sesi (adbTriedDevices; direset saat Start
+    // ditekan), penjaga anti-dobel yang sama dengan jalur lain.
+    fun handleAdbDevice(device: UsbDevice) {
+        if (state == SessionState.IDLE || state == SessionState.SUCCESS) return
+        val key = forceDeviceKey(device)
+        if (key in adbTriedDevices) return
+        if (!usbManager.hasPermission(device)) {
+            val now = System.currentTimeMillis()
+            if (now - (permissionRequestedAt[key] ?: 0L) < ForceFastbootLogic.PERMISSION_COOLDOWN_MS) return
+            permissionRequestedAt[key] = now
+            addLog("Meminta izin USB untuk perangkat ADB ${MtkDevices.idString(device)}...")
+            requestUsbPermission(context, usbManager, device, ACTION_USB_PERMISSION)
+            return
+        }
+        if (handlingDevice[0]) return
+        adbTriedDevices.add(key)
+        handlingDevice[0] = true
+        val gen = sessionGen
+        scope.launch {
+            try {
+                deviceInfo = "${MtkDevices.idString(device)} • ADB"
+                addLog("Perangkat ADB terdeteksi (${MtkDevices.idString(device)}). Mencoba reboot ke bootloader lewat ADB...")
+                val connection = usbManager.openDevice(device)
+                if (connection == null) {
+                    addLog("Koneksi ADB gagal dibuka; perangkat ini dilewati untuk sesi ini.")
+                    return@launch
+                }
+                val client = AdbClient(connection, { addLog(it) }, context)
+                try {
+                    val opened = withContext(Dispatchers.IO) { client.open(device) }
+                    if (!opened) {
+                        addLog("Interface ADB tidak bisa dibuka; perangkat ini dilewati untuk sesi ini.")
+                        return@launch
+                    }
+                    val connected = withContext(Dispatchers.IO) { client.connect() }
+                    if (!connected) {
+                        addLog("ADB tidak terhubung (izin debugging di layar target mungkin belum diberikan); perangkat ini dilewati untuk sesi ini.")
+                        return@launch
+                    }
+                    val ok = withContext(Dispatchers.IO) { client.reboot("reboot:bootloader") }
+                    if (ok) {
+                        addLog("Perintah reboot:bootloader terkirim lewat ADB.")
+                        if (gen == sessionGen) {
+                            state = SessionState.WAITING_FASTBOOT
+                            statusDetail = "Menunggu perangkat muncul kembali sebagai fastboot."
+                            armWaitFastbootTimer(gen)
+                        }
+                    } else {
+                        addLog("Perangkat tidak menerima reboot:bootloader lewat ADB.")
+                    }
+                } finally {
+                    client.close()
+                    connection.close()
+                }
+            } finally {
+                handlingDevice[0] = false
+            }
+        }
+    }
+
     fun handleDevice(device: UsbDevice) {
         if (state == SessionState.IDLE || state == SessionState.SUCCESS) return
         val mode = MtkDevices.classify(device)
@@ -1378,6 +1900,14 @@ private fun ForceScreen(
         // mode DA, persis perilaku lama saat 0x2001 terbaca UNKNOWN.
         if (mode == MtkDevices.Mode.UNKNOWN || mode == MtkDevices.Mode.DA_MODE) return
         if (!usbManager.hasPermission(device)) {
+            // v1.4.0: loop polling memanggil handleDevice tiap
+            // 100 ms — permintaan izin diberi jeda cooldown supaya
+            // dialog tidak dibanjiri; penolakan formal ditangani
+            // receiver (minta ulang terbatas).
+            val key = forceDeviceKey(device)
+            val now = System.currentTimeMillis()
+            if (now - (permissionRequestedAt[key] ?: 0L) < ForceFastbootLogic.PERMISSION_COOLDOWN_MS) return
+            permissionRequestedAt[key] = now
             addLog("Meminta izin USB untuk ${MtkDevices.idString(device)}...")
             requestUsbPermission(context, usbManager, device, ACTION_USB_PERMISSION)
             return
@@ -1423,7 +1953,41 @@ private fun ForceScreen(
                     val granted = intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false)
                     if (granted && device != null) {
                         addLog("Izin USB diberikan.")
-                        handleDevice(device)
+                        val key = forceDeviceKey(device)
+                        permissionAttempts.remove(key)
+                        permissionDeniedAt.remove(key)
+                        if (AdbClient.hasAdbInterface(device) && !MtkDevices.isKnown(device)) {
+                            handleAdbDevice(device)
+                        } else {
+                            handleDevice(device)
+                        }
+                    } else if (device != null) {
+                        // v1.4.0: penolakan dicatat; izin diminta
+                        // ulang OTOMATIS sesudah cooldown selama
+                        // batas percobaan belum habis
+                        // (ForceFastbootLogic.shouldReRequestPermission),
+                        // lalu berhenti jujur — tidak mengemis selamanya.
+                        val key = forceDeviceKey(device)
+                        val attempts = (permissionAttempts[key] ?: 0) + 1
+                        permissionAttempts[key] = attempts
+                        val deniedAt = System.currentTimeMillis()
+                        permissionDeniedAt[key] = deniedAt
+                        addLog("Izin USB ditolak (percobaan $attempts/${ForceFastbootLogic.MAX_PERMISSION_ATTEMPTS}).")
+                        if (attempts < ForceFastbootLogic.MAX_PERMISSION_ATTEMPTS) {
+                            scope.launch {
+                                delay(ForceFastbootLogic.PERMISSION_COOLDOWN_MS)
+                                val now = System.currentTimeMillis()
+                                if (state != SessionState.IDLE &&
+                                    ForceFastbootLogic.shouldReRequestPermission(attempts, deniedAt, now)
+                                ) {
+                                    addLog("Meminta ulang izin USB untuk ${MtkDevices.idString(device)}...")
+                                    permissionRequestedAt[key] = now
+                                    requestUsbPermission(context, usbManager, device, ACTION_USB_PERMISSION)
+                                }
+                            }
+                        } else {
+                            addLog("Izin USB ditolak ${ForceFastbootLogic.MAX_PERMISSION_ATTEMPTS}x — berhenti meminta. Berikan izin USB agar Force Fastboot bisa bekerja.")
+                        }
                     } else {
                         addLog("Izin USB ditolak.")
                     }
@@ -1431,6 +1995,25 @@ private fun ForceScreen(
             }
         }
         onDispose { context.unregisterReceiver(receiver) }
+    }
+
+    // v1.4.0: POLLING sesi — broadcast ATTACHED bisa terlewat
+    // (perangkat sudah tercolok sebelum layar dibuka, enumerasi
+    // ulang cepat sesudah burst, izin sudah pernah diberikan).
+    // Selama LISTENING / WAITING_FASTBOOT, daftar USB dipindai
+    // tiap POLL_INTERVAL_MS: perangkat MTK dikenal -> handleDevice;
+    // perangkat ber-interface ADB -> jalur ADB. Saat BURSTING
+    // loop ini berhenti (burst memegang perangkatnya sendiri).
+    LaunchedEffect(state) {
+        while (state == SessionState.LISTENING || state == SessionState.WAITING_FASTBOOT) {
+            usbManager.deviceList.values.forEach { dev ->
+                when {
+                    AdbClient.hasAdbInterface(dev) && !MtkDevices.isKnown(dev) -> handleAdbDevice(dev)
+                    MtkDevices.isKnown(dev) -> handleDevice(dev)
+                }
+            }
+            delay(ForceFastbootLogic.POLL_INTERVAL_MS)
+        }
     }
 
     val statusTitle = when (state) {
@@ -1441,9 +2024,16 @@ private fun ForceScreen(
         SessionState.SUCCESS -> "FASTBOOT AKTIF"
         SessionState.FAILED -> "Belum berhasil"
     }
+    // v1.4.13 (planning user 3 Des 17:32–17:33): warna status per
+    // fase — Memantau & memburu READY (LISTENING) KUNING sesuai
+    // permintaan inti user; Mengirim switch & menunggu fastboot
+    // (BURSTING/WAITING_FASTBOOT) biru aksen M3 (kerja berjalan);
+    // Standby abu netral; sukses hijau; gagal merah. Yang berubah
+    // hanya warna teks judul status + titiknya.
     val statusColor = when (state) {
         SessionState.IDLE -> Color(0xFFA6A6A6)
-        SessionState.LISTENING, SessionState.BURSTING, SessionState.WAITING_FASTBOOT -> StatusWarn
+        SessionState.LISTENING -> StatusWarn
+        SessionState.BURSTING, SessionState.WAITING_FASTBOOT -> MaterialTheme.colorScheme.primary
         SessionState.SUCCESS -> StatusOk
         SessionState.FAILED -> StatusBad
     }
@@ -1453,30 +2043,46 @@ private fun ForceScreen(
     // judul besar (v1.3.0: tanpa border, judul layar di TopAppBar).
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth().padding(Spacing.CARD_INNER),
+            verticalArrangement = Arrangement.spacedBy(Spacing.SM),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.SM)) {
                 Box(
                     modifier = Modifier.size(12.dp).clip(CircleShape).background(statusColor),
                 )
+                // v1.4.9: tipografi kartu status Force dikembalikan
+                // PERSIS ke v1.4.3 (nilai literal snapshot
+                // src-backup-20261202-v144-pre) — pemetaan type scale
+                // v1.4.8 DIBALIK khusus layar ini atas vonis user
+                // 3 Des 06:09 ("font nya jelek yg di forcefasboot").
                 Text(statusTitle, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = statusColor)
             }
             Text(statusDetail, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             deviceInfo?.let {
                 Text(it, fontSize = 12.sp, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            ForceStageStepper(state, readyCaught, switchSent)
+            if (cycles > 0) {
+                // v1.4.3: angka sesi sebagai Chip M3 sejajar
+                // (dulu satu baris teks monospace kecil).
+                val elapsedSec = if (sessionStartMs > 0L) (System.currentTimeMillis() - sessionStartMs) / 1000 else 0L
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.SM)) {
+                    AssistChip(onClick = {}, label = { Text("Cycles $cycles") })
+                    AssistChip(onClick = {}, label = { Text("Shots $lastShots") })
+                    AssistChip(onClick = {}, label = { Text("Session ${elapsedSec}s") })
+                }
+            }
         }
     }
     if (fastbootVars.isNotEmpty()) {
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
+            shape = MaterialTheme.shapes.large,
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         ) {
@@ -1484,6 +2090,7 @@ private fun ForceScreen(
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                // v1.4.9: gaya teks Device Response = v1.4.3 harfiah.
                 Text("Device Response", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 fastbootVars.forEach { (k, v) ->
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -1496,13 +2103,23 @@ private fun ForceScreen(
     }
     Button(
         onClick = {
-            sfx.tap()
             // v1.3.0 (audit H4): Mulai maupun Berhenti membuka
             // generasi sesi baru — pekerjaan generasi lama gugur.
             sessionGen++
             if (state == SessionState.IDLE || state == SessionState.FAILED || state == SessionState.SUCCESS) {
                 state = SessionState.LISTENING
                 fastbootVars = emptyMap()
+                // v1.4.0: sesi baru — penghitung, buku izin, dan
+                // daftar perangkat ADB yang sudah dicoba direset.
+                cycles = 0
+                lastShots = 0
+                readyCaught = false
+                switchSent = false
+                sessionStartMs = System.currentTimeMillis()
+                adbTriedDevices.clear()
+                permissionAttempts.clear()
+                permissionDeniedAt.clear()
+                permissionRequestedAt.clear()
                 statusDetail = "Menunggu preloader MediaTek muncul. Colok HP target yang bootloop."
                 addLog("Sesi Force Fastboot dimulai. Memantau perangkat MTK bootloop...")
                 usbManager.deviceList.values.filter { MtkDevices.isKnown(it) }.forEach { handleDevice(it) }
@@ -1513,14 +2130,30 @@ private fun ForceScreen(
             }
         },
         modifier = Modifier.fillMaxWidth().height(52.dp),
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.large,
         colors = if (listening) {
             ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
         } else {
             ButtonDefaults.buttonColors()
         },
     ) {
+        // v1.4.9: teks tombol Start/Stop = v1.4.3 harfiah.
         Text(if (listening) "Stop" else "Start", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+    }
+    if (state == SessionState.SUCCESS) {
+        // v1.4.3: jembatan ke Flasher — vonis sukses di sini
+        // HANYA dari jawaban getvar (handleFastboot), bukan dari
+        // terkirimnya burst/switch; tombol ini tinggal membuka
+        // Flasher, auto-connect Flasher menyambung perangkat
+        // fastboot yang sama sendiri.
+        FilledTonalButton(
+            onClick = { onOpenFlasher() },
+            modifier = Modifier.fillMaxWidth().height(48.dp),
+            shape = MaterialTheme.shapes.large,
+        ) {
+            // v1.4.9: teks tombol Lanjut Flash = v1.4.3 harfiah.
+            Text("Lanjut Flash", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        }
     }
     // v1.3.1 (diet teks): teks penjelasan di bawah tombol DIPOTONG —
     // statusDetail di kartu status sudah menyatakan hal yang sama
@@ -1755,6 +2388,10 @@ private fun FlasherScreen(
     sfx: Sfx,
     detected: android.hardware.usb.UsbDevice? = null,
     detectedMode: MtkDevices.Mode = MtkDevices.Mode.UNKNOWN,
+    // v1.4.10 (audit #2): laporan busy ke rangka + sinyal batal
+    // kooperatif dari tombol kembali rangka.
+    onBusyChanged: (Boolean) -> Unit = {},
+    cancelSignal: Int = 0,
     // v1.3.1: deep link dari pencarian (id seksi tujuan).
 ) {
     val context = LocalContext.current
@@ -1767,6 +2404,44 @@ private fun FlasherScreen(
     var vars by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var busy by remember { mutableStateOf(false) }
     var progress by remember { mutableStateOf<Float?>(null) }
+    // v1.4.10 (audit #2): Job operasi Flasher + pembatalan kooperatif,
+    // setara pola BROM launchBrom/cancelBromConnection (v1.3.5).
+    // Operasi tulis/panjang diluncurkan lewat launchFlasher() supaya
+    // ada pegangan Job. Tombol kembali saat busy TIDAK menutup layar
+    // (DisposableEffect layar ini menutup koneksi USB — menutupnya di
+    // bawah transfer hidup membuat hasil operasi tak tentu); rangka
+    // mengirim sinyal batal lewat cancelSignal ke fungsi di bawah.
+    var flasherJob by remember { mutableStateOf<Job?>(null) }
+    fun launchFlasher(block: suspend CoroutineScope.() -> Unit) {
+        flasherJob = scope.launch(block = block)
+    }
+    fun cancelFlasherOperation() {
+        val job = flasherJob
+        if (job == null || !job.isActive) return
+        addLog("Pembatalan diminta — operasi Flasher dihentikan kooperatif: Job dibatalkan, koneksi TIDAK ditutup sebelum operasi benar-benar berhenti.")
+        job.cancel()
+        scope.launch {
+            job.join()
+            busy = false
+            progress = null
+            History.record(context, "Flasher", "Operasi dibatalkan pengguna saat busy (tombol kembali)", false)
+            addLog("Operasi Flasher berhenti — aman untuk kembali / memutuskan koneksi sekarang.")
+        }
+    }
+    LaunchedEffect(cancelSignal) {
+        if (cancelSignal > 0) cancelFlasherOperation()
+    }
+    LaunchedEffect(busy) { onBusyChanged(busy) }
+    // v1.4.10 (audit #7): layar ditahan menyala selama operasi busy
+    // (flag window saja — tanpa wakelock, tanpa foreground service,
+    // tanpa permission baru); flag lepas otomatis saat busy selesai.
+    val flasherActivity = context as? android.app.Activity
+    DisposableEffect(busy) {
+        if (busy) flasherActivity?.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        onDispose {
+            if (busy) flasherActivity?.window?.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
     var partition by remember { mutableStateOf("vendor_boot") }
     var erasePartition by remember { mutableStateOf("userdata") }
     var pickedUri by remember { mutableStateOf<Uri?>(null) }
@@ -1778,6 +2453,17 @@ private fun FlasherScreen(
     // getvar dibandingkan dengan ukuran file .img.
     var sizeError by remember { mutableStateOf<String?>(null) }
     var partSizeKnown by remember { mutableStateOf<Long?>(null) }
+    // v1.4.3 (pre-flight, PreflightLogic): metadata file terpilih
+    // (hash pendek + sparse/ekspansi) & ukuran partisi tujuan yang
+    // dibaca segar untuk vonis pre-flight.
+    var pickedHashShort by remember { mutableStateOf<String?>(null) }
+    var pickedIsSparse by remember { mutableStateOf(false) }
+    var pickedExpanded by remember { mutableStateOf<Long?>(null) }
+    // v1.4.13: keluarga magic ISI file terpilih (peringatan isi
+    // Flash Partition) — null selama kepala file belum selesai
+    // dibaca; TIDAK pernah memblokir flash (peringatan saja).
+    var pickedMagic by remember { mutableStateOf<ImageMagicLogic.Family?>(null) }
+    var pfPartSize by remember { mutableStateOf<Long?>(null) }
     // File terakhir dipakai (fitur 24 Nov 2026).
     var recentImg by remember { mutableStateOf(loadRecent(context, "recent_img")) }
     // Pilihan slot di popup flash: "a" / "b" / "both".
@@ -1871,6 +2557,8 @@ private fun FlasherScreen(
     var scFormatData by remember { mutableStateOf(true) }
     var scIncludeTkv by remember { mutableStateOf(false) }
     var scIncludeTranfs by remember { mutableStateOf(false) }
+    // v1.4.0 (F6): sakelar persist — bawaan mati (Persist Guard).
+    var scIncludePersist by remember { mutableStateOf(false) }
     var scPlanDialog by remember { mutableStateOf(false) }
     var scRiskCheck by remember { mutableStateOf(false) }
     var scProgress by remember { mutableStateOf<Float?>(null) }
@@ -1909,9 +2597,16 @@ private fun FlasherScreen(
     var lockConfirm by remember { mutableStateOf(false) }
     var lockSlotAConfirm by remember { mutableStateOf(false) }   // v1.2.1: set_active:a dari gerbang Lock BL kini lewat dialog CommandGuardLogic
     var ublOemCheck by remember { mutableStateOf(false) }          // checklist OEM unlock (pernyataan user)
+    // v1.4.13: true sesudah UBL BERHASIL di sesi ini — memunculkan
+    // tombol jembatan ke flash vbmeta disable (pola Lanjut Flash).
+    var ublDone by remember { mutableStateOf(false) }
     var ublConfirm by remember { mutableStateOf(false) }
     var sideloadProgress by remember { mutableStateOf<Float?>(null) }
     var sideloadVerdict by remember { mutableStateOf<String?>(null) }
+    // v1.4.3: fase install sesudah paket terkirim + persen dari
+    // perangkat (bila teks statusnya menyertakan persen).
+    var sideloadInstalling by remember { mutableStateOf(false) }
+    var sideloadDevicePct by remember { mutableStateOf<Int?>(null) }
     var confirmSideload by remember { mutableStateOf(false) }
     // v0.27 (audit A2): set_active:a/b di menu Perintah tidak lagi
     // satu ketukan — "a"/"b" di sini berarti dialog konfirmasi untuk
@@ -1923,7 +2618,6 @@ private fun FlasherScreen(
     var powerOffFastbootExplain by remember { mutableStateOf(false) }
 
     fun disconnect() {
-        sfx.tap()
         client?.close()
         connection?.close()
         client = null
@@ -1961,7 +2655,6 @@ private fun FlasherScreen(
         // v1.3.0 (audit H5): connect saat sudah tersambung / sibuk
         // adalah no-op — dua sesi fastboot tidak boleh bertumpuk.
         if (client != null || busy) return
-        sfx.tap()
         val device = usbManager.deviceList.values.firstOrNull {
             MtkDevices.classify(it) == MtkDevices.Mode.FASTBOOT
         }
@@ -2065,7 +2758,10 @@ private fun FlasherScreen(
             addLog("DIBATALKAN: super RAW ${formatSize(size)} melebihi max-download-size (${formatSize(maxDl)}). Tidak dikirim paksa.")
             return false
         }
-        val partSize = withContext(Dispatchers.IO) { fb.getVar("partition-size:$target")?.toLongOrNull() }
+        // v1.4.10 (audit #3): parse ukuran partisi lewat
+        // PreflightLogic.parsePartitionSize (desimal + hex 0x..),
+        // sama seperti jalur flash manual — bukan toLongOrNull polos.
+        val partSize = withContext(Dispatchers.IO) { PreflightLogic.parsePartitionSize(fb.getVar("partition-size:$target")) }
         if (partSize != null && partSize > 0 && size > partSize) {
             addLog("DIBATALKAN: super (${formatSize(size)}) lebih besar dari partisi $target (${formatSize(partSize)}).")
             return false
@@ -2115,7 +2811,6 @@ private fun FlasherScreen(
     }
 
     fun adbDisconnect() {
-        sfx.tap()
         adbClient?.close()
         adbConnection?.close()
         adbClient = null
@@ -2123,7 +2818,6 @@ private fun FlasherScreen(
     }
 
     fun adbConnect() {
-        sfx.tap()
         val device = usbManager.deviceList.values.firstOrNull { AdbClient.hasAdbInterface(it) }
         if (device == null) {
             addLog("Sideload: tidak ada perangkat ADB yang terhubung. Target harus sudah masuk recovery, menu 'Apply update from ADB'.")
@@ -2166,7 +2860,6 @@ private fun FlasherScreen(
      * (dialog RSA di layar target). Tanpa itu, gagalnya dilaporkan apa adanya.
      */
     fun adbReboot(label: String, service: String, leaveAfter: Boolean) {
-        sfx.tap()
         val device = usbManager.deviceList.values.firstOrNull { AdbClient.hasAdbInterface(it) }
         if (device == null) {
             addLog("$label: tidak ada perangkat ADB yang terhubung. Aktifkan USB debugging di target, atau masuk fastboot manual (Vol Down + Power).")
@@ -2268,6 +2961,77 @@ private fun FlasherScreen(
         }
     }
 
+    // v1.4.3: hitung hash pendek + deteksi sparse/ekspansi file
+    // terpilih di latar (untuk kartu file & pre-flight).
+    fun computePickedMeta(uri: Uri) {
+        pickedHashShort = null
+        pickedIsSparse = false
+        pickedExpanded = null
+        pickedMagic = null
+        scope.launch {
+            val hash = withContext(Dispatchers.IO) {
+                try {
+                    val digest = java.security.MessageDigest.getInstance("SHA-256")
+                    context.contentResolver.openInputStream(uri)?.use { input ->
+                        val buf = ByteArray(64 * 1024)
+                        while (true) {
+                            val n = input.read(buf)
+                            if (n < 0) break
+                            digest.update(buf, 0, n)
+                        }
+                    }
+                    digest.digest().joinToString("") { "%02x".format(it) }
+                } catch (_: Exception) {
+                    null
+                }
+            }
+            val sparse = withContext(Dispatchers.IO) {
+                peekIsSparse { context.contentResolver.openInputStream(uri) }
+            }
+            val expanded = if (sparse) {
+                withContext(Dispatchers.IO) {
+                    parseSparse { context.contentResolver.openInputStream(uri) }?.expandedSize
+                }
+            } else {
+                null
+            }
+            // v1.4.13: kepala file untuk peringatan ISI — raw
+            // dibaca langsung; sparse dibaca dari HASIL EKSPANSI
+            // (dua lapis: magic bungkus tidak pernah jadi vonis).
+            val magic = withContext(Dispatchers.IO) {
+                try {
+                    val head = if (sparse) {
+                        readSparseExpandedHead(
+                            { context.contentResolver.openInputStream(uri) },
+                            ImageMagicLogic.HEAD_BYTES,
+                        )
+                    } else {
+                        context.contentResolver.openInputStream(uri)?.use { input ->
+                            val buf = ByteArray(ImageMagicLogic.HEAD_BYTES)
+                            var got = 0
+                            while (got < buf.size) {
+                                val n = input.read(buf, got, buf.size - got)
+                                if (n < 0) break
+                                got += n
+                            }
+                            buf.copyOf(got)
+                        }
+                    }
+                    head?.let { ImageMagicLogic.detect(it, sparse) }
+                } catch (_: Exception) {
+                    null
+                }
+            }
+            if (pickedUri == uri) {
+                pickedHashShort = hash?.let { PreflightLogic.shortHash(it) }
+                pickedIsSparse = sparse
+                pickedExpanded = expanded
+                pickedMagic = magic
+                if (sparse) addLog("File sparse terdeteksi (ekspansi ${expanded?.let { formatSize(it) } ?: "?"}). Pre-flight memakai ukuran ekspansi.")
+            }
+        }
+    }
+
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             val name = queryDisplayName(context, uri)
@@ -2285,10 +3049,23 @@ private fun FlasherScreen(
                 pickedUri = uri
                 pickedName = name
                 pickedSize = querySize(context, uri)
+                computePickedMeta(uri)
                 saveRecent(context, "recent_img", uri, name, pickedSize)
                 recentImg = RecentFile(uri, name, pickedSize)
                 addLog("File dipilih: $pickedName (${formatSize(pickedSize)})")
             }
+        }
+    }
+
+    // v1.4.3: ukuran partisi tujuan dibaca segar tiap koneksi /
+    // partisi / file berubah — bahan vonis PreflightLogic.
+    LaunchedEffect(client, partition, pickedUri) {
+        pfPartSize = null
+        val fb = client
+        if (fb != null && pickedUri != null) {
+            pfPartSize = PreflightLogic.parsePartitionSize(
+                withContext(Dispatchers.IO) { fb.getVar("partition-size:$partition") },
+            )
         }
     }
 
@@ -2341,6 +3118,7 @@ private fun FlasherScreen(
             scGlobalScatterText?.let { parseScatter(it) },
             rootFiles, globalFiles, slotted,
             scIncludeTkv, scIncludeTranfs, scFormatData,
+            includePersist = scIncludePersist,
         )
         // v1.3.0 (audit B6): reset status jalan HANYA bila tidak ada
         // wizard yang sedang berhenti sopan menunggu fastbootd —
@@ -2392,7 +3170,7 @@ private fun FlasherScreen(
             scProgress = null
             scCurrent = null
             addLog(
-                "Cara Grup: ${scan.slotted.size}/${GROUP_SLOTTED_PARTITIONS.size} partisi berslot ditemukan" +
+                "Lock BL Prep: ${scan.slotted.size}/${GROUP_SLOTTED_PARTITIONS.size} partisi berslot ditemukan" +
                     (if (scan.missingOdm.isNotEmpty()) " (tanpa ${scan.missingOdm.joinToString(" & ")})" else "") +
                     ", super luar=${if (scan.superOuter != null) "ada" else "tidak ada"}, " +
                     "super dalam Global=${if (scan.superInner != null) "ada" else "tidak ada"}."
@@ -2435,11 +3213,10 @@ private fun FlasherScreen(
     }
 
     fun runFastbootCommand(label: String, command: String, leaveAfter: Boolean = false) {
-        sfx.tap()
         val fb = liveClient(quiet = true)
         if (fb != null) {
             busy = true
-            scope.launch {
+            launchFlasher {
                 val ok = withContext(Dispatchers.IO) { fb.simpleCommand(command) }
                 addLog(if (ok) "$label: OK (via fastboot)." else "$label: GAGAL.")
                 if (ok) sfx.success() else sfx.error()
@@ -2462,7 +3239,6 @@ private fun FlasherScreen(
 
     fun checkSlot() {
         val fb = liveClient() ?: return
-        sfx.tap()
         busy = true
         scope.launch {
             val slot = withContext(Dispatchers.IO) { fb.getVar("current-slot") }
@@ -2487,7 +3263,6 @@ private fun FlasherScreen(
     // ------------------------------------------------------------------
     fun startUpFw(fromStep: Int) {
         val fb = liveClient() ?: return
-        sfx.tap()
         if (fromStep <= 1) {
             for (i in upFwStepStatus.indices) upFwStepStatus[i] = "Menunggu"
             upFwResumeStep = 0
@@ -2496,12 +3271,12 @@ private fun FlasherScreen(
         }
         busy = true
         upFwProgress = 0f
-        scope.launch {
+        launchFlasher {
             // Verifikasi identitas target dulu (v0.27) — sebelum tulis apa pun.
             if (!verifyTargetOrAbort(fb)) {
                 upFwProgress = null
                 busy = false
-                return@launch
+                return@launchFlasher
             }
             // v1.3.0 (audit H3): slot dibaca SEGAR di awal wizard —
             // vars["current-slot"] bisa basi sesudah set_active
@@ -2515,7 +3290,8 @@ private fun FlasherScreen(
                 return if (slotted) listOf("${partition}_$slotNow") else listOf(partition)
             }
             suspend fun sizeBlocked(base: String, size: Long): Boolean {
-                val partSize = withContext(Dispatchers.IO) { fb.getVar("partition-size:$base")?.toLongOrNull() }
+                // v1.4.10 (audit #3): parse hex-aware (PreflightLogic).
+                val partSize = withContext(Dispatchers.IO) { PreflightLogic.parsePartitionSize(fb.getVar("partition-size:$base")) }
                 if (partSize != null && partSize > 0 && size > partSize) {
                     addLog("DIBATALKAN: file ${formatSize(size)} lebih besar dari partisi $base (${formatSize(partSize)}).")
                     return true
@@ -2695,7 +3471,6 @@ private fun FlasherScreen(
             // menampilkan sesi terputus (v0.27).
             if (!paused) FlashSession.end(fsFile(), allOk)
             if (paused) {
-                sfx.tap()
             } else if (allOk) {
                 upFwResumeStep = 0
                 addLog("UP FW SELESAI (semua langkah yang dipilih). BELUM PERNAH DIUJI DI HP — periksa HP target sebelum reboot.")
@@ -2807,16 +3582,15 @@ private fun FlasherScreen(
             addLog("FULL FLASH (CARA GRUP) BERHENTI di langkah yang gagal — langkah berikutnya TIDAK dijalankan.")
             sfx.error()
         }
-        History.record(context, "Full Flash (Cara Grup)", "folder $firmwareFolder", ok)
+        History.record(context, "Full Flash (Lock BL Prep)", "folder $firmwareFolder", ok)
     }
 
     fun startGroupFullFlash() {
         val fb = liveClient() ?: return
         val scan = groupScan ?: run {
-            addLog("Full Flash (Cara Grup): pilih folder firmware stok dulu.")
+            addLog("Full Flash (Lock BL Prep): pilih folder firmware stok dulu.")
             return
         }
-        sfx.tap()
         val plan = planFullFlash(scan)
         if (plan.missingSlotted.isNotEmpty()) {
             addLog("DIBATALKAN: paket firmware tidak lengkap — partisi berslot hilang: ${plan.missingSlotted.joinToString(", ")}. Catatan grup: flash SEMUA, paket tak lengkap berisiko bootloop.")
@@ -2832,7 +3606,7 @@ private fun FlasherScreen(
             addLog("Catatan: hanya SATU super.img ditemukan di paket ini — hanya itu yang di-flash (cara grup memakai dua super bila paketnya punya dua).")
         }
         if (plan.missingOdm.isNotEmpty()) {
-            addLog("Catatan: paket ini TIDAK memuat ${plan.missingOdm.joinToString(" & ") { "$it.img" }} — Cara Grup tetap jalan tanpanya, tapi partisi itu tidak ikut ter-flash dan gerbang Lock BL tidak lulus otomatis dari sesi ini (prosedur Rose mem-flash odm + odm_dlkm).")
+            addLog("Catatan: paket ini TIDAK memuat ${plan.missingOdm.joinToString(" & ") { "$it.img" }} — Lock BL Prep tetap jalan tanpanya, tapi partisi itu tidak ikut ter-flash dan gerbang Lock BL tidak lulus otomatis dari sesi ini (prosedur Rose mem-flash odm + odm_dlkm).")
         }
         if (scan.skipped.isNotEmpty()) {
             addLog("Dilewati sesuai cara grup (tidak di-flash): ${scan.skipped.joinToString(", ") { it.relPath }}")
@@ -2841,16 +3615,16 @@ private fun FlasherScreen(
         val superSteps = plan.steps.filter { it.kind == FullFlashStepKind.SUPER }
         val total = plan.steps.size
         // Catatan sesi tahan-proses (v0.27): sesi baru dimulai.
-        FlashSession.start(fsFile(), "Full Flash (Cara Grup)")
+        FlashSession.start(fsFile(), "Full Flash (Lock BL Prep)")
         busy = true
         gfProgress = 0f
-        scope.launch {
+        launchFlasher {
             // Verifikasi identitas target dulu (v0.27) — sebelum tulis apa pun.
             if (!verifyTargetOrAbort(fb)) {
                 gfProgress = null
                 busy = false
                 FlashSession.end(fsFile(), false)
-                return@launch
+                return@launchFlasher
             }
             var done = 0
             var ok = true
@@ -2865,7 +3639,8 @@ private fun FlasherScreen(
                 }
                 gfCurrent = "Flash ${step.target}..."
                 val base = step.target.removeSuffix("_a").removeSuffix("_b")
-                val partSize = withContext(Dispatchers.IO) { fb.getVar("partition-size:$base")?.toLongOrNull() }
+                // v1.4.10 (audit #3): parse hex-aware (PreflightLogic).
+                val partSize = withContext(Dispatchers.IO) { PreflightLogic.parsePartitionSize(fb.getVar("partition-size:$base")) }
                 if (partSize != null && partSize > 0 && entry.size > partSize) {
                     addLog("DIBATALKAN: ${entry.relPath} (${formatSize(entry.size)}) lebih besar dari partisi $base (${formatSize(partSize)}).")
                     FlashSession.step(fsFile(), step.label, step.target, false)
@@ -2894,7 +3669,7 @@ private fun FlasherScreen(
             }
             if (!ok) {
                 gfFinish(false)
-                return@launch
+                return@launchFlasher
             }
             // Fase 2: super sebaiknya dari fastbootd (userspace).
             val userspace = withContext(Dispatchers.IO) { fb.getVar("is-userspace") }
@@ -2910,9 +3685,8 @@ private fun FlasherScreen(
                     gfCurrent = null
                     busy = false
                     addLog("Target reboot ke fastbootd. Sesudah target menyala di fastbootd, tekan 'Hubungkan' lalu 'Lanjutkan Full Flash (Super + Erase)'. Langkah partisi TIDAK diulang.")
-                    History.record(context, "Full Flash (Cara Grup)", "fase partisi selesai, menunggu sambung ulang fastbootd", false)
-                    sfx.tap()
-                    return@launch
+                    History.record(context, "Full Flash (Lock BL Prep)", "fase partisi selesai, menunggu sambung ulang fastbootd", false)
+                    return@launchFlasher
                 }
                 addLog("reboot-fastboot ditolak/gagal — mencoba flash super di mode fastboot sekarang (apa adanya).")
             }
@@ -2923,15 +3697,14 @@ private fun FlasherScreen(
 
     fun resumeGroupFullFlash() {
         val fb = liveClient() ?: return
-        sfx.tap()
         busy = true
         gfProgress = gfStepsDone.toFloat() / gfStepsTotal.coerceAtLeast(1)
-        scope.launch {
+        launchFlasher {
             // Sambungan baru = verifikasi identitas diulang (v0.27).
             if (!verifyTargetOrAbort(fb)) {
                 gfProgress = null
                 busy = false
-                return@launch
+                return@launchFlasher
             }
             // v1.3.0 (audit H2): sambungan ulang belum tentu sudah
             // di fastbootd — pola yang sama dengan langkah 3 Up FW:
@@ -2941,14 +3714,13 @@ private fun FlasherScreen(
             // super ke fastboot bootloader).
             val userspace = withContext(Dispatchers.IO) { fb.getVar("is-userspace") }
             if (userspace != "yes") {
-                addLog("Lanjutkan Cara Grup: perangkat belum di fastbootd (is-userspace=$userspace). Mencoba reboot-fastboot...")
+                addLog("Lanjutkan Lock BL Prep: perangkat belum di fastbootd (is-userspace=$userspace). Mencoba reboot-fastboot...")
                 val rebootOk = withContext(Dispatchers.IO) { fb.simpleCommand("reboot-fastboot") }
                 if (rebootOk) {
                     gfProgress = null
                     busy = false
                     addLog("Target reboot ke fastbootd. Sesudah target menyala di fastbootd, tekan 'Hubungkan' lalu 'Lanjutkan Full Flash (Super + Erase)' lagi. Langkah tertunda TIDAK hilang.")
-                    sfx.tap()
-                    return@launch
+                    return@launchFlasher
                 }
                 addLog("reboot-fastboot ditolak/gagal — mencoba flash super di mode fastboot sekarang (apa adanya).")
             }
@@ -2975,7 +3747,6 @@ private fun FlasherScreen(
     fun scRefreshSlots() {
         val fb = liveClient() ?: return
         val rootText = scRootScatterText ?: return
-        sfx.tap()
         busy = true
         scope.launch {
             val bases = parseScatter(rootText).map { it.baseName }.distinct()
@@ -3070,9 +3841,10 @@ private fun FlasherScreen(
             }
             scStepStatus[step.index] = "Berjalan"
             scCurrent = "Flash ${step.target}..."
+            // v1.4.10 (audit #3): parse hex-aware (PreflightLogic).
             val partSize = withContext(Dispatchers.IO) {
-                fb.getVar("partition-size:${step.target}")?.toLongOrNull()
-                    ?: fb.getVar("partition-size:${step.base}")?.toLongOrNull()
+                PreflightLogic.parsePartitionSize(fb.getVar("partition-size:${step.target}"))
+                    ?: PreflightLogic.parsePartitionSize(fb.getVar("partition-size:${step.base}"))
             }
             if (partSize != null && partSize > 0 && entry.size > partSize) {
                 addLog("DIBATALKAN: ${entry.relPath} (${formatSize(entry.size)}) lebih besar dari partisi ${step.target} (${formatSize(partSize)}).")
@@ -3107,7 +3879,6 @@ private fun FlasherScreen(
                     busy = false
                     addLog("Target reboot ke fastbootd. Sesudah target menyala di fastbootd, tekan 'Hubungkan' lalu 'Lanjutkan Full Flash Scatter (Super + Erase)'. Langkah partisi TIDAK diulang.")
                     History.record(context, "Full Flash Scatter", "fase partisi selesai, menunggu sambung ulang fastbootd", false)
-                    sfx.tap()
                     return true
                 }
                 addLog("reboot-fastboot ditolak/gagal — mencoba flash super di mode fastboot sekarang (apa adanya).")
@@ -3163,7 +3934,15 @@ private fun FlasherScreen(
             sfx.error()
             return
         }
-        sfx.tap()
+        // v1.4.10 (audit #1): cek ulang vonis paket TEPAT sebelum jalan
+        // (pertahanan lapis kedua sesudah gerbang tombol Run Plan) —
+        // paket terindikasi perangkat lain = ABORT, tidak ada satu
+        // byte pun yang ditulis walau UI dilewati dengan cara apa pun.
+        if (scPackageCheck?.verdict == PackageModelVerdict.MISMATCH_OTHER) {
+            addLog("Full Flash Scatter DIBATALKAN: ${scPackageCheck?.line} Paket perangkat lain TIDAK akan di-flash ke P661N.")
+            sfx.error()
+            return
+        }
         addLog(
             "FULL FLASH SCATTER dimulai: ${plan.steps.size} langkah (${plan.fileStepCount} flash), " +
                 "${formatSize(plan.totalBytes)} data, scatter Global ${if (plan.globalScatterFound) "ikut sebagai tahap 2" else "tidak ada"}."
@@ -3187,31 +3966,30 @@ private fun FlasherScreen(
         FlashSession.start(fsFile(), "Full Flash Scatter")
         busy = true
         scProgress = 0f
-        scope.launch {
+        launchFlasher {
             // Verifikasi identitas target dulu (v0.27) — sebelum tulis apa pun.
             if (!verifyTargetOrAbort(fb)) {
                 scProgress = null
                 busy = false
                 FlashSession.end(fsFile(), false)
-                return@launch
+                return@launchFlasher
             }
             val finished = scRunSteps(fb, plan.steps, allowPause = true)
-            if (scAwaitingSuper) return@launch // berhenti sopan; Lanjutkan akan memanggil scFinish
+            if (scAwaitingSuper) return@launchFlasher // berhenti sopan; Lanjutkan akan memanggil scFinish
             scFinish(finished)
         }
     }
 
     fun resumeScatterFlash() {
         val fb = liveClient() ?: return
-        sfx.tap()
         busy = true
         scProgress = scStepsDone.toFloat() / scStepsTotal.coerceAtLeast(1)
-        scope.launch {
+        launchFlasher {
             // Sambungan baru = verifikasi identitas diulang (v0.27).
             if (!verifyTargetOrAbort(fb)) {
                 scProgress = null
                 busy = false
-                return@launch
+                return@launchFlasher
             }
             // v1.3.0 (audit H2): cek fastbootd dulu, pola Up FW —
             // belum fastbootd + reboot diterima = tetap berhenti
@@ -3224,8 +4002,7 @@ private fun FlasherScreen(
                     scProgress = null
                     busy = false
                     addLog("Target reboot ke fastbootd. Sesudah target menyala di fastbootd, tekan 'Hubungkan' lalu 'Lanjutkan Full Flash Scatter (Super + Erase)' lagi. Langkah tertunda TIDAK hilang.")
-                    sfx.tap()
-                    return@launch
+                    return@launchFlasher
                 }
                 addLog("reboot-fastboot ditolak/gagal — mencoba flash super di mode fastboot sekarang (apa adanya).")
             }
@@ -3244,7 +4021,6 @@ private fun FlasherScreen(
     /** Membaca ulang getvar unlocked + current-slot untuk gerbang Lock BL. */
     fun checkBlStatus() {
         val fb = liveClient() ?: return
-        sfx.tap()
         busy = true
         scope.launch {
             val un = withContext(Dispatchers.IO) { fb.getVar("unlocked") }
@@ -3259,9 +4035,8 @@ private fun FlasherScreen(
 
     fun lockSetSlotA() {
         val fb = liveClient() ?: return
-        sfx.tap()
         busy = true
-        scope.launch {
+        launchFlasher {
             val ok = withContext(Dispatchers.IO) { fb.simpleCommand("set_active:a") }
             addLog(if (ok) "Set slot A: OK." else "Set slot A: GAGAL.")
             if (ok) {
@@ -3282,18 +4057,21 @@ private fun FlasherScreen(
     fun executeUbl() {
         val fb = liveClient() ?: return
         busy = true
-        scope.launch {
+        launchFlasher {
             // Verifikasi identitas target dulu (v0.27).
             if (!verifyTargetOrAbort(fb)) {
                 busy = false
-                return@launch
+                return@launchFlasher
             }
             addLog("UBL: mengirim 'flashing unlock' — tekan VOLUME UP di HP target untuk konfirmasi. Proses UBL menghapus semua data target secara otomatis.")
             val ok = withContext(Dispatchers.IO) { fb.simpleCommand("flashing unlock", 120000) }
-            addLog(if (ok) "UBL BERHASIL (perangkat menjawab OKAY). Sesudah ini biasanya flash vbmeta disable (wizard Up FW langkah 1) sebelum root/oprek — aplikasi TIDAK melakukannya otomatis." else "UBL GAGAL — lihat log. Penyebab umum: Buka Kunci OEM belum aktif di Opsi Developer target.")
+            addLog(if (ok) "UBL BERHASIL (perangkat menjawab OKAY). Menurut grup, langkah WAJIB berikutnya: flash vbmeta disable-verity SEBELUM root/oprek, supaya tidak bootloop. Tombol jembatan ke metodenya (Vbmeta Off) kini tampil di bawah tombol UBL — aplikasi TIDAK melakukannya otomatis." else "UBL GAGAL — lihat log. Penyebab umum: Buka Kunci OEM belum aktif di Opsi Developer target.")
             if (ok) sfx.success() else sfx.error()
             History.record(context, "Unlock Bootloader (UBL)", "flashing unlock", ok)
-            if (ok) lockUnlocked = "yes"
+            if (ok) {
+                lockUnlocked = "yes"
+                ublDone = true
+            }
             busy = false
         }
     }
@@ -3301,12 +4079,12 @@ private fun FlasherScreen(
     fun executeLock() {
         val fb = liveClient() ?: return
         busy = true
-        scope.launch {
+        launchFlasher {
             // Verifikasi identitas target dulu (v0.27) — sebelum erase apa pun.
             if (!verifyTargetOrAbort(fb)) {
                 addLog("LOCK DIBATALKAN: identitas target bukan P661N terverifikasi.")
                 busy = false
-                return@launch
+                return@launchFlasher
             }
             // Verifikasi SEGAR tepat sebelum eksekusi — status yang
             // tampil di layar bisa basi; yang berlaku jawaban perangkat
@@ -3319,27 +4097,13 @@ private fun FlasherScreen(
                 addLog("LOCK DIBATALKAN: verifikasi akhir gagal (unlocked=$un, slot=$slot). Syarat: unlocked=yes dan slot aktif=a. Tidak ada yang dijalankan.")
                 sfx.error()
                 busy = false
-                return@launch
+                return@launchFlasher
             }
-            // Urutan catatan Rose: fastboot -w dulu, baru flashing lock.
-            val okUser = withContext(Dispatchers.IO) { fb.erase("userdata") }
-            addLog(if (okUser) "ERASE BERHASIL: userdata" else "ERASE GAGAL: userdata")
-            if (!okUser) {
-                addLog("LOCK DIBATALKAN: erase userdata gagal — flashing lock TIDAK dijalankan.")
-                sfx.error()
-                History.record(context, "Lock BL", "berhenti di erase userdata", false)
-                busy = false
-                return@launch
-            }
-            val okMeta = withContext(Dispatchers.IO) { fb.erase("metadata") }
-            addLog(if (okMeta) "ERASE BERHASIL: metadata" else "ERASE GAGAL: metadata")
-            if (!okMeta) {
-                addLog("LOCK DIBATALKAN: erase metadata gagal — flashing lock TIDAK dijalankan.")
-                sfx.error()
-                History.record(context, "Lock BL", "berhenti di erase metadata", false)
-                busy = false
-                return@launch
-            }
+            // v1.4.13 (keputusan user 3 Des 17:26 mengikuti panduan
+            // relock grup yang teruji): langkah erase/-w SEBELUM lock
+            // DIHAPUS — panduan teruji grup tidak memakainya, lock
+            // itu sendiri yang me-wipe data. Urutan kini: verifikasi
+            // segar (di atas) → langsung flashing lock.
             addLog("LOCK BL: mengirim 'flashing lock' — TEKAN VOLUME UP DI HP TARGET untuk konfirmasi. Sesudah lock, HP wipe & reboot ke setup awal. Tanda sukses menurut grup: tidak ada Orange State / Red State.")
             val ok = withContext(Dispatchers.IO) { fb.simpleCommand("flashing lock", 120000) }
             addLog(if (ok) "LOCK BL BERHASIL (perangkat menjawab OKAY). Periksa HP target: harus boot ke setup awal tanpa Orange/Red State." else "LOCK BL GAGAL — lihat log di atas. JANGAN cabut kabel; baca keadaan HP target dulu.")
@@ -3360,9 +4124,9 @@ private fun FlasherScreen(
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
             if (client != null) "Terhubung" else "Tidak terhubung",
-            fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
             // v1.3.6 (D): belum terhubung = keadaan netral, bukan merah.
             color = if (client != null) StatusOk else MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.weight(1f),
         )
         if (client == null) {
@@ -3376,11 +4140,51 @@ private fun FlasherScreen(
         }
     }
     if (client != null) {
+        // v1.4.3 (poin 10): kartu identitas perangkat — product
+        // besar + chip mode/unlocked/slot dari getvar yang sudah
+        // dibaca sesi ini. Dump mentah tetap terlipat di bawah.
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(Spacing.CARD_INNER),
+                verticalArrangement = Arrangement.spacedBy(Spacing.SM),
+            ) {
+                Text(
+                    vars["product"]?.takeIf { it.isNotBlank() } ?: "Unknown product",
+                    style = MaterialTheme.typography.titleLarge,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.SM)) {
+                    AssistChip(
+                        onClick = {},
+                        label = { Text(if (vars["is-userspace"] == "true") "fastbootd" else "fastboot") },
+                    )
+                    AssistChip(
+                        onClick = {},
+                        label = { Text("unlocked: ${vars["unlocked"] ?: "?"}") },
+                        colors = AssistChipDefaults.assistChipColors(
+                            labelColor = when (vars["unlocked"]) {
+                                "yes" -> StatusOk
+                                "no" -> MaterialTheme.colorScheme.error
+                                else -> MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                        ),
+                    )
+                    AssistChip(
+                        onClick = {},
+                        label = { Text("slot: ${vars["current-slot"] ?: "?"}") },
+                    )
+                }
+            }
+        }
         // v1.3.3 (penyederhanaan menu dalam): dump getvar kini
         // TERLIPAT — tampilan depan Flasher tinggal status koneksi
         // + jalur flash; detail teknis mentah satu ketuk di sini.
         // Isi & tombol Segarkan Info tidak berubah sama sekali.
-        ExpandableSection("Device Info (getvar)", expanded = varsOpen, onToggle = { sfx.tap(); varsOpen = !varsOpen }) {
+        ExpandableSection("Device Info (getvar)", expanded = varsOpen, onToggle = { varsOpen = !varsOpen }) {
             if (vars.isEmpty()) {
                 // v1.3.4: keadaan kosong berpola bersama (P5) —
                 // teksnya tetap spesifik konteks ini.
@@ -3388,22 +4192,21 @@ private fun FlasherScreen(
             }
             vars.forEach { (k, v) ->
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(k, fontSize = 12.sp, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(v, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+                    Text(k, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(v, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
                 }
             }
             OutlinedButton(onClick = {
-                sfx.tap()
                 val fb = liveClient() ?: return@OutlinedButton
                 scope.launch { vars = withContext(Dispatchers.IO) { fb.queryBasics() } }
             }) { Text("Refresh") }
         }
     }
 
-    ExpandableSection("Flash Partition", expanded = openSection == "flash", onToggle = { sfx.tap(); openSection = if (openSection == "flash") null else "flash" },
+    ExpandableSection("Flash Partition", expanded = openSection == "flash", onToggle = { openSection = if (openSection == "flash") null else "flash" },
         infoTitle = "About Flash Partition",
         infoText = "Flash satu file .img ke satu partisi via fastboot. Partisi berslot: slot A/B/keduanya dipilih di dialog konfirmasi. Ukuran file divalidasi ke perangkat sebelum kirim; oversize = batal. Hanya image stok P661N sesuai firmware target. Permanen.") {
-        Text("Target partition:", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Target partition:", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -3411,89 +4214,152 @@ private fun FlasherScreen(
             FLASH_PARTITIONS.forEach { p ->
                 FilterChip(
                     selected = partition == p,
-                    onClick = { sfx.tap(); partition = p; sizeError = null },
-                    label = { Text(p, fontFamily = FontFamily.Monospace, fontSize = 12.sp) },
+                    onClick = { partition = p; sizeError = null },
+                    label = { Text(p, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace) },
                 )
             }
         }
         OutlinedButton(
-            onClick = { sfx.tap(); picker.launch(arrayOf("*/*")) },
+            onClick = { picker.launch(arrayOf("*/*")) },
             modifier = Modifier.fillMaxWidth(),
             enabled = !busy,
         ) {
             Text(if (pickedUri == null) "Select Image File (.img)" else "Change Image File")
         }
         if (pickedUri != null) {
-            Text(
-                "$pickedName • ${formatSize(pickedSize)}",
-                fontSize = 12.sp, fontFamily = FontFamily.Monospace,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            // v1.4.3 (poin 11): kartu file terpilih — ikon, nama,
+            // ukuran, hash pendek, jenis (raw/sparse), dan hasil
+            // pre-flight (PreflightLogic) untuk partisi tujuan.
+            val pfVerdict = PreflightLogic.evaluate(
+                PreflightLogic.Input(
+                    connected = client != null,
+                    hasFile = true,
+                    imageSize = pickedSize,
+                    isSparse = pickedIsSparse,
+                    sparseExpandedSize = pickedExpanded,
+                    partitionSize = pfPartSize,
+                    product = vars["product"],
+                    unlocked = vars["unlocked"],
+                    currentSlot = vars["current-slot"],
+                ),
             )
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.large,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(Spacing.MD),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.XS),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.SM)) {
+                        Icon(Icons.Filled.List, contentDescription = "file", modifier = Modifier.size(20.dp))
+                        Text(pickedName, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                    }
+                    Text(
+                        "${formatSize(pickedSize)} • ${if (pickedIsSparse) "sparse (expands ${pickedExpanded?.let { formatSize(it) } ?: "?"})" else "raw"} • sha256 ${pickedHashShort ?: "…"}", style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        when {
+                            pfVerdict.blockers.any { it.startsWith("image") } ->
+                                "Pre-flight: BLOCKED — image exceeds partition $partition (${pfPartSize?.let { formatSize(it) } ?: "?"})."
+                            pfVerdict.canFlash -> "Pre-flight: OK for $partition."
+                            else -> "Pre-flight: waiting for fastboot connection."
+                        },
+                        style = MaterialTheme.typography.labelMedium,
+                        color = when {
+                            pfVerdict.blockers.any { it.startsWith("image") } -> MaterialTheme.colorScheme.error
+                            pfVerdict.canFlash -> StatusOk
+                            else -> MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                    )
+                    pfVerdict.warnings.forEach { w ->
+                        Text("Note: $w", style = MaterialTheme.typography.bodySmall, color = StatusWarn)
+                    }
+                    // v1.4.13: peringatan ISI file (magic) — SATU baris
+                    // kuning di kartu file, di bawah baris pre-flight.
+                    // Peringatan SAJA: tidak pernah menonaktifkan
+                    // tombol Flash (keputusan user 3 Des 16:31).
+                    pickedMagic?.let { fam ->
+                        ImageMagicLogic.warningFor(fam, partition)?.let { warnText ->
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Icon(Icons.Filled.Warning, contentDescription = null, tint = StatusWarn, modifier = Modifier.size(16.dp))
+                                Text(warnText, style = MaterialTheme.typography.bodySmall, color = StatusWarn)
+                            }
+                        }
+                    }
+                }
+            }
         }
         recentImg?.let { r ->
             if (pickedUri?.toString() != r.uri.toString()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Last: ", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Last: ", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     TextButton(onClick = {
-                        sfx.tap()
                         pickedUri = r.uri
                         pickedName = r.name
                         pickedSize = r.size
+                        computePickedMeta(r.uri)
                         pickError = null
                         sizeError = null
                         addLog("File terakhir dipakai lagi: ${r.name} (${formatSize(r.size)})")
-                    }) { Text(r.name, fontSize = 12.sp, fontFamily = FontFamily.Monospace) }
+                    }) { Text(r.name, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace) }
                 }
             }
         }
         pickError?.let {
-            Text(it, fontSize = 12.sp, color = MaterialTheme.colorScheme.error)
+            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         }
         sizeError?.let {
-            Text(it, fontSize = 12.sp, color = MaterialTheme.colorScheme.error)
+            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         }
         progress?.let { p ->
             LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth())
-            Text("Mengirim data: ${(p * 100).toInt()}%", fontSize = 12.sp)
+            Text("Mengirim data: ${(p * 100).toInt()}%", style = MaterialTheme.typography.bodySmall)
         }
+        // v1.4.3: vonis pre-flight dihitung SEKALI di sini dan
+        // dipakai kartu file (di atas) + gerbang tombol ini.
+        // SENGAJA DIBALIK dari pola lama (cek ukuran saat tombol
+        // ditekan): kini image > partisi membuat tombol NONAKTIF
+        // sebelum dialog — alasan tampil di kartu file. Ukuran
+        // partisi tak terbaca = peringatan saja (tidak memblokir),
+        // dicatat jujur di log saat dialog dibuka.
+        val flashVerdict = PreflightLogic.evaluate(
+            PreflightLogic.Input(
+                connected = client != null,
+                hasFile = pickedUri != null,
+                imageSize = pickedSize,
+                isSparse = pickedIsSparse,
+                sparseExpandedSize = pickedExpanded,
+                partitionSize = pfPartSize,
+                product = vars["product"],
+                unlocked = vars["unlocked"],
+                currentSlot = vars["current-slot"],
+            ),
+        )
         Button(
             onClick = {
-                // Cek ukuran dulu (fitur 24 Nov 2026): tanya ukuran partisi
-                // ke perangkat, bandingkan dengan file. File lebih besar =
-                // flash dibatalkan sebelum apa pun dikirim. Kalau perangkat
-                // tidak menjawab ukuran partisi, lanjut tanpa cek (jujur
-                // dicatat di log) — bukan ditolak diam-diam.
-                sfx.tap()
-                val fb = liveClient() ?: return@Button
-                busy = true
-                scope.launch {
-                    val partSize = withContext(Dispatchers.IO) { fb.getVar("partition-size:$partition")?.toLongOrNull() }
-                    busy = false
-                    if (partSize != null && partSize > 0 && pickedSize > partSize) {
-                        sizeError = "File ${formatSize(pickedSize)} lebih besar dari partisi $partition (${formatSize(partSize)}). Flash dibatalkan."
-                        addLog("Cek ukuran: file lebih besar dari partisi $partition — flash dibatalkan.")
-                        sfx.error()
-                    } else {
-                        sizeError = null
-                        partSizeKnown = partSize
-                        if (partSize == null) addLog("Ukuran partisi $partition tidak bisa dibaca — lanjut tanpa cek ukuran.")
-                        flashSlot = vars["current-slot"] ?: "a"
-                        confirm = "FLASH"
-                    }
-                }
+                liveClient() ?: return@Button
+                sizeError = null
+                partSizeKnown = pfPartSize
+                if (pfPartSize == null) addLog("Ukuran partisi $partition tidak bisa dibaca — lanjut tanpa cek ukuran (pre-flight warning).")
+                flashSlot = vars["current-slot"] ?: "a"
+                confirm = "FLASH"
             },
             modifier = Modifier.fillMaxWidth(),
-            enabled = client != null && pickedUri != null && pickedSize > 0 && !busy,
+            enabled = flashVerdict.canFlash && !busy,
         ) {
             Text("Flash $partition")
         }
     }
 
-    ExpandableSection("Full Flash", expanded = openSection == "fullflash", onToggle = { sfx.tap(); openSection = if (openSection == "fullflash") null else "fullflash" },
+    ExpandableSection("Full Flash", expanded = openSection == "fullflash", onToggle = { openSection = if (openSection == "fullflash") null else "fullflash" },
         infoTitle = "About Full Flash",
-        infoText = "Flash firmware stok utuh dari folder firmware, tiga metode:\n\n• Scatter — rencana dari file scatter paket; dry-run wajib sebelum eksekusi; partisi berslot ke kedua slot.\n\n• Group — resep grup P661N: 7 partisi inti + odm/odm_dlkm ke kedua slot, super luar & dalam, penutup fastboot -w; vbmeta stok (jalur persiapan Lock BL).\n\n• Upgrade — vbmeta disable-verity → flash firmware → super → format data (opsional).\n\nSemua metode berhenti di kegagalan pertama; preloader tidak pernah di-flash. BELUM PERNAH DIUJI DI HP — siapkan jalur penyelamatan lain.") {
+        infoText = "Flash firmware stok utuh dari folder firmware, tiga metode:\n\n• Scatter — rencana dari file scatter paket; dry-run wajib sebelum eksekusi; partisi berslot ke kedua slot.\n\n• Lock BL Prep — resep grup P661N: 7 partisi inti + odm/odm_dlkm ke kedua slot, super luar & dalam, penutup fastboot -w; vbmeta stok (jalur persiapan Lock BL).\n\n• Vbmeta Off — vbmeta disable-verity → flash firmware → super → format data (opsional).\n\nSemua metode berhenti di kegagalan pertama; preloader tidak pernah di-flash. BELUM PERNAH DIUJI DI HP — siapkan jalur penyelamatan lain.") {
         OutlinedButton(
-            onClick = { sfx.tap(); folderPicker.launch(null) },
+            onClick = { folderPicker.launch(null) },
             modifier = Modifier.fillMaxWidth(),
             enabled = !busy,
         ) {
@@ -3505,17 +4371,17 @@ private fun FlasherScreen(
         // state & logika fullFlashMethod tidak berubah.
         val methodLabels = mapOf(
             FullFlashMethod.SCATTER to "Scatter",
-            FullFlashMethod.GROUP to "Group",
-            FullFlashMethod.UPGRADE to "Upgrade",
+            FullFlashMethod.GROUP to "Lock BL Prep",
+            FullFlashMethod.UPGRADE to "Vbmeta Off",
         )
         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
             FullFlashMethods.ALL.forEachIndexed { index, info ->
                 SegmentedButton(
                     selected = fullFlashMethod == info.method,
-                    onClick = { sfx.tap(); fullFlashMethod = info.method },
+                    onClick = { fullFlashMethod = info.method },
                     enabled = !busy,
                     shape = SegmentedButtonDefaults.itemShape(index = index, count = FullFlashMethods.ALL.size),
-                    label = { Text(methodLabels[info.method] ?: info.title, fontSize = 12.sp) },
+                    label = { Text(methodLabels[info.method] ?: info.title, style = MaterialTheme.typography.bodySmall) },
                 )
             }
         }
@@ -3524,59 +4390,53 @@ private fun FlasherScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(selectedInfo.title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            Text(selectedInfo.title, style = MaterialTheme.typography.titleSmall)
             if (selectedInfo.recommended) {
-                Text("RECOMMENDED", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = StatusOk)
+                Text("RECOMMENDED", style = MaterialTheme.typography.labelSmall, color = StatusOk)
             }
         }
-        Text(selectedInfo.tagline, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(selectedInfo.tagline, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         when (fullFlashMethod) {
             FullFlashMethod.SCATTER -> {
             if (firmwareFolder.isNotEmpty() && scRootScatterText == null) {
                 Text(
-                    "Folder ini tidak punya scatter yang terbaca — metode Scatter tidak bisa dipakai. Pakai Cara Grup (tidak butuh scatter).",
-                    fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = StatusWarn,
+                    "Folder ini tidak punya scatter yang terbaca — metode Scatter tidak bisa dipakai. Pakai Lock BL Prep (tidak butuh scatter).", style = MaterialTheme.typography.labelMedium, color = StatusWarn,
                 )
             }
             val plan = scPlan
             if (plan != null) {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("Scatter Global (tahap 2)", fontSize = 12.sp, fontFamily = FontFamily.Monospace)
-                    Text(
-                        if (plan.globalScatterFound) "ada" else "tidak ada",
-                        fontSize = 12.sp, fontFamily = FontFamily.Monospace,
-                        color = if (plan.globalScatterFound) StatusOk else StatusWarn,
-                    )
-                }
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("Langkah flash / total data", fontSize = 12.sp, fontFamily = FontFamily.Monospace)
-                    Text(
-                        "${plan.fileStepCount} flash • ${formatSize(plan.totalBytes)}",
-                        fontSize = 12.sp, fontFamily = FontFamily.Monospace,
-                    )
-                }
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("Dilewati dari scatter", fontSize = 12.sp, fontFamily = FontFamily.Monospace)
-                    Text(
-                        "${plan.skipped.size} entri" + if (plan.ignoredCount > 0) " (+${plan.ignoredCount} tanpa image)" else "",
-                        fontSize = 12.sp, fontFamily = FontFamily.Monospace,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                // v1.4.4 (poin 3): ringkasan Scatter sebagai
+                // ListItem — pola lama label↔nilai sejajar
+                // bertabrakan ("total data17 flash" kehilangan
+                // pemisah di layar sempit). Format nilai kini
+                // memuat pemisahnya sendiri: "17 flash • total X".
+                FlashFileRow(
+                    headline = "Scatter Global (tahap 2)",
+                    supporting = if (plan.globalScatterFound) "ada" else "tidak ada",
+                    supportingColor = if (plan.globalScatterFound) statusOkText() else statusWarnText(),
+                )
+                FlashFileRow(
+                    headline = "Langkah flash",
+                    supporting = "${plan.fileStepCount} flash • total ${formatSize(plan.totalBytes)}",
+                )
+                FlashFileRow(
+                    headline = "Dilewati dari scatter",
+                    supporting = "${plan.skipped.size} entri" + if (plan.ignoredCount > 0) " (+${plan.ignoredCount} tanpa image)" else "",
+                )
+
                 val tkvPresent = plan.skipped.any { it.name.equals("tkv", ignoreCase = true) } ||
                     plan.steps.any { it.base == "tkv" }
                 if (tkvPresent) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(
                             checked = scIncludeTkv,
-                            onCheckedChange = { sfx.tap(); scIncludeTkv = it; rebuildScatterPlan() },
+                            onCheckedChange = { scIncludeTkv = it; rebuildScatterPlan() },
                             // v1.3.0 (audit B6): mati juga selama wizard
                             // berhenti sopan menunggu fastbootd.
                             enabled = !busy && !scAwaitingSuper,
                         )
                         Text(
-                            "Sertakan tkv (bawaan OFF — error verified-boot kecuali vbmeta disable)",
-                            fontSize = 12.sp,
+                            "Sertakan tkv (bawaan OFF — error verified-boot kecuali vbmeta disable)", style = MaterialTheme.typography.bodySmall,
                         )
                     }
                 }
@@ -3586,27 +4446,41 @@ private fun FlasherScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(
                             checked = scIncludeTranfs,
-                            onCheckedChange = { sfx.tap(); scIncludeTranfs = it; rebuildScatterPlan() },
+                            onCheckedChange = { scIncludeTranfs = it; rebuildScatterPlan() },
                             enabled = !busy && !scAwaitingSuper,
                         )
                         Text(
-                            "Sertakan tranfs (bawaan OFF — error verified-boot kecuali vbmeta disable)",
-                            fontSize = 12.sp,
+                            "Sertakan tranfs (bawaan OFF — error verified-boot kecuali vbmeta disable)", style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                }
+                // v1.4.0 (F6): centang persist — pola persis tkv/tranfs,
+                // tampil hanya bila persist ada di rencana.
+                val persistPresent = plan.skipped.any { it.name.equals("persist", ignoreCase = true) } ||
+                    plan.steps.any { it.base == "persist" }
+                if (persistPresent) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(
+                            checked = scIncludePersist,
+                            onCheckedChange = { scIncludePersist = it; rebuildScatterPlan() },
+                            enabled = !busy && !scAwaitingSuper,
+                        )
+                        Text(
+                            "Sertakan persist (bawaan OFF — isinya data kalibrasi unik perangkat ini (sensor & sidik jari); image paket generik bisa mematikan kalibrasi permanen)", style = MaterialTheme.typography.bodySmall,
                         )
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(
                         checked = scFormatData,
-                        onCheckedChange = { sfx.tap(); scFormatData = it; rebuildScatterPlan() },
+                        onCheckedChange = { scFormatData = it; rebuildScatterPlan() },
                         enabled = !busy && !scAwaitingSuper,
                     )
-                    Text("Format data di akhir (erase userdata + metadata = fastboot -w)", fontSize = 12.sp)
+                    Text("Format data di akhir (erase userdata + metadata = fastboot -w)", style = MaterialTheme.typography.bodySmall)
                 }
                 if (scFormatData) {
                     Text(
-                        "PERINGATAN: format data menghapus SEMUA data di HP target.",
-                        fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = StatusWarn,
+                        "PERINGATAN: format data menghapus SEMUA data di HP target.", style = MaterialTheme.typography.labelMedium, color = StatusWarn,
                     )
                 }
                 OutlinedButton(
@@ -3618,26 +4492,22 @@ private fun FlasherScreen(
                 }
                 if (plan.missingFiles.isNotEmpty()) {
                     Text(
-                        "PAKET TIDAK LENGKAP — file tahap root hilang: ${plan.missingFiles.joinToString(", ")}. Rencana DITOLAK (catatan grup: flash SEMUA; paket tak lengkap berisiko bootloop).",
-                        fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.error,
+                        "PAKET TIDAK LENGKAP — file tahap root hilang: ${plan.missingFiles.joinToString(", ")}. Rencana DITOLAK (catatan grup: flash SEMUA; paket tak lengkap berisiko bootloop).", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error,
                     )
                 }
                 if (plan.incompleteSlots.isNotEmpty()) {
                     Text(
-                        "SLOT EKSPISIT TIDAK LENGKAP di scatter: ${plan.incompleteSlots.joinToString(", ")} (hanya satu dari pasangan _a/_b yang ikut). Rencana DITOLAK.",
-                        fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.error,
+                        "SLOT EKSPISIT TIDAK LENGKAP di scatter: ${plan.incompleteSlots.joinToString(", ")} (hanya satu dari pasangan _a/_b yang ikut). Rencana DITOLAK.", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error,
                     )
                 }
                 if (plan.fileStepCount == 0 && plan.missingFiles.isEmpty() && plan.incompleteSlots.isEmpty()) {
                     Text(
-                        "Tidak ada langkah flash di rencana ini — scatter tidak menandai partisi apa pun untuk ditulis dengan file yang ada.",
-                        fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.error,
+                        "Tidak ada langkah flash di rencana ini — scatter tidak menandai partisi apa pun untuk ditulis dengan file yang ada.", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error,
                     )
                 }
                 if (plan.globalMissing.isNotEmpty()) {
                     Text(
-                        "Entri scatter Global tanpa file di folder Global (dilewati, tidak menggagalkan): ${plan.globalMissing.joinToString(", ")}",
-                        fontSize = 12.sp, color = StatusWarn,
+                        "Entri scatter Global tanpa file di folder Global (dilewati, tidak menggagalkan): ${plan.globalMissing.joinToString(", ")}", style = MaterialTheme.typography.bodySmall, color = StatusWarn,
                     )
                 }
                 if (scAwaitingSuper) {
@@ -3649,12 +4519,11 @@ private fun FlasherScreen(
                         Text("Resume Full Flash Scatter (Super + Erase)")
                     }
                     Text(
-                        "Sesudah target reboot ke fastbootd, tekan Connect lagi untuk lanjut.",
-                        fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        "Sesudah target reboot ke fastbootd, tekan Connect lagi untuk lanjut.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 } else {
                     Button(
-                        onClick = { sfx.tap(); scRiskCheck = false; scPlanDialog = true },
+                        onClick = { scRiskCheck = false; scPlanDialog = true },
                         modifier = Modifier.fillMaxWidth(),
                         enabled = client != null && plan.valid && !busy,
                     ) {
@@ -3662,36 +4531,24 @@ private fun FlasherScreen(
                     }
                     if (client == null) {
                         Text(
-                            "Connect ke fastboot dulu untuk menjalankan rencana.",
-                            fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            "Connect ke fastboot dulu untuk menjalankan rencana.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
                 scProgress?.let { p ->
                     LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth())
-                    scCurrent?.let { Text(it, fontSize = 12.sp) }
+                    scCurrent?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                 }
                 if (scStepStatus.isNotEmpty() && plan.steps.size == scStepStatus.size) {
-                    plan.steps.forEach { s ->
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("${s.index + 1}. ${s.label}", fontSize = 12.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
-                            Text(
-                                scStepStatus.getOrNull(s.index) ?: "",
-                                fontSize = 12.sp, fontFamily = FontFamily.Monospace,
-                                color = when (scStepStatus.getOrNull(s.index)) {
-                                    "Selesai" -> StatusOk
-                                    "Gagal" -> StatusBad
-                                    "Berjalan" -> StatusWarn
-                                    else -> MaterialTheme.colorScheme.onSurfaceVariant
-                                },
-                            )
-                        }
-                    }
+                    // v1.4.3: daftar status langkah Scatter digambar
+                    // sebagai checklist M3 bersama (state sama).
+                    WizardStepChecklist(
+                        plan.steps.map { st -> "${st.index + 1}. ${st.label}" to (scStepStatus.getOrNull(st.index) ?: "") },
+                    )
                 }
                 if (scDoneOk) {
                     Text(
-                        "Full Flash Scatter sesi ini: SELESAI SUKSES. Periksa HP target sebelum reboot.",
-                        fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = StatusOk,
+                        "Full Flash Scatter sesi ini: SELESAI SUKSES. Periksa HP target sebelum reboot.", style = MaterialTheme.typography.labelMedium, color = StatusOk,
                     )
                 }
             }
@@ -3699,85 +4556,88 @@ private fun FlasherScreen(
             FullFlashMethod.GROUP -> {
             val scan = groupScan
             if (scan != null) {
+                // v1.4.4 (poin 3): daftar file Cara Grup sebagai
+                // ListItem — headline partisi, supporting
+                // "file • ukuran" di bawahnya (pola lama sejajar
+                // bertabrakan: "vendor_boot (slot a+b)vendor_boot.img").
                 GROUP_SLOTTED_PARTITIONS.forEach { p ->
                     val f = scan.slotted[p]
                     val isOdm = p == "odm" || p == "odm_dlkm"
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("$p (slot a+b)", fontSize = 12.sp, fontFamily = FontFamily.Monospace)
-                        Text(
-                            when {
-                                f != null -> "${f.relPath} • ${formatSize(f.size)}"
-                                // odm absen TIDAK menggagalkan paket (v0.27) —
-                                // dicatat saja; 7 inti absen tetap merah.
-                                isOdm -> "tidak ada di paket (dicatat)"
-                                else -> "TIDAK DITEMUKAN"
-                            },
-                            fontSize = 12.sp, fontFamily = FontFamily.Monospace,
-                            color = when {
-                                f != null -> StatusOk
-                                isOdm -> StatusWarn
-                                else -> StatusBad
-                            },
-                        )
-                    }
-                }
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("userdata", fontSize = 12.sp, fontFamily = FontFamily.Monospace)
-                    Text(
-                        scan.userdata?.let { "${it.relPath} • ${formatSize(it.size)}" } ?: "tidak ada (erase di akhir tetap jalan)",
-                        fontSize = 12.sp, fontFamily = FontFamily.Monospace,
-                        color = if (scan.userdata != null) StatusOk else StatusWarn,
+                    FlashFileRow(
+                        headline = "$p (slot a+b)",
+                        supporting = when {
+                            f != null -> "${f.relPath} • ${formatSize(f.size)}"
+                            // odm absen TIDAK menggagalkan paket (v0.27) —
+                            // dicatat saja; 7 inti absen tetap merah.
+                            isOdm -> "tidak ada di paket (dicatat)"
+                            else -> "TIDAK DITEMUKAN"
+                        },
+                        supportingColor = when {
+                            f != null -> statusOkText()
+                            isOdm -> statusWarnText()
+                            else -> statusBadText()
+                        },
                     )
                 }
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("super luar (root)", fontSize = 12.sp, fontFamily = FontFamily.Monospace)
-                    Text(
-                        scan.superOuter?.let { "${it.relPath} • ${formatSize(it.size)}" } ?: "tidak ditemukan",
-                        fontSize = 12.sp, fontFamily = FontFamily.Monospace,
-                        color = if (scan.superOuter != null) StatusOk else StatusWarn,
-                    )
-                }
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("super dalam (Global)", fontSize = 12.sp, fontFamily = FontFamily.Monospace)
-                    Text(
-                        scan.superInner?.let { "${it.relPath} • ${formatSize(it.size)}" } ?: "tidak ditemukan",
-                        fontSize = 12.sp, fontFamily = FontFamily.Monospace,
-                        color = if (scan.superInner != null) StatusOk else StatusWarn,
-                    )
-                }
+                FlashFileRow(
+                    headline = "userdata",
+                    supporting = scan.userdata?.let { "${it.relPath} • ${formatSize(it.size)}" } ?: "tidak ada (erase di akhir tetap jalan)",
+                    supportingColor = if (scan.userdata != null) statusOkText() else statusWarnText(),
+                )
+                FlashFileRow(
+                    headline = "super luar (root)",
+                    supporting = scan.superOuter?.let { "${it.relPath} • ${formatSize(it.size)}" } ?: "tidak ditemukan",
+                    supportingColor = if (scan.superOuter != null) statusOkText() else statusWarnText(),
+                )
+                FlashFileRow(
+                    headline = "super dalam (Global)",
+                    supporting = scan.superInner?.let { "${it.relPath} • ${formatSize(it.size)}" } ?: "tidak ditemukan",
+                    supportingColor = if (scan.superInner != null) statusOkText() else statusWarnText(),
+                )
+
                 val plan = planFullFlash(scan)
                 if (plan.missingSlotted.isNotEmpty()) {
                     Text(
-                        "PAKET TIDAK LENGKAP: partisi berslot hilang: ${plan.missingSlotted.joinToString(", ")}. Catatan grup: flash SEMUA — paket tak lengkap berisiko bootloop, wizard menolak mulai.",
-                        fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.error,
+                        "PAKET TIDAK LENGKAP: partisi berslot hilang: ${plan.missingSlotted.joinToString(", ")}. Catatan grup: flash SEMUA — paket tak lengkap berisiko bootloop, wizard menolak mulai.", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error,
                     )
                 }
                 if (scan.supersFound == 1) {
                     Text(
-                        "Hanya satu super.img ditemukan — hanya itu yang di-flash. Cara grup memakai dua super kalau paketnya memang punya dua (luar + dalam Global).",
-                        fontSize = 12.sp, color = StatusWarn,
+                        "Hanya satu super.img ditemukan — hanya itu yang di-flash. Cara grup memakai dua super kalau paketnya memang punya dua (luar + dalam Global).", style = MaterialTheme.typography.bodySmall, color = StatusWarn,
                     )
                 }
                 if (scan.missingOdm.isNotEmpty()) {
                     Text(
-                        "Catatan: paket ini TIDAK memuat ${scan.missingOdm.joinToString(" & ") { "$it.img" }} — Cara Grup tetap jalan tanpanya, tapi partisi itu tidak ikut ter-flash dan gerbang Lock BL tidak lulus otomatis dari sesi ini (prosedur Rose mem-flash odm + odm_dlkm ke kedua slot sebelum lock).",
-                        fontSize = 12.sp, color = StatusWarn,
+                        "Catatan: paket ini TIDAK memuat ${scan.missingOdm.joinToString(" & ") { "$it.img" }} — Lock BL Prep tetap jalan tanpanya, tapi partisi itu tidak ikut ter-flash dan gerbang Lock BL tidak lulus otomatis dari sesi ini (prosedur Rose mem-flash odm + odm_dlkm ke kedua slot sebelum lock).", style = MaterialTheme.typography.bodySmall, color = StatusWarn,
                     )
                 }
                 if (scan.skipped.isNotEmpty()) {
                     Text(
-                        "Tidak di-flash (sesuai cara grup): ${scan.skipped.joinToString(", ") { it.relPath }}",
-                        fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        "Tidak di-flash (sesuai cara grup): ${scan.skipped.joinToString(", ") { it.relPath }}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 Text(
-                    "Total ${plan.steps.size} langkah akan dijalankan berurutan; berhenti total pada kegagalan pertama.",
-                    fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    "Total ${plan.steps.size} langkah akan dijalankan berurutan; berhenti total pada kegagalan pertama.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             gfProgress?.let { p ->
                 LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth())
-                gfCurrent?.let { Text(it, fontSize = 12.sp) }
+                gfCurrent?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            }
+            if (gfStepsTotal > 0) {
+                // v1.4.3: checklist langkah Cara Grup dari state
+                // yang sudah ada (gfStepsDone/gfStepsTotal +
+                // rencana planFullFlash) — urutan flash tidak berubah.
+                val gfPlanSteps = planFullFlash(scan!!).steps
+                WizardStepChecklist(
+                    gfPlanSteps.mapIndexed { idx, st ->
+                        st.label to when {
+                            idx < gfStepsDone -> "Selesai"
+                            idx == gfStepsDone && gfCurrent != null -> "Berjalan"
+                            else -> "Menunggu"
+                        }
+                    },
+                )
             }
             if (gfAwaitingSuper) {
                 Button(
@@ -3788,23 +4648,21 @@ private fun FlasherScreen(
                     Text("Resume Full Flash (Super + Erase)")
                 }
                 Text(
-                    "Sesudah target reboot ke fastbootd, tekan Connect lagi untuk lanjut.",
-                    fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    "Sesudah target reboot ke fastbootd, tekan Connect lagi untuk lanjut.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
                 Button(
-                    onClick = { sfx.tap(); gfConfirm = true },
+                    onClick = { gfConfirm = true },
                     modifier = Modifier.fillMaxWidth(),
                     enabled = client != null && scan != null && !busy &&
                         planFullFlash(scan).missingSlotted.isEmpty() && scan.supersFound > 0,
                 ) {
-                    Text("Start Full Flash (Group)")
+                    Text("Start Lock BL Prep")
                 }
             }
             if (gfDoneOk) {
                 Text(
-                    "Full flash cara grup sesi ini: SELESAI SUKSES. Untuk Lock BL tetap wajib reboot & tes boot ke sistem stok dulu (gerbang di seksi Bootloader).",
-                    fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = StatusOk,
+                    "Full flash cara grup sesi ini: SELESAI SUKSES. Untuk Lock BL tetap wajib reboot & tes boot ke sistem stok dulu (gerbang di seksi Bootloader).", style = MaterialTheme.typography.labelMedium, color = StatusOk,
                 )
             }
             }
@@ -3812,20 +4670,18 @@ private fun FlasherScreen(
             if (firmwareFiles.isNotEmpty()) {
                 listOf("vbmeta", "vbmeta_system", "vbmeta_vendor", "lk", "logo", "dtbo", "boot", "vendor_boot", "vendor", "super").forEach { partition ->
                     val file = firmwareFiles[partition]
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(partition, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
-                        Text(
-                            file?.let { "${it.name} • ${formatSize(it.size)}" } ?: "tidak ditemukan",
-                            fontSize = 12.sp, fontFamily = FontFamily.Monospace,
-                            color = if (file != null) StatusOk else StatusBad,
-                        )
-                    }
+                    // v1.4.4 (poin 3): baris file Upgrade sebagai ListItem.
+                    FlashFileRow(
+                        headline = partition,
+                        supporting = file?.let { "${it.name} • ${formatSize(it.size)}" } ?: "tidak ditemukan",
+                        supportingColor = if (file != null) statusOkText() else statusBadText(),
+                    )
                 }
             }
+
             groupScan?.superInner?.let {
                 Text(
-                    "Folder ini punya super DALAM Global (${it.relPath}) — langkah 3 akan memakai super itu (super V612 yang benar menurut grup), bukan super luar.",
-                    fontSize = 12.sp, color = StatusWarn,
+                    "Folder ini punya super DALAM Global (${it.relPath}) — langkah 3 akan memakai super itu (super V612 yang benar menurut grup), bukan super luar.", style = MaterialTheme.typography.bodySmall, color = StatusWarn,
                 )
             }
             val upFwLabels = listOf(
@@ -3834,25 +4690,15 @@ private fun FlasherScreen(
                 "3. Flash super.img — BELUM PERNAH DIUJI DI HP",
                 "4. Format data — hanya bila dicentang + dikonfirmasi",
             )
-            upFwLabels.forEachIndexed { i, label ->
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(label, fontSize = 12.sp, modifier = Modifier.weight(1f))
-                    Text(
-                        upFwStepStatus.getOrElse(i) { "Menunggu" },
-                        fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
-                        color = when (upFwStepStatus.getOrElse(i) { "" }) {
-                            "Selesai" -> StatusOk
-                            "Gagal" -> StatusBad
-                            else -> MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                    )
-                }
-            }
+            // v1.4.3: status langkah Upgrade digambar sebagai
+            // checklist M3 bersama (state upFwStepStatus sama).
+            WizardStepChecklist(
+                upFwLabels.mapIndexed { i, label -> label to upFwStepStatus.getOrElse(i) { "Menunggu" } },
+            )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(
                     checked = upFwFormat,
                     onCheckedChange = { checked ->
-                        sfx.tap()
                         if (checked) {
                             upFwFormatDialog = true
                         } else {
@@ -3861,11 +4707,11 @@ private fun FlasherScreen(
                         }
                     },
                 )
-                Text("Format data (step 4)", fontSize = 13.sp)
+                Text("Format data (step 4)", style = MaterialTheme.typography.bodyMedium)
             }
             upFwProgress?.let { p ->
                 LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth())
-                upFwCurrent?.let { Text(it, fontSize = 12.sp) }
+                upFwCurrent?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
             }
             if (upFwResumeStep == 3) {
                 Button(
@@ -3876,36 +4722,34 @@ private fun FlasherScreen(
                     Text("Resume from Step 3 (Super)")
                 }
                 Text(
-                    "Sesudah target reboot ke fastbootd, tekan Connect lagi untuk lanjut.",
-                    fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    "Sesudah target reboot ke fastbootd, tekan Connect lagi untuk lanjut.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
                 Button(
-                    onClick = { sfx.tap(); upFwConfirm = true },
+                    onClick = { upFwConfirm = true },
                     modifier = Modifier.fillMaxWidth(),
                     enabled = client != null && firmwareFiles.isNotEmpty() && !busy,
                 ) {
-                    Text("Start Upgrade")
+                    Text("Start Vbmeta Off")
                 }
             }
             Text(
-                "Berhenti pada kegagalan pertama. Jangan cabut kabel; colok charger.",
-                fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                "Berhenti pada kegagalan pertama. Jangan cabut kabel; colok charger.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             }
         }
     }
 
-    ExpandableSection("Bootloader (UBL & Lock BL)", expanded = openSection == "bootloader", onToggle = { sfx.tap(); openSection = if (openSection == "bootloader") null else "bootloader" },
+    ExpandableSection("Bootloader (UBL & Lock BL)", expanded = openSection == "bootloader", onToggle = { openSection = if (openSection == "bootloader") null else "bootloader" },
         infoTitle = "About UBL & Lock BL",
-        infoText = "Prosedur catatan Rose, grup P661N. Status bootloader dibaca via getvar.\n\nUBL (flashing unlock): syarat — Opsi Developer aktif, 'Buka Kunci OEM' aktif, USB debugging aktif. UBL menghapus SEMUA data target otomatis.\n\nLock BL (flashing lock): terkunci sampai 4 gate lulus — unlocked terbaca, full flash stok kedua slot, boot test sistem stok, slot aktif A. Urutan eksekusi: verifikasi getvar ulang → fastboot -w → flashing lock → Volume Up di target. Hasil akhir: wipe + reboot ke setup awal; sukses = tanpa Orange State / Red State.") {
+        infoText = "Prosedur catatan Rose, grup P661N. Status bootloader dibaca via getvar.\n\nUBL (flashing unlock): syarat — Opsi Developer aktif, 'Buka Kunci OEM' aktif, USB debugging aktif. UBL menghapus SEMUA data target otomatis.\n\nLock BL (flashing lock): terkunci sampai 4 gate lulus — unlocked terbaca, full flash stok kedua slot, boot test sistem stok, slot aktif A. Urutan eksekusi: verifikasi getvar ulang → flashing lock → Volume Up di target (lock sendiri yang me-wipe data; tidak ada erase terpisah sebelumnya). Hasil akhir: wipe + reboot ke setup awal; sukses = tanpa Orange State / Red State.") {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("unlocked", fontSize = 12.sp, fontFamily = FontFamily.Monospace)
-            Text(lockUnlocked ?: "not read", fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+            Text("unlocked", style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
+            Text(lockUnlocked ?: "not read", style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
         }
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("active slot", fontSize = 12.sp, fontFamily = FontFamily.Monospace)
-            Text(lockSlot ?: "not read", fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+            Text("active slot", style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
+            Text(lockSlot ?: "not read", style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
         }
         OutlinedButton(
             onClick = { checkBlStatus() },
@@ -3914,145 +4758,218 @@ private fun FlasherScreen(
         ) {
             Text("Check Bootloader Status")
         }
-        Text("Unlock Bootloader (UBL)", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        Text("Unlock Bootloader (UBL)", style = MaterialTheme.typography.titleSmall)
         Text(
-            "Syarat: 'Buka Kunci OEM' + USB debugging aktif di target. UBL menghapus SEMUA data target.",
-            fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            "Syarat: 'Buka Kunci OEM' + USB debugging aktif di target. UBL menghapus SEMUA data target.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        // v1.4.6 (pengecualian teks bernama user 20:44 — seksi
+        // Bootloader dinilai terlalu berantakan): pernyataan
+        // checkbox dipadatkan ke intinya; rincian pindah ke balik
+        // tombol info. Syarat & mekanisme centang TIDAK berubah.
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(checked = ublOemCheck, onCheckedChange = { sfx.tap(); ublOemCheck = it })
+            Checkbox(checked = ublOemCheck, onCheckedChange = { ublOemCheck = it })
             Text(
-                "Buka Kunci OEM sudah AKTIF di Opsi Developer HP target (aplikasi tidak bisa memeriksa ini — ini pernyataan saya)",
-                fontSize = 13.sp,
+                "Buka Kunci OEM sudah AKTIF di Opsi Developer HP target", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f),
+            )
+            InfoHint(
+                "Buka Kunci OEM",
+                "Aplikasi tidak bisa memeriksa ini — centang ini adalah pernyataan saya sendiri. UBL hanya bisa jalan bila 'Buka Kunci OEM' memang sudah aktif di Opsi Developer HP target.",
             )
         }
         Button(
-            onClick = { sfx.tap(); ublConfirm = true },
+            onClick = { ublConfirm = true },
             modifier = Modifier.fillMaxWidth(),
             enabled = client != null && ublOemCheck && !busy,
         ) {
             Text("Unlock Bootloader (UBL)")
         }
-        Text("Lock BL", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-        Text(
-            "PERINGATAN: Lock BL paling berisiko — partisi modifikasi / root / custom ROM saat lock = RED STATE. Terkunci sampai semua gerbang lulus. BELUM PERNAH DIUJI DI HP.",
-            fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.error,
-        )
-        // --- Gerbang 1: status perangkat (otomatis) ---
-        Text(
-            "Gate 1 — Connected & bootloader unlocked: " + when {
-                client == null -> "BELUM (tidak terhubung)"
-                lockUnlocked == "yes" -> "LULUS (unlocked=yes)"
-                lockUnlocked == "no" -> "SUDAH TERKUNCI — tidak ada yang perlu di-lock"
-                else -> "BELUM (tekan Check Bootloader Status)"
-            },
-            fontSize = 12.5.sp,
-        )
-        // --- Gerbang 2: full flash stok kedua slot ---
-        // v0.27: sesi Cara Grup hanya meluluskan gerbang ini secara
-        // OTOMATIS bila paketnya juga memuat odm + odm_dlkm (prosedur
-        // Rose mem-flash keduanya). Bila tidak, gerbang menampilkan
-        // catatan itu dan jalur pernyataan user yang memutuskan —
-        // dengan peringatan tertulis odm belum terverifikasi stok.
-        Text(
-            "Gate 2 — Full stock flash BOTH slots: " + when {
-                effGfOdm -> "LULUS (Full Flash (Group) selesai sukses untuk perangkat ini, termasuk odm + odm_dlkm)"
-                effGfDone -> "BELUM LULUS OTOMATIS (lihat catatan odm di bawah)"
-                effClaim -> "LULUS (pernyataan user untuk perangkat ini — bukan verifikasi aplikasi)"
-                else -> "BELUM"
-            },
-            fontSize = 12.5.sp,
-        )
-        if (effGfDone && !gfOdmComplete) {
-            Text(
-                "CATATAN ODM: Cara Grup sesi ini selesai TANPA odm.img/odm_dlkm.img — keduanya TIDAK ter-flash, padahal prosedur Rose mem-flash keduanya sebelum lock. Gerbang 2 tidak lulus otomatis: full flash ulang dengan paket berisi odm, atau pakai pernyataan di bawah (odm belum terverifikasi stok).",
-                fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = StatusWarn,
-            )
+        if (ublDone) {
+            // v1.4.13 (keputusan user 3 Des 17:26): jembatan
+            // sesudah UBL — grup mewajibkan flash vbmeta
+            // disable-verity SEGERA sesudah UBL (anti-bootloop).
+            // Tombol ini hanya MEMBAWA user ke metode Vbmeta Off
+            // di Full Flash (pola Lanjut Flash di Force) — tidak
+            // ada flash otomatis dari sini.
+            OutlinedButton(
+                onClick = {
+                    fullFlashMethod = FullFlashMethod.UPGRADE
+                    openSection = "fullflash"
+                    addLog("Jembatan UBL: metode Vbmeta Off dipilih di Full Flash — pilih folder firmware, lalu jalankan langkah vbmeta disable-verity-nya.")
+                },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !busy,
+            ) {
+                Text("Lanjut: Flash vbmeta (disable verity)")
+            }
         }
-        if (!effGfDone || !gfOdmComplete) {
+        // v1.4.8 (perintah user 04:39): UBL dan Lock BL dipisah
+        // PEMBATAS TEGAS — divider resmi Material 3 + jarak di
+        // kedua sisi, dan blok Lock BL dibungkus wadah tonal
+        // setingkat di atas kartu seksi (surfaceContainerHigh
+        // di dalam surfaceContainer). Ini MENGGANTIKAN aturan
+        // lama v1.4.3 (pemisah hanya spasi/tonal tanpa garis)
+        // atas vonis user: tanpa pembatas, Lock BL terasa
+        // menyatu dengan UBL dan berantakan. Isi teks &
+        // mekanisme gerbang TIDAK berubah.
+        Spacer(Modifier.height(Spacing.MD))
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Spacer(Modifier.height(Spacing.MD))
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.medium,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+            Text("Lock BL", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.error)
+            Text(
+                "PERINGATAN: Lock BL paling berisiko — partisi modifikasi / root / custom ROM saat lock = RED STATE. Terkunci sampai semua gerbang lulus. BELUM PERNAH DIUJI DI HP.", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error,
+            )
+            // --- Gerbang 1: status perangkat (otomatis) ---
+            // v1.4.3 (poin 8): empat gerbang digambar sebagai baris
+            // checklist M3 — perilaku & syarat gerbang TIDAK berubah.
+            WizardStepChecklist(
+                listOf(
+                    "Gate 1 — Connected & bootloader unlocked: " + when {
+                        client == null -> "BELUM (tidak terhubung)"
+                        lockUnlocked == "yes" -> "LULUS (unlocked=yes)"
+                        lockUnlocked == "no" -> "SUDAH TERKUNCI — tidak ada yang perlu di-lock"
+                        else -> "BELUM (tekan Check Bootloader Status)"
+                    } to when {
+                        lockUnlocked == "yes" -> "Selesai"
+                        lockUnlocked == "no" -> "Dilewati"
+                        else -> "Menunggu"
+                    },
+                ),
+            )
+            // --- Gerbang 2: full flash stok kedua slot ---
+            // v0.27: sesi Cara Grup hanya meluluskan gerbang ini secara
+            // OTOMATIS bila paketnya juga memuat odm + odm_dlkm (prosedur
+            // Rose mem-flash keduanya). Bila tidak, gerbang menampilkan
+            // catatan itu dan jalur pernyataan user yang memutuskan —
+            // dengan peringatan tertulis odm belum terverifikasi stok.
+            WizardStepChecklist(
+                listOf(
+                    "Gate 2 — Full stock flash BOTH slots: " + when {
+                        effGfOdm -> "LULUS (Lock BL Prep sesi ini selesai, termasuk odm + odm_dlkm)"
+                        effGfDone -> "BELUM LULUS OTOMATIS (lihat catatan odm di bawah)"
+                        effClaim -> "LULUS (pernyataan user — bukan verifikasi aplikasi)"
+                        else -> "BELUM"
+                    } to if (effGfOdm || effClaim) "Selesai" else "Menunggu",
+                ),
+            )
+            if (effGfDone && !gfOdmComplete) {
+                // v1.4.6 (pengecualian 20:44): paragraf ODM dipadatkan
+                // jadi satu baris mencolok; teks lengkapnya pindah ke
+                // balik tombol info — isi peringatannya sama.
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "CATATAN ODM: sesi ini tanpa odm/odm_dlkm — gerbang 2 tidak lulus otomatis.", style = MaterialTheme.typography.labelMedium, color = StatusWarn,
+                        modifier = Modifier.weight(1f),
+                    )
+                    InfoHint(
+                        "Catatan ODM",
+                        "Lock BL Prep sesi ini selesai TANPA odm.img/odm_dlkm.img — keduanya TIDAK ter-flash, padahal prosedur Rose mem-flash keduanya sebelum lock. Gerbang 2 tidak lulus otomatis: full flash ulang dengan paket berisi odm, atau pakai pernyataan di bawah (odm belum terverifikasi stok).",
+                    )
+                }
+            }
+            if (!effGfDone || !gfOdmComplete) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(
+                        checked = lockClaimFullFlash,
+                        onCheckedChange = { lockClaimFullFlash = it; if (it) lockGateKey = connectedDeviceKey },
+                    )
+                    // v1.4.6 (pengecualian 20:44): pernyataan 3-4 baris
+                    // dipadatkan; kalimat pencatatan/verifikasi pindah
+                    // ke balik tombol info. Pernyataan yang dicentang
+                    // user maknanya sama persis.
+                    Text(
+                        if (effGfDone && !gfOdmComplete) {
+                            "Full flash stok ke kedua slot SUDAH dilakukan, termasuk odm + odm_dlkm (sesi lain / alat lain)"
+                        } else {
+                            "Full flash stok ke kedua slot SUDAH dilakukan (sesi lain / alat lain)"
+                        }, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f),
+                    )
+                    InfoHint(
+                        "Pernyataan full flash",
+                        "Pernyataan ini dicatat apa adanya di log & riwayat — aplikasi tidak memverifikasinya.",
+                    )
+                }
+            }
+            // --- Gerbang 3: tes boot (manual, aturan Arthur/Your My) ---
+            WizardStepChecklist(
+                listOf("Gate 3 — Boot test ke sistem stok" to if (effBootTest) "Selesai" else "Menunggu"),
+            )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(
-                    checked = lockClaimFullFlash,
-                    onCheckedChange = { sfx.tap(); lockClaimFullFlash = it; if (it) lockGateKey = connectedDeviceKey },
+                    checked = lockBootTest,
+                    onCheckedChange = { lockBootTest = it; if (it) lockGateKey = connectedDeviceKey },
                 )
                 Text(
-                    if (effGfDone && !gfOdmComplete) {
-                        "Saya menyatakan full flash stok ke kedua slot SUDAH dilakukan, TERMASUK odm + odm_dlkm (di sesi lain / pakai alat lain), walau Cara Grup di aplikasi ini tidak mem-flash keduanya. Pernyataan ini dicatat apa adanya di log & riwayat — aplikasi tidak memverifikasinya."
-                    } else {
-                        "Saya menyatakan full flash stok ke kedua slot SUDAH dilakukan (di sesi lain / pakai alat lain). Pernyataan ini dicatat apa adanya di log & riwayat — aplikasi tidak memverifikasinya."
-                    },
-                    fontSize = 12.5.sp,
+                    "HP target sudah direboot dan TERBUKTI boot normal ke sistem stok", style = MaterialTheme.typography.bodySmall,
                 )
             }
-        }
-        // --- Gerbang 3: tes boot (manual, aturan Arthur/Your My) ---
-        Text("Gate 3 — Boot test ke sistem stok:", fontSize = 12.5.sp)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(
-                checked = lockBootTest,
-                onCheckedChange = { sfx.tap(); lockBootTest = it; if (it) lockGateKey = connectedDeviceKey },
+            // --- Gerbang 4: slot aktif harus A (otomatis) ---
+            WizardStepChecklist(
+                listOf(
+                    "Gate 4 — Active slot must be A: " + when (lockSlot) {
+                        "a" -> "LULUS (slot a)"
+                        "b" -> "BELUM (sekarang slot b)"
+                        else -> "BELUM (tekan Check Bootloader Status)"
+                    } to if (lockSlot == "a") "Selesai" else "Menunggu",
+                ),
             )
-            Text(
-                "HP target sudah direboot dan TERBUKTI boot normal ke sistem stok",
-                fontSize = 12.5.sp,
-            )
-        }
-        // --- Gerbang 4: slot aktif harus A (otomatis) ---
-        Text(
-            "Gate 4 — Active slot must be A: " + when (lockSlot) {
-                "a" -> "LULUS (slot a)"
-                "b" -> "BELUM (sekarang slot b)"
-                else -> "BELUM (tekan Check Bootloader Status)"
-            },
-            fontSize = 12.5.sp,
-        )
-        if (lockSlot == "b") {
-            OutlinedButton(
-                // v1.2.1 (audit menu command): set_active:a di sini
-                // dulu SATU KETUKAN — sekarang lewat dialog
-                // konfirmasi yang sama dengan tombol Slot A.
-                onClick = { sfx.tap(); lockSlotAConfirm = true },
-                modifier = Modifier.fillMaxWidth(),
-                enabled = client != null && !busy,
-            ) {
-                Text("Set Slot A + Re-read")
+            if (lockSlot == "b") {
+                OutlinedButton(
+                    // v1.2.1 (audit menu command): set_active:a di sini
+                    // dulu SATU KETUKAN — sekarang lewat dialog
+                    // konfirmasi yang sama dengan tombol Slot A.
+                    onClick = { lockSlotAConfirm = true },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = client != null && !busy,
+                ) {
+                    Text("Set Slot A + Re-read")
+                }
             }
-        }
-        val gateState = LockGateState(
-            connected = client != null,
-            unlocked = lockUnlocked,
-            // v1.3.0 (audit B3): gerbang memakai nilai EFEKTIF
-            // terikat identitas perangkat yang sedang tersambung.
-            fullFlashDoneThisSession = effGfDone,
-            userClaimsFullFlash = effClaim,
-            bootTestConfirmed = effBootTest,
-            currentSlot = lockSlot,
-            groupFlashOdmComplete = effGfOdm,
-        )
-        val blockers = lockBlockers(gateState)
-        if (blockers.isNotEmpty()) {
-            Text(
-                "Lock masih terkunci: " + blockers.joinToString("; ") { b ->
-                    when (b) {
-                        LockBlocker.NOT_CONNECTED -> "tidak terhubung ke fastboot"
-                        LockBlocker.ALREADY_LOCKED -> "bootloader sudah terkunci"
-                        LockBlocker.UNLOCKED_UNKNOWN -> "status unlocked belum terbaca"
-                        LockBlocker.NO_FULL_FLASH -> "full flash stok belum terpenuhi"
-                        LockBlocker.ODM_UNVERIFIED -> "odm/odm_dlkm belum ter-flash sesi ini (tidak ada di paket) — gerbang 2 tidak lulus otomatis"
-                        LockBlocker.BOOT_TEST_UNCONFIRMED -> "tes boot belum dicentang"
-                        LockBlocker.SLOT_NOT_A -> "slot aktif bukan a"
-                    }
-                },
-                fontSize = 12.sp, color = StatusWarn,
+            val gateState = LockGateState(
+                connected = client != null,
+                unlocked = lockUnlocked,
+                // v1.3.0 (audit B3): gerbang memakai nilai EFEKTIF
+                // terikat identitas perangkat yang sedang tersambung.
+                fullFlashDoneThisSession = effGfDone,
+                userClaimsFullFlash = effClaim,
+                bootTestConfirmed = effBootTest,
+                currentSlot = lockSlot,
+                groupFlashOdmComplete = effGfOdm,
             )
-        }
-        Button(
-            onClick = { sfx.tap(); lockConfirm = true },
-            modifier = Modifier.fillMaxWidth(),
-            enabled = lockReady(gateState) && !busy,
-            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-        ) {
-            Text("Execute Lock BL (flashing lock)")
+            val blockers = lockBlockers(gateState)
+            if (blockers.isNotEmpty()) {
+                Text(
+                    "Lock masih terkunci: " + blockers.joinToString("; ") { b ->
+                        when (b) {
+                            LockBlocker.NOT_CONNECTED -> "tidak terhubung ke fastboot"
+                            LockBlocker.ALREADY_LOCKED -> "bootloader sudah terkunci"
+                            LockBlocker.UNLOCKED_UNKNOWN -> "status unlocked belum terbaca"
+                            LockBlocker.NO_FULL_FLASH -> "full flash stok belum terpenuhi"
+                            LockBlocker.ODM_UNVERIFIED -> "odm/odm_dlkm belum ter-flash sesi ini — gerbang 2 tidak lulus otomatis"
+                            LockBlocker.BOOT_TEST_UNCONFIRMED -> "tes boot belum dicentang"
+                            LockBlocker.SLOT_NOT_A -> "slot aktif bukan a"
+                        }
+                    }, style = MaterialTheme.typography.bodySmall, color = StatusWarn,
+                )
+            }
+            Button(
+                onClick = { lockConfirm = true },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = lockReady(gateState) && !busy,
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+            ) {
+                Text("Execute Lock BL (flashing lock)")
+            }
+            }
         }
     }
 
@@ -4062,11 +4979,11 @@ private fun FlasherScreen(
     // saingan visual. Akordeon & deep link tidak berubah.
     Text(
         "Advanced",
-        fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+        style = MaterialTheme.typography.titleMedium,
         modifier = Modifier.padding(start = 4.dp, top = 4.dp),
     )
 
-    ExpandableSection("Erase Partition", expanded = openSection == "hapus", onToggle = { sfx.tap(); openSection = if (openSection == "hapus") null else "hapus" }) {
+    ExpandableSection("Erase Partition", expanded = openSection == "hapus", onToggle = { openSection = if (openSection == "hapus") null else "hapus" }) {
         Row(
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -4074,13 +4991,13 @@ private fun FlasherScreen(
             ERASE_PARTITIONS.forEach { p ->
                 FilterChip(
                     selected = erasePartition == p,
-                    onClick = { sfx.tap(); erasePartition = p },
-                    label = { Text(p, fontFamily = FontFamily.Monospace, fontSize = 12.sp) },
+                    onClick = { erasePartition = p },
+                    label = { Text(p, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace) },
                 )
             }
         }
         OutlinedButton(
-            onClick = { sfx.tap(); confirm = "ERASE" },
+            onClick = { confirm = "ERASE" },
             modifier = Modifier.fillMaxWidth(),
             enabled = client != null && !busy,
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
@@ -4089,45 +5006,45 @@ private fun FlasherScreen(
         }
     }
 
-    ExpandableSection("command", expanded = openSection == "perintah", onToggle = { sfx.tap(); openSection = if (openSection == "perintah") null else "perintah" }) {
+    ExpandableSection("Command", expanded = openSection == "perintah", onToggle = { openSection = if (openSection == "perintah") null else "perintah" }) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             OutlinedButton(
                 onClick = { runFastbootCommand("Reboot", "reboot", leaveAfter = true) },
                 enabled = !busy,
                 modifier = Modifier.weight(1f),
-            ) { Text("Reboot", fontSize = 12.5.sp, maxLines = 1) }
+            ) { Text("Reboot", style = MaterialTheme.typography.bodySmall, maxLines = 1) }
             OutlinedButton(
                 onClick = { runFastbootCommand("Reboot Bootloader", "reboot-bootloader") },
                 enabled = !busy,
                 modifier = Modifier.weight(1f),
-            ) { Text("Bootloader", fontSize = 12.5.sp, maxLines = 1) }
+            ) { Text("Bootloader", style = MaterialTheme.typography.bodySmall, maxLines = 1) }
             OutlinedButton(
                 onClick = { runFastbootCommand("Reboot Recovery", "reboot-recovery", leaveAfter = true) },
                 enabled = !busy,
                 modifier = Modifier.weight(1f),
-            ) { Text("Recovery", fontSize = 12.5.sp, maxLines = 1) }
+            ) { Text("Recovery", style = MaterialTheme.typography.bodySmall, maxLines = 1) }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             OutlinedButton(
                 onClick = { checkSlot() },
                 enabled = client != null && !busy,
                 modifier = Modifier.weight(1f),
-            ) { Text("Check Slot", fontSize = 12.5.sp) }
+            ) { Text("Check Slot", style = MaterialTheme.typography.bodySmall) }
             OutlinedButton(
                 // v0.27 (audit A2): set_active mengubah keadaan boot —
                 // tidak lagi satu ketukan, lewat dialog konfirmasi.
-                onClick = { sfx.tap(); setActiveConfirm = "a" },
+                onClick = { setActiveConfirm = "a" },
                 enabled = client != null && !busy,
                 modifier = Modifier.weight(1f),
-            ) { Text("Slot A", fontSize = 12.5.sp) }
+            ) { Text("Slot A", style = MaterialTheme.typography.bodySmall) }
             OutlinedButton(
-                onClick = { sfx.tap(); setActiveConfirm = "b" },
+                onClick = { setActiveConfirm = "b" },
                 enabled = client != null && !busy,
                 modifier = Modifier.weight(1f),
-            ) { Text("Slot B", fontSize = 12.5.sp) }
+            ) { Text("Slot B", style = MaterialTheme.typography.bodySmall) }
         }
         slotInfo?.let {
-            Text(it, fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         OutlinedButton(
             // Matikan daya target lewat ADB (perintah shell "reboot -p"):
@@ -4146,7 +5063,6 @@ private fun FlasherScreen(
                 val fastbootPresent = client != null ||
                     usbManager.deviceList.values.any { MtkDevices.classify(it) == MtkDevices.Mode.FASTBOOT }
                 if (!adbPresent && fastbootPresent) {
-                    sfx.tap()
                     powerOffFastbootExplain = true
                     addLog("Matikan Daya: target terhubung sebagai fastboot — power-off lewat perintah tidak tersedia di mode ini; penjelasan ditampilkan.")
                 } else {
@@ -4155,20 +5071,20 @@ private fun FlasherScreen(
             },
             enabled = !busy,
             modifier = Modifier.fillMaxWidth(),
-        ) { Text("Power Off", fontSize = 12.5.sp) }
+        ) { Text("Power Off", style = MaterialTheme.typography.bodySmall) }
     }
 
-    ExpandableSection("ADB Sideload", expanded = openSection == "sideload", onToggle = { sfx.tap(); openSection = if (openSection == "sideload") null else "sideload" }) {
+    ExpandableSection("ADB Sideload", expanded = openSection == "sideload", onToggle = { openSection = if (openSection == "sideload") null else "sideload" }) {
         if (adbClient == null) {
             FilledTonalButton(onClick = { adbConnect() }, modifier = Modifier.fillMaxWidth(), enabled = !busy) {
                 Text("Connect ADB (Recovery)")
             }
         } else {
-            Text("ADB terhubung.", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = StatusOk)
+            Text("ADB terhubung.", style = MaterialTheme.typography.titleSmall, color = StatusOk)
             OutlinedButton(onClick = { adbDisconnect() }) { Text("Disconnect ADB") }
         }
         OutlinedButton(
-            onClick = { sfx.tap(); zipPicker.launch(arrayOf("*/*")) },
+            onClick = { zipPicker.launch(arrayOf("*/*")) },
             modifier = Modifier.fillMaxWidth(),
             enabled = !busy,
         ) {
@@ -4176,42 +5092,53 @@ private fun FlasherScreen(
         }
         if (zipUri != null) {
             Text(
-                "$zipName • ${formatSize(zipSize)}",
-                fontSize = 12.sp, fontFamily = FontFamily.Monospace,
+                "$zipName • ${formatSize(zipSize)}", style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         recentZip?.let { r ->
             if (zipUri?.toString() != r.uri.toString()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Last: ", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Last: ", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     TextButton(onClick = {
-                        sfx.tap()
                         zipUri = r.uri
                         zipName = r.name
                         zipSize = r.size
                         zipError = null
                         addLog("Paket terakhir dipakai lagi: ${r.name} (${formatSize(r.size)})")
-                    }) { Text(r.name, fontSize = 12.sp, fontFamily = FontFamily.Monospace) }
+                    }) { Text(r.name, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace) }
                 }
             }
         }
         zipError?.let {
-            Text(it, fontSize = 12.sp, color = MaterialTheme.colorScheme.error)
+            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         }
         sideloadProgress?.let { p ->
             LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth())
-            Text("Mengirim paket: ${(p * 100).toInt()}%", fontSize = 12.sp)
+            Text("Mengirim paket: ${(p * 100).toInt()}%", style = MaterialTheme.typography.bodySmall)
+        }
+        if (sideloadInstalling) {
+            // v1.4.3 (poin 9): fase pemasangan di perangkat —
+            // persen HANYA dari teks status perangkat; tanpa
+            // persen, indikator indeterminate + catatan jujur.
+            val dpct = sideloadDevicePct
+            if (dpct != null) {
+                LinearProgressIndicator(progress = { dpct / 100f }, modifier = Modifier.fillMaxWidth())
+                Text("Perangkat memasang: $dpct%", style = MaterialTheme.typography.bodySmall)
+            } else {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                Text("Perangkat memasang — persen tidak dikirim perangkat, menunggu hasil akhir.", style = MaterialTheme.typography.bodySmall)
+            }
         }
         Button(
-            onClick = { sfx.tap(); confirmSideload = true },
+            onClick = { confirmSideload = true },
             modifier = Modifier.fillMaxWidth(),
             enabled = adbClient != null && zipUri != null && zipSize > 0 && !busy,
         ) {
             Text("Send via Sideload")
         }
         sideloadVerdict?.let {
-            Text("Status akhir dari perangkat: $it", fontSize = 13.sp)
+            Text("Status akhir dari perangkat: $it", style = MaterialTheme.typography.bodyMedium)
         }
     }
 
@@ -4259,25 +5186,34 @@ private fun FlasherScreen(
             confirmButton = {
                 Button(onClick = {
                     confirmSideload = false
-                    sfx.tap()
                     val adb = adbClient ?: return@Button
                     val uri = zipUri ?: return@Button
                     val size = zipSize
                     busy = true
                     sideloadProgress = 0f
                     sideloadVerdict = null
-                    scope.launch {
+                    sideloadInstalling = false
+                    sideloadDevicePct = null
+                    launchFlasher {
                         var lastPct = -1
                         val verdict = withContext(Dispatchers.IO) {
-                            adb.sideload(size, { context.contentResolver.openInputStream(uri) }) { sent ->
-                                val pct = (sent * 100 / size).toInt()
+                            adb.sideload(size, { context.contentResolver.openInputStream(uri) }, { sent ->
+                                // v1.4.10 (audit #5): persen di-clamp
+                                // maks 100 — byte terkirim tidak boleh
+                                // menampilkan progres di atas ukuran file.
+                                val pct = (sent * 100 / size).toInt().coerceIn(0, 100)
                                 if (pct != lastPct) {
                                     lastPct = pct
                                     sideloadProgress = pct / 100f
+                                    if (pct >= 100) sideloadInstalling = true
                                 }
-                            }
+                            }, { devicePct ->
+                                sideloadDevicePct = devicePct
+                                sideloadInstalling = true
+                            })
                         }
                         sideloadProgress = null
+                        sideloadInstalling = false
                         busy = false
                         sideloadVerdict = verdict ?: "Pengiriman gagal di tengah jalan — lihat log."
                         addLog("Sideload selesai: $sideloadVerdict")
@@ -4295,6 +5231,76 @@ private fun FlasherScreen(
         )
     }
 
+    // v1.4.13: badan konfirmasi flash manual diekstrak jadi satu
+    // lambda bersama — dialog lk (hitungan mundur) dan dialog
+    // biasa menjalankan badan yang PERSIS sama.
+    val flashAction: () -> Unit = flashAction@{
+                confirm = null
+                val fb = liveClient() ?: return@flashAction
+                val uri = pickedUri ?: return@flashAction
+                val size = pickedSize
+                val slotted = slotSupport[partition] ?: (partition in SLOTTED_PARTITIONS)
+                val targets = if (!slotted) {
+                    listOf(partition)
+                } else when (flashSlot) {
+                    "b" -> listOf("${partition}_b")
+                    "both" -> listOf("${partition}_a", "${partition}_b")
+                    else -> listOf("${partition}_a")
+                }
+                busy = true
+                progress = 0f
+                launchFlasher {
+                    // Verifikasi identitas target dulu (v0.27).
+                    if (!verifyTargetOrAbort(fb)) {
+                        progress = null
+                        busy = false
+                        return@launchFlasher
+                    }
+                    // v0.27: "super" manual lewat pengirim super
+                    // bersama (fastbootd + SparseFlasher), bukan
+                    // flash() biasa — sparse besar tidak lagi
+                    // gagal tanpa penjelasan.
+                    // v1.4.10 (audit #8): jalur manual ikut
+                    // dicatat FlashSession (start sebelum byte
+                    // pertama, step per target, end di akhir) —
+                    // kartu "Sesi flash terputus" kini menutup
+                    // jalur manual juga, bukan wizard saja.
+                    FlashSession.start(fsFile(), "Flash Partition")
+                    val allOk = if (partition == "super") {
+                        val okSuper = flashSuperFromUri(fb, uri, size) { progress = it }
+                        FlashSession.step(fsFile(), "Flash super", "super", okSuper)
+                        okSuper
+                    } else {
+                        var okAll = true
+                        for (target in targets) {
+                            var lastPct = -1
+                            val ok = withContext(Dispatchers.IO) {
+                                fb.flash(target, size, { context.contentResolver.openInputStream(uri) }) { sent ->
+                                    val pct = (sent * 100 / size).toInt()
+                                    if (pct != lastPct) {
+                                        lastPct = pct
+                                        progress = pct / 100f
+                                    }
+                                }
+                            }
+                            addLog(if (ok) "FLASH BERHASIL: $target ← $pickedName" else "FLASH GAGAL: $target (lihat log di atas).")
+                            FlashSession.step(fsFile(), "Flash $target", target, ok)
+                            if (!ok) {
+                                okAll = false
+                                break
+                            }
+                        }
+                        okAll
+                    }
+                    FlashSession.end(fsFile(), allOk)
+                    progress = null
+                    busy = false
+                    if (allOk) sfx.success() else sfx.error()
+                    History.record(context, "Flash ${targets.joinToString(", ")}", pickedName, allOk)
+                    if (targets.size > 1 && allOk) addLog("Flash ke kedua slot selesai.")
+                }
+    }
+
     when (confirm) {
         "FLASH" -> AlertDialog(
             onDismissRequest = { confirm = null },
@@ -4303,22 +5309,32 @@ private fun FlasherScreen(
                 val slotted = slotSupport[partition] ?: (partition in SLOTTED_PARTITIONS)
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("File: $pickedName (${formatSize(pickedSize)})\nTarget partition: $partition${partSizeKnown?.let { " (ukuran: ${formatSize(it)})" } ?: ""}\n\nMenimpa partisi — tidak bisa dibatalkan.")
+                    if (partition == "lk") {
+                        // v1.4.13: lk = satu-satunya target yang tidak
+                        // bisa diselamatkan Force Fastboot (fastboot
+                        // tinggal di dalam lk) — akibatnya dinyatakan
+                        // gamblang di badan dialog kelas bahaya ini.
+                        Text(
+                            "PERINGATAN: lk berisi fastboot itu sendiri. lk yang rusak TIDAK bisa diselamatkan Force Fastboot — fastboot-nya ikut mati; sisa jalurnya cuma BROM.",
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error,
+                        )
+                    }
                     if (slotted) {
-                        Text("Flash to:", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Flash to:", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             FilterChip(
                                 selected = flashSlot == "a",
-                                onClick = { sfx.tap(); flashSlot = "a" },
+                                onClick = { flashSlot = "a" },
                                 label = { Text("Slot A") },
                             )
                             FilterChip(
                                 selected = flashSlot == "b",
-                                onClick = { sfx.tap(); flashSlot = "b" },
+                                onClick = { flashSlot = "b" },
                                 label = { Text("Slot B") },
                             )
                             FilterChip(
                                 selected = flashSlot == "both",
-                                onClick = { sfx.tap(); flashSlot = "both" },
+                                onClick = { flashSlot = "both" },
                                 label = { Text("Both") },
                             )
                         }
@@ -4326,63 +5342,15 @@ private fun FlasherScreen(
                 }
             },
             confirmButton = {
-                Button(onClick = {
-                    confirm = null
-                    sfx.tap()
-                    val fb = liveClient() ?: return@Button
-                    val uri = pickedUri ?: return@Button
-                    val size = pickedSize
-                    val slotted = slotSupport[partition] ?: (partition in SLOTTED_PARTITIONS)
-                    val targets = if (!slotted) {
-                        listOf(partition)
-                    } else when (flashSlot) {
-                        "b" -> listOf("${partition}_b")
-                        "both" -> listOf("${partition}_a", "${partition}_b")
-                        else -> listOf("${partition}_a")
-                    }
-                    busy = true
-                    progress = 0f
-                    scope.launch {
-                        // Verifikasi identitas target dulu (v0.27).
-                        if (!verifyTargetOrAbort(fb)) {
-                            progress = null
-                            busy = false
-                            return@launch
-                        }
-                        // v0.27: "super" manual lewat pengirim super
-                        // bersama (fastbootd + SparseFlasher), bukan
-                        // flash() biasa — sparse besar tidak lagi
-                        // gagal tanpa penjelasan.
-                        val allOk = if (partition == "super") {
-                            flashSuperFromUri(fb, uri, size) { progress = it }
-                        } else {
-                            var okAll = true
-                            for (target in targets) {
-                                var lastPct = -1
-                                val ok = withContext(Dispatchers.IO) {
-                                    fb.flash(target, size, { context.contentResolver.openInputStream(uri) }) { sent ->
-                                        val pct = (sent * 100 / size).toInt()
-                                        if (pct != lastPct) {
-                                            lastPct = pct
-                                            progress = pct / 100f
-                                        }
-                                    }
-                                }
-                                addLog(if (ok) "FLASH BERHASIL: $target ← $pickedName" else "FLASH GAGAL: $target (lihat log di atas).")
-                                if (!ok) {
-                                    okAll = false
-                                    break
-                                }
-                            }
-                            okAll
-                        }
-                        progress = null
-                        busy = false
-                        if (allOk) sfx.success() else sfx.error()
-                        History.record(context, "Flash ${targets.joinToString(", ")}", pickedName, allOk)
-                        if (targets.size > 1 && allOk) addLog("Flash ke kedua slot selesai.")
-                    }
-                }) { Text("Yes, Flash") }
+                // v1.4.13: target lk = kelas bahaya (fastboot tinggal
+                // di lk; lk rusak tidak bisa diselamatkan Force
+                // Fastboot) — tombol konfirmasi memakai hitungan
+                // mundur 5 detik. Target lain: tombol biasa.
+                if (partition == "lk") {
+                    DangerCountdownButton("Yes, Flash") { flashAction() }
+                } else {
+                    Button(onClick = { flashAction() }) { Text("Yes, Flash") }
+                }
             },
             dismissButton = { TextButton(onClick = { confirm = null }) { Text("Cancel") } },
         )
@@ -4394,10 +5362,16 @@ private fun FlasherScreen(
                 Button(
                     onClick = {
                         confirm = null
-                        sfx.tap()
                         val fb = liveClient() ?: return@Button
                         busy = true
-                        scope.launch {
+                        launchFlasher {
+                            // v1.4.10 (audit #4): verifikasi identitas
+                            // target dulu — Erase dulu satu-satunya
+                            // jalur destruktif fastboot TANPA cek ini.
+                            if (!verifyTargetOrAbort(fb)) {
+                                busy = false
+                                return@launchFlasher
+                            }
                             val ok = withContext(Dispatchers.IO) { fb.erase(erasePartition) }
                             addLog(if (ok) "ERASE BERHASIL: $erasePartition" else "ERASE GAGAL: $erasePartition")
                             if (ok) sfx.success() else sfx.error()
@@ -4423,7 +5397,6 @@ private fun FlasherScreen(
                         upFwFormatDialog = false
                         upFwFormat = true
                         upFwFormatConfirmed = true
-                        sfx.tap()
                         addLog("Format data Up FW DIAKTIFKAN oleh user (sudah dikonfirmasi terpisah).")
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
@@ -4436,7 +5409,7 @@ private fun FlasherScreen(
     if (upFwConfirm) {
         AlertDialog(
             onDismissRequest = { upFwConfirm = false },
-            title = { Text("Start Upgrade?") },
+            title = { Text("Start Vbmeta Off?") },
             text = {
                 Text(
                     "Folder: $firmwareFolder\n\n" +
@@ -4460,7 +5433,7 @@ private fun FlasherScreen(
         val plan = scan?.let { planFullFlash(it) }
         AlertDialog(
             onDismissRequest = { gfConfirm = false },
-            title = { Text("Start Full Flash (Group)?") },
+            title = { Text("Start Lock BL Prep?") },
             text = {
                 Text(
                     if (plan == null) {
@@ -4502,15 +5475,13 @@ private fun FlasherScreen(
                             "Folder: $firmwareFolder\n" +
                                 "Scatter Global: ${if (p.globalScatterFound) "ada (tahap 2)" else "tidak ada"}\n" +
                                 "Total ${p.steps.size} langkah • ${p.fileStepCount} flash • ${formatSize(p.totalBytes)} data akan dikirim.\n" +
-                                "Urutan jalan: partisi image (fastboot) → super (fastbootd) → erase penutup. Berhenti total pada kegagalan pertama.",
-                            fontSize = 12.5.sp,
+                                "Urutan jalan: partisi image (fastboot) → super (fastbootd) → erase penutup. Berhenti total pada kegagalan pertama.", style = MaterialTheme.typography.bodySmall,
                         )
                         scPackageCheck?.let { chk ->
                             Spacer(Modifier.height(8.dp))
                             Text(
                                 chk.line,
-                                fontSize = 12.5.sp,
-                                fontWeight = if (chk.verdict == PackageModelVerdict.MISMATCH_OTHER) FontWeight.Bold else FontWeight.Normal,
+                                style = MaterialTheme.typography.labelMedium,
                                 color = when (chk.verdict) {
                                     PackageModelVerdict.MISMATCH_OTHER -> StatusBad
                                     PackageModelVerdict.MATCH_P661N -> StatusOk
@@ -4522,37 +5493,33 @@ private fun FlasherScreen(
                         p.steps.forEach { s ->
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Text(
-                                    "${s.index + 1}. ${s.label}",
-                                    fontSize = 12.sp, fontFamily = FontFamily.Monospace,
+                                    "${s.index + 1}. ${s.label}", style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace,
                                     modifier = Modifier.weight(1f),
                                 )
                                 Text(
-                                    if (s.fileName != null) "${s.fileName} • ${formatSize(s.size)}" else "erase",
-                                    fontSize = 12.sp, fontFamily = FontFamily.Monospace,
+                                    if (s.fileName != null) "${s.fileName} • ${formatSize(s.size)}" else "erase", style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                         }
                         if (p.skipped.isNotEmpty()) {
                             Spacer(Modifier.height(8.dp))
-                            Text("Skipped:", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Skipped:", style = MaterialTheme.typography.labelMedium)
                             p.skipped.forEach { s ->
-                                Text("• ${s.name} — ${s.reason}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("• ${s.name} — ${s.reason}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                         if (p.globalMissing.isNotEmpty()) {
                             Spacer(Modifier.height(8.dp))
                             Text(
-                                "Entri scatter Global tanpa file di folder Global (dilewati): ${p.globalMissing.joinToString(", ")}",
-                                fontSize = 12.sp, color = StatusWarn,
+                                "Entri scatter Global tanpa file di folder Global (dilewati): ${p.globalMissing.joinToString(", ")}", style = MaterialTheme.typography.bodySmall, color = StatusWarn,
                             )
                         }
                         Spacer(Modifier.height(8.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(checked = scRiskCheck, onCheckedChange = { scRiskCheck = it })
                             Text(
-                                "Saya paham: rencana ini menulis ulang firmware HP target persis daftar di atas; kabel tidak boleh dicabut selama proses; dan fitur ini BELUM PERNAH DIUJI DI HP.",
-                                fontSize = 12.sp,
+                                "Saya paham: rencana ini menulis ulang firmware HP target persis daftar di atas; kabel tidak boleh dicabut selama proses; dan fitur ini BELUM PERNAH DIUJI DI HP.", style = MaterialTheme.typography.bodySmall,
                             )
                         }
                     }
@@ -4564,7 +5531,10 @@ private fun FlasherScreen(
                         scPlanDialog = false
                         startScatterFlash()
                     },
-                    enabled = scRiskCheck && p?.valid == true && client != null,
+                    // v1.4.10 (audit #1): vonis paket MISMATCH_OTHER ikut
+                    // memblokir — dulu cuma teks merah, tombol tetap aktif.
+                    enabled = scRiskCheck && p?.valid == true && client != null &&
+                        scPackageCheck?.verdict != PackageModelVerdict.MISMATCH_OTHER,
                 ) { Text("Run Plan") }
             },
             dismissButton = { TextButton(onClick = { scPlanDialog = false }) { Text("Cancel") } },
@@ -4584,7 +5554,6 @@ private fun FlasherScreen(
             confirmButton = {
                 Button(onClick = {
                     ublConfirm = false
-                    sfx.tap()
                     executeUbl()
                 }) { Text("Yes, Unlock") }
             },
@@ -4601,26 +5570,24 @@ private fun FlasherScreen(
                     "PERINGATAN TERAKHIR: partisi modifikasi / root / custom ROM saat lock = RED STATE; pemulihan bisa butuh tool berbayar. BELUM PERNAH DIUJI DI HP.\n\n" +
                         "Urutan:\n" +
                         "1. Verifikasi getvar (unlocked=yes, slot=a) — gagal = batal total.\n" +
-                        "2. Erase userdata + metadata (semua data terhapus).\n" +
-                        "3. flashing lock — tekan VOLUME UP di target.\n\n" +
-                        "Sesudah lock: wipe & reboot ke setup awal."
+                        "2. flashing lock — tekan VOLUME UP di target.\n\n" +
+                        "Sesudah lock: wipe & reboot ke setup awal (lock sendiri yang menghapus data — tidak ada erase terpisah sebelumnya)."
                 )
             },
             confirmButton = {
-                Button(
-                    onClick = {
-                        lockConfirm = false
-                        sfx.tap()
-                        if (effClaim && !effGfDone) {
-                            addLog("LOCK BL: gerbang 2 dipenuhi lewat PERNYATAAN USER (full flash stok kedua slot diklaim sudah dilakukan untuk perangkat ini) — bukan verifikasi aplikasi.")
-                        }
-                        if (effClaim && effGfDone && !gfOdmComplete) {
-                            addLog("LOCK BL: gerbang 2 dipenuhi lewat PERNYATAAN USER untuk bagian ODM — sesi Cara Grup aplikasi ini TIDAK mem-flash odm/odm_dlkm (tidak ada di paket); user menyatakan keduanya sudah stok dari jalur lain. Bukan verifikasi aplikasi.")
-                        }
-                        executeLock()
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                ) { Text("Yes, Lock Bootloader") }
+                // v1.4.13: dialog Lock BL = kelas bahaya — tombol
+                // konfirmasi memakai hitungan mundur 5 detik
+                // (keputusan user 3 Des 17:26).
+                DangerCountdownButton("Yes, Lock Bootloader") {
+                    lockConfirm = false
+                    if (effClaim && !effGfDone) {
+                        addLog("LOCK BL: gerbang 2 dipenuhi lewat PERNYATAAN USER (full flash stok kedua slot diklaim sudah dilakukan untuk perangkat ini) — bukan verifikasi aplikasi.")
+                    }
+                    if (effClaim && effGfDone && !gfOdmComplete) {
+                        addLog("LOCK BL: gerbang 2 dipenuhi lewat PERNYATAAN USER untuk bagian ODM — sesi Lock BL Prep aplikasi ini TIDAK mem-flash odm/odm_dlkm (tidak ada di paket); user menyatakan keduanya sudah stok dari jalur lain. Bukan verifikasi aplikasi.")
+                    }
+                    executeLock()
+                }
             },
             dismissButton = { TextButton(onClick = { lockConfirm = false }) { Text("Cancel") } },
         )
@@ -4653,6 +5620,9 @@ private fun HomeScreen(
     device: UsbDevice?,
     bannerRes: Int,
     onOpenTool: (AppNavLogic.Tool) -> Unit = {},
+    bannerVideoCompleted: Boolean = false,
+    onBannerVideoCompleted: () -> Unit = {},
+    onBannerVideoInterrupted: () -> Unit = {},
 ) {
     // Tata letak Home meniru AZenith (referensi user 24 Nov 2026): banner
     // besar berisi identitas + chip status. Semua isinya data nyata,
@@ -4685,9 +5655,47 @@ private fun HomeScreen(
     // v1.3.6 (G): banner = foto statis (3 foto pilihan user),
     // berganti tiap cold start (rotasi indeks prefs yang sama).
     // Chip status tetap di atas banner, meniru banner AZenith.
+    // v1.4.6 (konsep final user 20:35): pas aplikasi dibuka,
+    // di atas foto ini diputar SEKALI video banner (file video
+    // original yang teksnya diganti + audio original); sesudah
+    // selesai, lapisan video memudar (crossfade 500 ms, perintah
+    // user 19:55) balik ke foto statis ini — foto TIDAK dibuang.
+    // v1.4.8 (aturan user 04:40, dilunakkan 04:42): lapisan
+    // video hanya absen permanen bila bannerVideoCompleted —
+    // ter-set oleh satu putaran PENUH, atau oleh 2 kali putaran
+    // terputus (BANNER_VIDEO_MAX_INTERRUPTIONS). Bila user
+    // meninggalkan Beranda di tengah putaran, HomeScreen keluar
+    // komposisi & player dilepas; BannerVideo melaporkan
+    // onInterrupted, dan saat user kembali lapisan ini terbentuk
+    // lagi dari awal (videoLayer=true karena penanda belum
+    // ter-set) — video mulai dari detik 0. Error putar
+    // (onFailed) hanya memudarkan lapisan pada kunjungan ini —
+    // penanda TIDAK ter-set, kunjungan berikut mencoba lagi.
+    var videoLayer by remember { mutableStateOf(!bannerVideoCompleted) }
+    val videoFade = remember { Animatable(1f) }
+    val videoScope = rememberCoroutineScope()
+    fun fadeVideoLayerOut() {
+        videoScope.launch {
+            videoFade.animateTo(0f, tween(500, easing = Anim.Ease))
+            videoLayer = false
+        }
+    }
     Card(modifier = Modifier.fillMaxWidth()) {
         Box(modifier = Modifier.fillMaxWidth().height(170.dp)) {
             StaticBanner(resId = bannerRes, modifier = Modifier.fillMaxSize())
+            if (videoLayer) {
+                BannerVideo(
+                    modifier = Modifier.fillMaxSize().alpha(videoFade.value),
+                    onCompleted = {
+                        onBannerVideoCompleted()
+                        fadeVideoLayerOut()
+                    },
+                    onFailed = {
+                        fadeVideoLayerOut()
+                    },
+                    onInterrupted = onBannerVideoInterrupted,
+                )
+            }
             Row(
                 modifier = Modifier.align(Alignment.BottomStart).padding(14.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -4715,26 +5723,59 @@ private fun HomeScreen(
                 modifier = Modifier.fillMaxWidth()
                     .pressShrink(toolInteraction, 0.97f)
                     .clickable(interactionSource = toolInteraction, indication = ripple()) { onOpenTool(tool) },
-                shape = RoundedCornerShape(20.dp),
+                shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(tool.title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                if (tool == AppNavLogic.Tool.BROM) {
+                    // v1.4.7 (perintah user 3 Des 03:29): badge
+                    // Experimental PINDAH ke baris judul — di
+                    // v1.4.3 badge ini nyelep di samping kolom
+                    // tagline sampai kalimat BROM patah ("…Send
+                    // DA, sesi [badge] DA XFlash…") dan user
+                    // menilainya "Jelek" (kedua kalinya, sesudah
+                    // 2 Des 18:56). Kini: baris judul = judul +
+                    // badge + chevron; tagline SATU teks utuh
+                    // selebar kartu di bawahnya. Teks badge &
+                    // tagline TIDAK berubah (kunci user 19:49).
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                tool.title,
+                                style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.weight(1f),
+                            )
+                            ExperimentalBadge(compact = true)
+                            Icon(
+                                Icons.Filled.KeyboardArrowRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                         Text(
-                            tool.tagline,
-                            fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            tool.tagline, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    Icon(
-                        Icons.Filled.KeyboardArrowRight,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(tool.title, style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                tool.tagline, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Icon(
+                            Icons.Filled.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         }
@@ -4759,28 +5800,23 @@ private fun HomeScreen(
     if (isess != null && !isess.finished) {
         SectionCard("Interrupted Flash Session") {
             Text(
-                "Wizard ${isess.wizard} (mulai ${History.timeLabel(isess.startedAt)}) tidak tercatat selesai — aplikasi kemungkinan tertutup / prosesnya mati di tengah sesi.",
-                fontSize = 12.5.sp, color = StatusWarn,
+                "Wizard ${isess.wizard} (mulai ${History.timeLabel(isess.startedAt)}) tidak tercatat selesai — aplikasi kemungkinan tertutup / prosesnya mati di tengah sesi.", style = MaterialTheme.typography.bodySmall, color = StatusWarn,
             )
             if (isess.steps.isEmpty()) {
                 Text(
-                    "Belum ada langkah yang tercatat selesai.",
-                    fontSize = 12.sp, fontFamily = FontFamily.Monospace,
+                    "Belum ada langkah yang tercatat selesai.", style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace,
                 )
             } else {
                 Text(
-                    "Langkah tercatat: ${isess.steps.count { it.ok }} selesai, ${isess.steps.count { !it.ok }} gagal/tertunda.",
-                    fontSize = 12.sp, fontFamily = FontFamily.Monospace,
+                    "Langkah tercatat: ${isess.steps.count { it.ok }} selesai, ${isess.steps.count { !it.ok }} gagal/tertunda.", style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace,
                 )
                 val last = isess.steps.last()
                 Text(
-                    "Langkah terakhir tercatat: ${last.step} (${last.target}) — ${if (last.ok) "selesai" else "GAGAL/tertunda"}.",
-                    fontSize = 12.sp, fontFamily = FontFamily.Monospace,
+                    "Langkah terakhir tercatat: ${last.step} (${last.target}) — ${if (last.ok) "selesai" else "GAGAL/tertunda"}.", style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace,
                 )
             }
             Text(
-                "PERINGATAN: jangan ulangi flash secara buta — cek dulu HP target sampai langkah mana. Sesi ini TIDAK dilanjutkan otomatis.",
-                fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.error,
+                "PERINGATAN: jangan ulangi flash secara buta — cek dulu HP target sampai langkah mana. Sesi ini TIDAK dilanjutkan otomatis.", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error,
             )
             TextButton(onClick = {
                 FlashSession.clear(File(context.filesDir, FlashSession.FILE_NAME))
@@ -4798,20 +5834,18 @@ private fun HomeScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(
-                            "${History.timeLabel(e.time)}  ${e.action}",
-                            fontSize = 12.5.sp, fontFamily = FontFamily.Monospace,
+                            "${History.timeLabel(e.time)}  ${e.action}", style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace,
                             color = if (e.ok) StatusOk else StatusBad,
                         )
                         Text(
                             if (e.ok) "OK" else "GAGAL",
-                            fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                            style = MaterialTheme.typography.labelMedium,
                             color = if (e.ok) StatusOk else StatusBad,
                         )
                     }
                     if (e.detail.isNotEmpty()) {
                         Text(
-                            e.detail,
-                            fontSize = 11.5.sp, fontFamily = FontFamily.Monospace,
+                            e.detail, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -4827,11 +5861,11 @@ private fun HomeScreen(
 @Composable
 private fun StatusChip(text: String, textColor: Color = Color(0xFFFFFFFF)) {
     Box(
-        modifier = Modifier.clip(RoundedCornerShape(percent = 50))
+        modifier = Modifier.clip(CircleShape)
             .background(Color(0xFF000000))
             .padding(horizontal = 12.dp, vertical = 6.dp),
     ) {
-        Text(text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = textColor)
+        Text(text, style = MaterialTheme.typography.labelMedium, color = textColor)
     }
 }
 
@@ -4841,8 +5875,8 @@ private fun InfoRow(label: String, value: String, valueColor: Color = Color.Unsp
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(label, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace, color = valueColor)
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = MaterialTheme.typography.titleSmall, fontFamily = FontFamily.Monospace, color = valueColor)
     }
 }
 
@@ -4897,6 +5931,16 @@ private fun BromScreen(
     // mengurung pengguna di dalam loop yang gagal). Semua operasi
     // panjang layar ini diluncurkan lewat launchBrom().
     var bromJob by remember { mutableStateOf<Job?>(null) }
+    // v1.4.10 (audit #7): layar ditahan menyala selama operasi BROM
+    // busy (flag window saja — tanpa wakelock / foreground service);
+    // flag lepas otomatis saat busy selesai.
+    val bromActivity = context as? android.app.Activity
+    DisposableEffect(busy) {
+        if (busy) bromActivity?.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        onDispose {
+            if (busy) bromActivity?.window?.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
     // v1.3.5 (B): status tenang "target belum siap ditangkap" —
     // ditampilkan kartu Koneksi sesudah handshake berhenti karena
     // tanda tangan gema-tidak-terbalik; teksnya panduan saja,
@@ -5222,6 +6266,16 @@ private fun BromScreen(
                     hw?.takeIf { it.ok }?.hwCode,
                 )
             }
+            // v1.4.2 (item 5): probe READ32 whitelist — hanya untuk
+            // hwcode 0x989 (MT6833) yang alamat watchdog-nya
+            // bersumber persis (0x10007000, brom_config.py mtkclient);
+            // hwcode lain dilewati tanpa menebak alamat. Hasilnya
+            // dicatat BromClient ke log; penolakan = temuan.
+            withContext(Dispatchers.IO) {
+                if (ProbeV142Logic.read32Applies(hwCode)) {
+                    brom.read32WatchdogProbe()
+                }
+            }
             // v1.3.5 (C1): dibatalkan pengguna di tengah jalan ->
             // jangan tulis state apa pun dari sesi yang sudah
             // diputus (Putuskan menutup koneksi; bacaan di atas
@@ -5269,7 +6323,6 @@ private fun BromScreen(
      * (aturan deklarasi-sebelum-pakai yang sama).
      */
     fun connectAttempt(attempt: Int, windowStartMs: Long) {
-        sfx.tap()
         // v1.3.5 (B): percobaan baru menyembunyikan panduan tenang
         // tangkapan sebelumnya; cabang tenang memasangnya lagi
         // bila tanda tangannya muncul lagi.
@@ -5602,6 +6655,7 @@ private fun BromScreen(
             inspectSha256 = null
             inspectKnown = null
             scope.launch {
+                var scannerLines: List<String> = emptyList()
                 val outcome = withContext(Dispatchers.IO) {
                     val declaredSize = querySize(context, uri)
                     var sample = ByteArray(0)
@@ -5631,6 +6685,26 @@ private fun BromScreen(
                         addLog("Gagal membaca file: ${e.message}")
                     }
                     val complete = totalRead <= sample.size.toLong()
+                    // v1.4.2 (item 4): pemindai DA offline atas sampel
+                    // UTUH (file <= 4 MB) yang terparse sebagai
+                    // kontainer AllInOne; file lebih besar / bukan
+                    // kontainer = tidak ada laporan (dinyatakan lewat
+                    // ketiadaannya, bukan ditebak).
+                    if (complete && sample.isNotEmpty()) {
+                        val da1Ext = DaInspectorLogic.extractDa1(sample, 0x200000)
+                        val da2Ext = DaPatchLogic.extractDa2(sample)
+                        if (da1Ext != null && da2Ext != null) {
+                            val binding = DaPatchLogic.computeHashBinding(da1Ext.bytes, da2Ext.bytes, da2Ext.region.sigLen.toInt())
+                            val bindingOk = binding?.let { DaPatchLogic.verifyBinding(da1Ext.bytes, da2Ext.bytes, it) }
+                            scannerLines = listOf(
+                                "Pemindai DA offline: ikat hash DA1<->DA2 ${if (bindingOk == true) "COCOK (pos ${binding!!.pos}, mode ${binding.mode})" else "tidak terverifikasi"}.",
+                            ) + ProbeV142Logic.scannerReportLines(
+                                ProbeV142Logic.scanCarbonaraMarkers(da1Ext.bytes),
+                                ProbeV142Logic.tecnoModulusPresent(sample),
+                                ProbeV142Logic.slaModulusPresent(sample),
+                            )
+                        }
+                    }
                     val fileSize = if (declaredSize >= 0) declaredSize else totalRead
                     val shaHex = if (totalRead > 0) {
                         digest.digest().joinToString("") { "%02x".format(it) }
@@ -5655,6 +6729,13 @@ private fun BromScreen(
                     addLog("Basis dikenal: tidak ada di basis dikenal (bukan vonis buruk).")
                 }
                 addLog("Vonis: ${result.verdict}")
+                // v1.4.2 (item 4): laporan pemindai DA offline —
+                // dihitung di dalam withContext di atas (sampel utuh
+                // <= 4 MB + kontainer terparse). Isinya: verifikasi
+                // ikat hash DA1<->DA2, pindai 5 marker Carbonara di
+                // region DA1, kehadiran modulus tecno.auth + blob
+                // modulus SLA DA2 di kontainer. Murni baca file.
+                scannerLines.forEach { addLog(it) }
                 History.record(context, "Cek DA & Auth", "$name: ${result.kindLabel}", true)
                 sfx.success()
             }
@@ -5669,6 +6750,16 @@ private fun BromScreen(
     SectionCard("Connection",
         infoTitle = "About Connection",
         infoText = "Terbukti di P661N (firmware V660): Read-Only Test, Send DA diterima + DAA lolos, JUMP_DA, sesi DA tersinkron, info storage terbaca. Belum terbukti: Upload DA2 + Partition Table, Backup NVRAM. Sesi PRELOADER tertahan: cukup untuk Read-Only Test & Send DA. Linecode: hanya dari BROM murni (0x0003).") {
+        // v1.4.3 (perintah user 18:06): label Experimental —
+        // UI saja, perilaku BROM tidak berubah.
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.SM)) {
+            ExperimentalBadge()
+            Text(
+                "Belum tuntas — sebagian jalur belum terbukti di perangkat.",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         // v1.3.5 (B): panduan tenang sesudah tangkapan berhenti
         // karena gema-tidak-terbalik — satu baris, warna netral,
         // tanpa menebak sebab. Tampil juga saat sesi sudah dilepas
@@ -5676,7 +6767,7 @@ private fun BromScreen(
         if (catchCalmHint) {
             Text(
                 "HP target belum siap ditangkap. Cabut kabel, pastikan HP target benar-benar mati, lalu colok lagi.",
-                fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
             )
         }
@@ -5698,15 +6789,14 @@ private fun BromScreen(
                     handshakeOk -> "Terhubung ke BROM — siap dipakai."
                     else -> "Terhubung — handshake belum berhasil."
                 },
-                fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.titleSmall,
                 color = if (handshakeOk) StatusOk else StatusWarn,
             )
             if (sessionStage == BromReadOnlyLogic.MtkStage.PRELOADER) {
                 // v1.3.5 (C3): pendek & polos — detail PID/gerbang
                 // teknis tinggal di log & laporan tes.
                 Text(
-                    "Sesi PRELOADER, bukan BROM. Linecode tidak bisa dari sini.",
-                    fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    "Sesi PRELOADER, bukan BROM. Linecode tidak bisa dari sini.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             // v1.3.5 (C1): Putuskan SELALU bisa diketuk — gerbang
@@ -5714,20 +6804,19 @@ private fun BromScreen(
             // pembatalan kini kooperatif (Job dibatalkan + koneksi
             // ditutup + penjaga isActive), jadi completion handler
             // tidak lagi bisa kalah balapan dari reset disconnect().
-            OutlinedButton(onClick = { sfx.tap(); cancelBromConnection() }) { Text("Disconnect") }
+            OutlinedButton(onClick = { cancelBromConnection() }) { Text("Disconnect") }
         }
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Text(
                 "Auto-Detect",
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f),
             )
-            Switch(checked = standby, onCheckedChange = { standby = it; sfx.tap() })
+            Switch(checked = standby, onCheckedChange = { standby = it })
         }
         if (standby) {
             Text(
-                "Auto-Detect aktif: colok HP target yang mati.",
-                fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                "Auto-Detect aktif: colok HP target yang mati.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -5799,7 +6888,7 @@ private fun BromScreen(
         infoTitle = "About Send DA",
         infoText = "Upload DA1 ke SRAM target + eksekusi via JUMP_DA (SEND_DA + JUMP_DA).\n\n• Linecode — syarat: Stage 2 lolos + MT6833_2.bin terverifikasi hash. DA1 terikat hash; DA2 pasangan ter-patch anti-rollback untuk Upload DA2.\n\n• Klasik — ekstrak region DA1 dari kontainer AllInOne; sesi PRELOADER hanya menerima MT6833_2.bin terpin hash (fd05df0a…).\n\nDA hanya di SRAM — tanpa tulis flash. Keluar sesi DA: cabut kabel, nyalakan target normal. Dialog konfirmasi menampilkan gate keamanan (SBC/SLA/DAA) dari Read-Only Test terakhir.") {
         OutlinedButton(
-            onClick = { sfx.tap(); daPicker.launch(arrayOf("*/*")) },
+            onClick = { daPicker.launch(arrayOf("*/*")) },
             modifier = Modifier.fillMaxWidth(),
             enabled = !busy,
         ) {
@@ -5811,7 +6900,6 @@ private fun BromScreen(
             val rec = recentDa!!
             OutlinedButton(
                 onClick = {
-                    sfx.tap()
                     scope.launch {
                         val bytes = withContext(Dispatchers.IO) {
                             try {
@@ -5838,8 +6926,7 @@ private fun BromScreen(
         }
         if (daBytes != null) {
             Text(
-                "$daName • ${formatSize(daBytes!!.size.toLong())}",
-                fontSize = 12.sp, fontFamily = FontFamily.Monospace,
+                "$daName • ${formatSize(daBytes!!.size.toLong())}", style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -5852,8 +6939,7 @@ private fun BromScreen(
                     "Kontainer AllInOne terdeteksi: yang dikirim = region DA1 ${formatSize(daExtraction.bytes.size.toLong())} @0x%08X (sig ${daExtraction.region.sigLen} byte) — BUKAN file utuh.".format(daExtraction.region.addr)
                 } else {
                     "Bukan kontainer AllInOne yang dikenali: file dikirim apa adanya sebagai image DA mentah."
-                },
-                fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         // v1.0.1: penolakan hash tangga dinyatakan di tempat file
@@ -5863,13 +6949,12 @@ private fun BromScreen(
             Text(
                 DaPatchLogic.ladderHashRejectionMessage(rej.actualSha256),
                 // v1.3.6 (D): vonis file (belum ada aksi yang gagal) = peringatan abu, bukan merah.
-                fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = StatusWarn,
+                style = MaterialTheme.typography.labelMedium, color = StatusWarn,
             )
         }
         if (ladderPairResult is DaPatchLogic.LadderPairResult.StructureInvalid) {
             Text(
-                "Hash file cocok dengan MT6833_2.bin terverifikasi, tetapi pasangan ter-patch tidak bisa disusun dari strukturnya — tangga berhenti di sini; Send DA klasik tetap tersedia.",
-                fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = StatusWarn,
+                "Hash file cocok dengan MT6833_2.bin terverifikasi, tetapi pasangan ter-patch tidak bisa disusun dari strukturnya — tangga berhenti di sini; Send DA klasik tetap tersedia.", style = MaterialTheme.typography.labelMedium, color = StatusWarn,
             )
         }
         // v1.2.0: kecocokan hash terpin file pilihan — gerbang Kirim DA
@@ -5880,18 +6965,16 @@ private fun BromScreen(
         if (sessionStage == BromReadOnlyLogic.MtkStage.PRELOADER) {
             if (daPinned) {
                 Text(
-                    "Sesi PRELOADER: file cocok dengan MT6833_2.bin terverifikasi — Send DA bisa dari sini. DA hanya di SRAM, tidak menulis flash.",
-                    fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = StatusWarn,
+                    "Sesi PRELOADER: file cocok dengan MT6833_2.bin terverifikasi — Send DA bisa dari sini. DA hanya di SRAM, tidak menulis flash.", style = MaterialTheme.typography.labelMedium, color = StatusWarn,
                 )
             } else {
                 Text(
-                    "Sesi PRELOADER: Send DA hanya menerima MT6833_2.bin terverifikasi. File ini tidak cocok.",
-                    fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = StatusWarn,
+                    "Sesi PRELOADER: Send DA hanya menerima MT6833_2.bin terverifikasi. File ini tidak cocok.", style = MaterialTheme.typography.labelMedium, color = StatusWarn,
                 )
             }
         }
         Button(
-            onClick = { sfx.tap(); confirmDa = true },
+            onClick = { confirmDa = true },
             modifier = Modifier.fillMaxWidth(),
             enabled = client != null && !busy &&
                 LinecodeLogic.canSendClassicDa(sessionStage, handshakeOk, daBytes != null, daPinned),
@@ -5931,14 +7014,12 @@ private fun BromScreen(
         infoText = "Sync + Storage Info: otomatis pasca-JUMP_DA di koneksi yang sama (DA1 tidak re-enumerasi; byte sinkron 0xC0; umur DA1 pra-sinkron ±20 detik). Scan PID 0x2001 = fallback.\n\nUpload DA2: upload DA2 ter-patch anti-rollback, baca PGPT + slot aktif dari partisi misc. Backup NVRAM/NVDATA (read-only) terbuka sesudahnya.\n\nPerintah tulis DA (WRITE_DATA / FORMAT): terbangun di lapisan protokol, terbukti offline, SENGAJA belum terhubung ke tombol — sesi DA2 belum terbukti di perangkat. DOWNLOAD / FORMAT_PARTITION tidak dibangun.\n\nTombol seksi ini = jalur ulang manual bila rantai otomatis berhenti.") {
         if (daSyncedOnBrom && daSession == null) {
             Text(
-                "DA hidup di koneksi BROM — tekan Connect DA Session sekarang, DA hanya hidup ±20 detik.",
-                fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = StatusWarn,
+                "DA hidup di koneksi BROM — tekan Connect DA Session sekarang, DA hanya hidup ±20 detik.", style = MaterialTheme.typography.labelMedium, color = StatusWarn,
             )
         }
         if (daSession == null) {
             FilledTonalButton(
                 onClick = {
-                    sfx.tap()
                     // v1.2.2 (J5): dahulukan handoff transport ke
                     // koneksi BROM bila byte sinkron sudah terbaca
                     // di sana (keputusan murni DaSessionLogic).
@@ -6017,16 +7098,15 @@ private fun BromScreen(
         } else {
             Text(
                 if (daSession!!.sessionSynced) "Sesi DA tersinkron (agent: ${daSession!!.connectionAgent ?: "?"})." else "Sesi DA terhubung — belum sinkronisasi.",
-                fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.titleSmall,
                 color = if (daSession!!.sessionSynced) StatusOk else StatusWarn,
             )
             // v1.3.5 (C1): selalu bisa diketuk — pembatalan
             // kooperatif yang sama seperti Putuskan BROM.
-            OutlinedButton(onClick = { sfx.tap(); cancelDaSession() }) { Text("Disconnect") }
+            OutlinedButton(onClick = { cancelDaSession() }) { Text("Disconnect") }
         }
         FilledTonalButton(
             onClick = {
-                sfx.tap()
                 // v1.2.4: sesi attach yang pemilik BROM-nya sudah
                 // gugur dibuang SEBELUM penulisan apa pun — menulis
                 // SYNC_SIGNAL lewat koneksi mati adalah kegagalan
@@ -6072,26 +7152,22 @@ private fun BromScreen(
         }
         if (!ladder.daJumped && !ladder.classicDaJumped) {
             Text(
-                "Sync terkunci sampai DA melompat di sesi ini (Send DA).",
-                fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                "Sync terkunci sampai DA melompat di sesi ini (Send DA).", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         daStorage?.let { info ->
             Text(
-                "Storage terbaca (3a): ${info.kindLabel}, block ${info.blockSize} byte, total ${formatSize(info.totalSize)}",
-                fontSize = 12.sp, fontFamily = FontFamily.Monospace, color = StatusOk,
+                "Storage terbaca (3a): ${info.kindLabel}, block ${info.blockSize} byte, total ${formatSize(info.totalSize)}", style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace, color = StatusOk,
             )
             info.sections.forEach { (label, size) ->
-                Text("  $label = ${formatSize(size)}", fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+                Text("  $label = ${formatSize(size)}", style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
             }
             Text(
-                "  CID = ${info.cidHex}",
-                fontSize = 12.sp, fontFamily = FontFamily.Monospace,
+                "  CID = ${info.cidHex}", style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace,
             )
         }
         FilledTonalButton(
             onClick = {
-                sfx.tap()
                 // v1.2.4: penjaga basi yang sama seperti Tahap 3a.
                 invalidateStaleDaSession("sebelum Tahap 3b")
                 val session = daSession ?: run { sfx.error(); return@FilledTonalButton }
@@ -6148,6 +7224,14 @@ private fun BromScreen(
                             session.attemptDa2SlaDummyAuth()
                         }
                         session.refreshPacketLength()
+                        // v1.4.2 (item 3): set baca reinit DA2 ala
+                        // mtkclient reinit (xflash_lib.py:1002-1024)
+                        // — murni GET, toleran per item, SEBELUM
+                        // bacaan partisi. Inilah pembuka yang
+                        // dilompati v1.3.7/v1.3.9 (keduanya langsung
+                        // ke CATA/UPLOAD). Tanpa auth SLA baru,
+                        // tanpa probe sinkron.
+                        session.runDa2ReinitReads()
                         val cata = session.readPartitionTblCata()
                         pgptCata = cata
                         if (cata != null && cata != 0x64L) {
@@ -6202,8 +7286,7 @@ private fun BromScreen(
         // status — tombol gugur dengan penjelasan, bukan diam.
         if (daSession?.bootToRejected == true) {
             Text(
-                "Sesi DA ditolak BOOT_TO — putuskan sesi, matikan target total, lalu Send DA ulang.",
-                fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                "Sesi DA ditolak BOOT_TO — putuskan sesi, matikan target total, lalu Send DA ulang.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         // v1.3.6 (A): syarat 3b dinyatakan di baris status —
@@ -6211,8 +7294,7 @@ private fun BromScreen(
         // di sesi tersinkron mana pun (klasik atau Linecode).
         if (!LinecodeLogic.canRunT3b(ladder) && !ladder.t3bPassed) {
             Text(
-                "Upload DA2 terkunci sampai sesi DA tersinkron (Sync + Storage Info lolos).",
-                fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                "Upload DA2 terkunci sampai sesi DA tersinkron (Sync + Storage Info lolos).", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         // v1.3.10: probe diskriminator tahap DA1 — eksperimen
@@ -6240,7 +7322,6 @@ private fun BromScreen(
         // yang sudah ada — tidak ada mesin pemulihan baru.
         FilledTonalButton(
             onClick = {
-                sfx.tap()
                 // Penjaga basi yang sama seperti Tahap 3a/3b.
                 invalidateStaleDaSession("sebelum Probe DA1")
                 val session = daSession ?: run { sfx.error(); return@FilledTonalButton }
@@ -6309,34 +7390,113 @@ private fun BromScreen(
             Text("Partition Table via DA1")
         }
         Text(
-            "Baca tabel partisi di tahap DA1: GET_PARTITION_TBL_CATA, UPLOAD PGPT, READ_DATA. Tanpa BOOT_TO DA2, read-only.",
-            fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            "Baca tabel partisi di tahap DA1: GET_PARTITION_TBL_CATA, UPLOAD PGPT, READ_DATA. Tanpa BOOT_TO DA2, read-only.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (pgptEntries.isNotEmpty()) {
             Text(
-                "PGPT (kategori 0x${pgptCata?.toString(16) ?: "?"}): ${pgptEntries.size} partisi",
-                fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = StatusOk,
+                "PGPT (kategori 0x${pgptCata?.toString(16) ?: "?"}): ${pgptEntries.size} partisi", style = MaterialTheme.typography.titleSmall, color = StatusOk,
             )
             pgptEntries.forEach { p ->
                 Text(
-                    "%-16s @0x%08X  %s".format(p.name, p.address, formatSize(p.size)),
-                    fontSize = 11.sp, fontFamily = FontFamily.Monospace,
+                    "%-16s @0x%08X  %s".format(p.name, p.address, formatSize(p.size)), style = MaterialTheme.typography.labelSmall, fontFamily = FontFamily.Monospace,
                 )
             }
             activeSlotText?.let {
-                Text("Slot aktif (dari misc): $it", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Text("Slot aktif (dari misc): $it", style = MaterialTheme.typography.labelMedium)
             }
+        }
+        // v1.4.2 (item 1): probe DA1 v2 — CATA dialamatkan sebagai
+        // perintah MAYOR penuh 0x00040009 (bentuk terdaftarnya di
+        // tabel perintah statis DA1 menurut audit penutup
+        // STATUS.md), bukan sub-perintah DEVICE_CTRL seperti v1
+        // di atas yang dijawab 0xC0010003 di perangkat. Sesudah
+        // CATA mayor, set bacanya sama (UPLOAD PGPT -> READ_DATA).
+        FilledTonalButton(
+            onClick = {
+                invalidateStaleDaSession("sebelum Probe DA1 v2")
+                val session = daSession ?: run { sfx.error(); return@FilledTonalButton }
+                busy = true
+                launchBrom {
+                    val outcome = withContext(Dispatchers.IO) {
+                        addLog("Probe DA1 v2: mengirim CATA sebagai perintah MAYOR 0x00040009 + selektor 0, lalu UPLOAD \"PGPT\" / READ_DATA di tahap DA1.")
+                        var unsupportedSeen = false
+                        val cata = session.readPartitionTblCataMajor()
+                        if (session.lastSendStatus == DaSessionLogic.UNSUPPORTED_COMMAND) unsupportedSeen = true
+                        pgptCata = cata
+                        if (cata != null && cata != DaSessionLogic.PARTITION_TBL_CATA_GPT) {
+                            return@withContext "DA1 menjawab kategori (mayor) = 0x%02X (bukan GPT 0x64).".format(cata)
+                        }
+                        var block = session.uploadPartition("PGPT")
+                        if (session.lastSendStatus == DaSessionLogic.UNSUPPORTED_COMMAND) unsupportedSeen = true
+                        if (block == null) {
+                            val info = session.storageInfo
+                            if (info != null) {
+                                addLog("Sesi DA: UPLOAD PGPT gagal — coba READ_DATA dari awal section user.")
+                                block = session.readData(0, DaSessionLogic.GPT_READ_SIZE.toLong())
+                                if (session.lastSendStatus == DaSessionLogic.UNSUPPORTED_COMMAND) unsupportedSeen = true
+                            }
+                        }
+                        when (ProbeV142Logic.cataMajorVerdict(-1, cata, block != null, unsupportedSeen)) {
+                            ProbeV142Logic.CataMajorVerdict.READ -> {
+                                val gpt = DaSessionLogic.parseGpt(block!!)
+                                if (gpt == null) {
+                                    "blok PGPT terbaca (CATA mayor) tapi parse GPT gagal — hasil tidak dipercaya."
+                                } else {
+                                    pgptEntries = gpt.partitions
+                                    "LOLOS — PGPT terbaca di tahap DA1 lewat CATA mayor: ${gpt.partitions.size} partisi (sektor ${gpt.sectorSize})."
+                                }
+                            }
+                            ProbeV142Logic.CataMajorVerdict.REJECTED ->
+                                "CATA mayor / set baca dijawab UNSUPPORTED_COMMAND (0xC0010003) — pengalamatan mayor pun ditolak tahap DA1."
+                            ProbeV142Logic.CataMajorVerdict.TRANSPORT_FAILED ->
+                                "transport macet/timeout tanpa status vonis — putuskan sesi, matikan target total, lalu Send DA ulang."
+                            ProbeV142Logic.CataMajorVerdict.CATEGORY_NOT_GPT ->
+                                "kategori tabel partisi bukan GPT."
+                        }
+                    }
+                    if (!isActive) return@launchBrom
+                    busy = false
+                    addLog("Probe DA1 v2: $outcome")
+                    if (outcome.startsWith("LOLOS")) sfx.success() else sfx.error()
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+            enabled = daSession != null && daSession!!.sessionSynced && !daSession!!.da2Stage && !busy,
+        ) {
+            Text("Partition Table via DA1 v2")
+        }
+        Text(
+            "CATA sebagai perintah mayor 0x00040009 (bukan DEVICE_CTRL), lalu UPLOAD PGPT / READ_DATA. Tanpa BOOT_TO DA2, read-only.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        // v1.4.2 (item 2): probe devinfo DA1 — devctrl GET yang
+        // belum pernah dipakai aplikasi (RAM/USB speed/chip id/
+        // random id/HRID/storage life cycle), berurutan, toleran
+        // per item. Tanpa perintah SET.
+        FilledTonalButton(
+            onClick = {
+                invalidateStaleDaSession("sebelum Probe Devinfo DA1")
+                val session = daSession ?: run { sfx.error(); return@FilledTonalButton }
+                busy = true
+                launchBrom {
+                    withContext(Dispatchers.IO) { session.runDa1DevinfoProbe() }
+                    if (!isActive) return@launchBrom
+                    busy = false
+                    sfx.success()
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+            enabled = daSession != null && daSession!!.sessionSynced && !busy,
+        ) {
+            Text("DA1 Devinfo Probe")
         }
         // ---- Backup NVRAM/NVDATA (E): read-only, hanya sesudah 3b ----
         Text(
-            "Backup partisi via sesi DA (read-only). Tanpa restore, tanpa tulis IMEI.",
-            fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            "Backup partisi via sesi DA (read-only). Tanpa restore, tanpa tulis IMEI.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("nvram", "nvdata").forEach { partition ->
                 OutlinedButton(
                     onClick = {
-                        sfx.tap()
                         val session = daSession ?: return@OutlinedButton
                         // v1.0.1 (audit total #2 lubang #7): nama
                         // partisi WAJIB ada di PGPT yang terbaca
@@ -6371,12 +7531,11 @@ private fun BromScreen(
         }
         if (!LinecodeLogic.canBackup(ladder)) {
             Text(
-                "Backup terkunci sampai Tahap 3b lolos (PGPT terbaca dari DA2).",
-                fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                "Backup terkunci sampai Tahap 3b lolos (PGPT terbaca dari DA2).", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         backupResultText?.let {
-            Text(it, fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = StatusOk)
+            Text(it, style = MaterialTheme.typography.labelSmall, fontFamily = FontFamily.Monospace, color = StatusOk)
         }
     }
 
@@ -6386,7 +7545,7 @@ private fun BromScreen(
     // deep link pencarian (deep link mendarat TERBUKA).
     Text(
         "Advanced",
-        fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+        style = MaterialTheme.typography.titleMedium,
         modifier = Modifier.padding(start = 4.dp, top = 4.dp),
     )
 
@@ -6395,12 +7554,11 @@ private fun BromScreen(
     // Alur utama BROM di depan tinggal Koneksi -> Kirim DA ->
     // Sesi DA. Isi tes tidak berubah; deep link "tes" kini
     // membukanya lewat advOpen (lihat LaunchedEffect di atas).
-    ExpandableSection("Read-Only Test", expanded = advOpen == "tes", onToggle = { sfx.tap(); advOpen = if (advOpen == "tes") null else "tes" },
+    ExpandableSection("Read-Only Test", expanded = advOpen == "tes", onToggle = { advOpen = if (advOpen == "tes") null else "tes" },
         infoTitle = "About Read-Only Test",
         infoText = "Read-only dari sesi BROM (0x0003) / preloader (0x2000) tertahan: HW code, target config (bit SBC/SLA/DAA), SOC ID, ME ID. Tanpa SEND_AUTH, tanpa SEND_DA, tanpa jawab tantangan auth. Laporan menyebut tahap apa adanya — sesi preloader tidak pernah dilaporkan sebagai BROM.\n\nWatch 15 detik: pantau enumerasi USB, catat setiap penampakan MediaTek + cap waktu relatif.") {
         OutlinedButton(
             onClick = {
-                sfx.tap()
                 if (watching) {
                     watching = false
                     publishWatchResults()
@@ -6427,31 +7585,28 @@ private fun BromScreen(
         }
         if (watching) {
             Text(
-                "Mengamati… ${(watchElapsedMs / 1000).toInt()} / 15 dtk — ${watchSightings.size} perangkat distinct terlihat sejauh ini.",
-                fontSize = 12.sp, color = StatusWarn,
+                "Mengamati… ${(watchElapsedMs / 1000).toInt()} / 15 dtk — ${watchSightings.size} perangkat distinct terlihat sejauh ini.", style = MaterialTheme.typography.bodySmall, color = StatusWarn,
             )
             watchSightings.forEach { s ->
                 Text(
-                    "${s.key.label()} — pertama +${"%.1f".format(s.firstSeenMs / 1000.0)} dtk${if (s.presentNow) "" else " (sudah lepas)"}",
-                    fontSize = 12.sp, fontFamily = FontFamily.Monospace,
+                    "${s.key.label()} — pertama +${"%.1f".format(s.firstSeenMs / 1000.0)} dtk${if (s.presentNow) "" else " (sudah lepas)"}", style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace,
                 )
             }
         }
         stageInfo?.let {
-            Text(it, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+            Text(it, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
         }
         if (stageAdvice.isNotEmpty()) {
             stageAdvice.forEach { line ->
                 Text(
                     "• $line",
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     color = if (line.startsWith("Preloader HIDUP")) StatusWarn else Color.Unspecified,
                 )
             }
         }
         FilledTonalButton(
             onClick = {
-                sfx.tap()
                 // v1.1.1: badan tes sekarang fungsi bersama
                 // runReadOnlyTest — tombol ini jalur manualnya
                 // (menjalankan ulang); jalur otomatis menembak dari
@@ -6473,7 +7628,7 @@ private fun BromScreen(
                     line.startsWith("SLA: AKTIF") || line.startsWith("DAA: AKTIF") -> StatusWarn
                     else -> Color.Unspecified
                 }
-                Text(line, fontSize = 12.sp, color = lineColor)
+                Text(line, style = MaterialTheme.typography.bodySmall, color = lineColor)
             }
         }
     }
@@ -6484,7 +7639,7 @@ private fun BromScreen(
     // line-coding — kode tahap ini TIDAK memanggil daWrite sama
     // sekali. Vonisnya: bug CDC hidup / mati / belum menentu.
     // ------------------------------------------------------------------
-    ExpandableSection("Linecode Stage 1 — Read-Only Primitive", expanded = advOpen == "tahap1", onToggle = { sfx.tap(); advOpen = if (advOpen == "tahap1") null else "tahap1" }) {
+    ExpandableSection("Linecode Stage 1 — Read-Only Primitive", expanded = advOpen == "tahap1", onToggle = { advOpen = if (advOpen == "tahap1") null else "tahap1" }) {
         Text(
             when {
                 sessionStage == BromReadOnlyLogic.MtkStage.PRELOADER && hwCodeRead == null ->
@@ -6494,12 +7649,11 @@ private fun BromScreen(
                 ladder.t1Passed -> "Tahap 1 LOLOS sesi ini — bug CDC hidup. Tahap 2 terbuka."
                 else -> "HW code 0x989 cocok. Tahap 1 siap jalan."
             },
-            fontSize = 12.sp,
+            style = MaterialTheme.typography.bodySmall,
             color = if (ladder.t1Passed) StatusOk else Color.Unspecified,
         )
         FilledTonalButton(
             onClick = {
-                sfx.tap()
                 val brom = client ?: return@FilledTonalButton
                 busy = true
                 // v1.0.1: tangga dicatat sebagai sesi flash bernama
@@ -6548,7 +7702,7 @@ private fun BromScreen(
         t1VerdictText?.let {
             Text(
                 it,
-                fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.labelMedium,
                 color = if (ladder.t1Passed) StatusOk else StatusWarn,
             )
         }
@@ -6559,41 +7713,39 @@ private fun BromScreen(
     // TERKUNCI sampai Tahap 1 sukses di sesi yang sama; dialog
     // peringatan eksplisit sebelum jalan.
     // ------------------------------------------------------------------
-    ExpandableSection("Linecode Stage 2 — Trigger Payload", expanded = advOpen == "tahap2", onToggle = { sfx.tap(); advOpen = if (advOpen == "tahap2") null else "tahap2" }) {
+    ExpandableSection("Linecode Stage 2 — Trigger Payload", expanded = advOpen == "tahap2", onToggle = { advOpen = if (advOpen == "tahap2") null else "tahap2" }) {
         if (!payloadVerified) {
             Text(
                 "Payload aset tidak lolos verifikasi SHA-256 terhadap nilai spec — Stage 2 terkunci demi keamanan.",
                 // v1.3.6 (D): keadaan gerbang keamanan = abu penanda, bukan merah.
-                fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = StatusWarn,
+                style = MaterialTheme.typography.labelMedium, color = StatusWarn,
             )
         }
         when {
             ladder.t2Passed -> Text(
-                "Tahap 2 LOLOS sesi ini — BROM ter-defuse. Anak tangga berikutnya: Kirim DA.",
-                fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = StatusOk,
+                "Tahap 2 LOLOS sesi ini — BROM ter-defuse. Anak tangga berikutnya: Kirim DA.", style = MaterialTheme.typography.labelMedium, color = StatusOk,
             )
             !ladder.t1Passed -> Text(
-                "TERKUNCI — Tahap 1 harus sukses dulu di sesi BROM yang sama.",
-                fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                "TERKUNCI — Tahap 1 harus sukses dulu di sesi BROM yang sama.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         Button(
-            onClick = { sfx.tap(); confirmT2 = true },
+            onClick = { confirmT2 = true },
             modifier = Modifier.fillMaxWidth(),
             enabled = client != null && handshakeOk && LinecodeLogic.canRunT2(ladder) && payloadVerified && !busy,
             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
         ) {
             Text("Run Stage 2")
         }
-        t2DoneText?.let { Text(it, fontSize = 12.sp) }
+        t2DoneText?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
     }
 
     // ------------------------------------------------------------------
     // v0.26 — Cek DA & Auth (offline, baca file sebagai data)
     // ------------------------------------------------------------------
-    ExpandableSection("Check DA & Auth", expanded = advOpen == "cekda", onToggle = { sfx.tap(); advOpen = if (advOpen == "cekda") null else "cekda" }) {
+    ExpandableSection("Check DA & Auth", expanded = advOpen == "cekda", onToggle = { advOpen = if (advOpen == "cekda") null else "cekda" }) {
         OutlinedButton(
-            onClick = { sfx.tap(); inspectorPicker.launch(arrayOf("*/*")) },
+            onClick = { inspectorPicker.launch(arrayOf("*/*")) },
             modifier = Modifier.fillMaxWidth(),
             enabled = !busy,
         ) {
@@ -6601,8 +7753,7 @@ private fun BromScreen(
         }
         inspectResult?.let { r ->
             Text(
-                "$inspectName • ${formatSize(r.fileSize)}",
-                fontSize = 12.sp, fontFamily = FontFamily.Monospace,
+                "$inspectName • ${formatSize(r.fileSize)}", style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             // v0.28 fitur 4: identitas dari basis hash dikenal tampil
@@ -6611,8 +7762,7 @@ private fun BromScreen(
             // dari string). Tidak cocok != vonis buruk.
             inspectSha256?.let { sha ->
                 Text(
-                    "SHA-256: $sha",
-                    fontSize = 11.sp, fontFamily = FontFamily.Monospace,
+                    "SHA-256: $sha", style = MaterialTheme.typography.labelSmall, fontFamily = FontFamily.Monospace,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -6624,41 +7774,36 @@ private fun BromScreen(
                     KnownDaDatabase.KnownKind.WRONG_VENDOR -> StatusWarn
                 }
                 Text(
-                    "Basis dikenal: COCOK — ${known.displayName}",
-                    fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = knownColor,
+                    "Basis dikenal: COCOK — ${known.displayName}", style = MaterialTheme.typography.titleSmall, color = knownColor,
                 )
-                Text(known.identity, fontSize = 12.sp)
+                Text(known.identity, style = MaterialTheme.typography.bodySmall)
             } else if (inspectSha256 != null) {
                 Text(
-                    "Tidak ada di basis hash dikenal (basis kecil — hanya file yang sudah dibedah). Bukan vonis buruk; lihat hasil parse di bawah.",
-                    fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    "Tidak ada di basis hash dikenal (basis kecil — hanya file yang sudah dibedah). Bukan vonis buruk; lihat hasil parse di bawah.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Text(
-                "Type: ${r.kindLabel}",
-                fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                "Type: ${r.kindLabel}", style = MaterialTheme.typography.titleSmall,
             )
             if (r.kind == DaInspectorLogic.FileKind.DA_CONTAINER) {
-                r.containerName?.let { Text("Container name: $it", fontSize = 12.sp, fontFamily = FontFamily.Monospace) }
-                Text("Container version: ${r.containerVersion}", fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+                r.containerName?.let { Text("Container name: $it", style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace) }
+                Text("Container version: ${r.containerVersion}", style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
                 r.entries.forEach { e ->
                     Text(
                         "Entri HW 0x%04X (sub 0x%04X): ${e.regions.size} region — ".format(e.hwCode, e.hwSubCode) +
                             e.regions.joinToString("; ") { reg ->
                                 "@0x%X panjang %d (sig %d)".format(reg.addr, reg.length, reg.sigLen)
-                            },
-                        fontSize = 12.sp, fontFamily = FontFamily.Monospace,
+                            }, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace,
                     )
                 }
             }
             if (r.gfhBlocks.isNotEmpty()) {
                 Text(
-                    "Blok GFH: " + r.gfhBlocks.joinToString(", ") { "${it.typeName} @0x%X (${it.size} B)".format(it.offset) },
-                    fontSize = 12.sp, fontFamily = FontFamily.Monospace,
+                    "Blok GFH: " + r.gfhBlocks.joinToString(", ") { "${it.typeName} @0x%X (${it.size} B)".format(it.offset) }, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace,
                 )
             }
             r.evidence.forEach { ev ->
-                Text("• $ev", fontSize = 12.sp)
+                Text("• $ev", style = MaterialTheme.typography.bodySmall)
             }
             val verdictColor = when (r.verdictKind) {
                 DaInspectorLogic.VerdictKind.GENERIC_INDICATED -> StatusWarn
@@ -6666,8 +7811,7 @@ private fun BromScreen(
                 DaInspectorLogic.VerdictKind.NO_EVIDENCE -> Color.Unspecified
             }
             Text(
-                "Verdict: ${r.verdict}",
-                fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = verdictColor,
+                "Verdict: ${r.verdict}", style = MaterialTheme.typography.titleSmall, color = verdictColor,
             )
         }
     }
@@ -6680,25 +7824,23 @@ private fun BromScreen(
     ExpandableSection(
         title = "How to Enter BROM",
         expanded = guideOpen,
-        onToggle = { sfx.tap(); guideOpen = !guideOpen },
+        onToggle = { guideOpen = !guideOpen },
     ) {
         BromReadOnlyLogic.entryMethods.forEach { m ->
             Text(
                 m.title,
-                fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.titleSmall,
                 color = if (m.infoOnly) StatusWarn else Color.Unspecified,
             )
             m.steps.forEach { step ->
-                Text("• $step", fontSize = 12.sp)
+                Text("• $step", style = MaterialTheme.typography.bodySmall)
             }
             Text(
-                m.evidence,
-                fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                m.evidence, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         Text(
-            "Test point P661N tidak pernah dipublikasikan — jangan percaya foto test point model lain.",
-            fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            "Test point P661N tidak pernah dipublikasikan — jangan percaya foto test point model lain.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 
@@ -6710,56 +7852,51 @@ private fun BromScreen(
     ExpandableSection(
         title = "Brick Diagnosis",
         expanded = diagOpen,
-        onToggle = { sfx.tap(); diagOpen = !diagOpen },
+        onToggle = { diagOpen = !diagOpen },
     ) {
         BrickDiagnosisLogic.classes.forEach { bc ->
             val selected = diagClassId == bc.id
             OutlinedButton(
-                onClick = { sfx.tap(); diagClassId = bc.id },
+                onClick = { diagClassId = bc.id },
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
-                    bc.symptom,
-                    fontSize = 12.sp,
-                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                    bc.symptom, style = MaterialTheme.typography.labelMedium,
                 )
             }
         }
         val diag = diagClassId?.let { BrickDiagnosisLogic.byId(it) }
         if (diag != null) {
             Text(
-                "Penyebab paling mungkin: ${diag.cause}",
-                fontSize = 12.sp,
+                "Penyebab paling mungkin: ${diag.cause}", style = MaterialTheme.typography.bodySmall,
             )
             Text(
-                "Jalan keluar yang terbukti: ${diag.provenExit}",
-                fontSize = 12.sp,
+                "Jalan keluar yang terbukti: ${diag.provenExit}", style = MaterialTheme.typography.bodySmall,
             )
             Text(
-                "Kelas bukti: ${diag.sourceClass}.",
-                fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                "Kelas bukti: ${diag.sourceClass}.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
                 diag.appNote,
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.bodySmall,
                 color = if (diag.appTarget == BrickDiagnosisLogic.AppTarget.NONE) StatusWarn else Color.Unspecified,
             )
             when (diag.appTarget) {
                 BrickDiagnosisLogic.AppTarget.FASTBOOT_WIZARD -> {
                     Button(
-                        onClick = { sfx.tap(); onOpenFlasher() },
+                        onClick = { onOpenFlasher() },
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text("Open Flasher") }
                 }
                 BrickDiagnosisLogic.AppTarget.BROM_TEST -> {
                     OutlinedButton(
-                        onClick = { sfx.tap(); diagOpen = false },
+                        onClick = { diagOpen = false },
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text("Go to Read-Only Test") }
                 }
                 BrickDiagnosisLogic.AppTarget.BROM_GUIDE -> {
                     OutlinedButton(
-                        onClick = { sfx.tap(); guideOpen = true; diagOpen = false },
+                        onClick = { guideOpen = true; diagOpen = false },
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text("Open How to Enter BROM") }
                 }
@@ -6780,30 +7917,25 @@ private fun BromScreen(
     ExpandableSection(
         title = "P661N Firmware Versions",
         expanded = fwInfoOpen,
-        onToggle = { sfx.tap(); fwInfoOpen = !fwInfoOpen },
+        onToggle = { fwInfoOpen = !fwInfoOpen },
     ) {
         Text(
-            "Rantai OTA resmi P661N-GL (dicek 27 Nov 2026):",
-            fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            "Rantai OTA resmi P661N-GL (dicek 27 Nov 2026):", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         FirmwareInfoLogic.chain.forEach { step ->
             Text(
-                "${step.from} → ${step.to}  •  ${step.sizeLabel}",
-                fontSize = 12.sp, fontFamily = FontFamily.Monospace,
+                "${step.from} → ${step.to}  •  ${step.sizeLabel}", style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace,
             )
         }
         Text(
-            "Fingerprint build V660:",
-            fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            "Fingerprint build V660:", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
-            FirmwareInfoLogic.FINGERPRINT,
-            fontSize = 11.sp, fontFamily = FontFamily.Monospace,
+            FirmwareInfoLogic.FINGERPRINT, style = MaterialTheme.typography.labelSmall, fontFamily = FontFamily.Monospace,
         )
-        Text(FirmwareInfoLogic.NOTE, fontSize = 12.sp)
+        Text(FirmwareInfoLogic.NOTE, style = MaterialTheme.typography.bodySmall)
         Text(
-            FirmwareInfoLogic.KERNEL_NOTE,
-            fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            FirmwareInfoLogic.KERNEL_NOTE, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 
@@ -6859,7 +7991,6 @@ private fun BromScreen(
             confirmButton = {
                 Button(onClick = {
                     confirmDa = false
-                    sfx.tap()
                     val brom = client ?: return@Button
                     val bytes = daBytes ?: return@Button
                     busy = true
@@ -7131,7 +8262,6 @@ private fun BromScreen(
                 Button(
                     onClick = {
                         confirmT2 = false
-                        sfx.tap()
                         val brom = client ?: return@Button
                         val payload = payloadBytes ?: return@Button
                         busy = true

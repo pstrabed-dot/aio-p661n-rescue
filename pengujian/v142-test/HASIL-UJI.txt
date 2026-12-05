@@ -1,0 +1,39 @@
+HASIL UJI v142-test — integrasi switch READY (v1.4.1)
+======================================================
+Suite penuh: run-suite-v142.sh — 1445 PASS / 0 FAIL (30 harness;
+aritmetika: baseline v1.4.0 1402 + harness baru v142 43).
+
+v142-test: 43 PASS / 0 FAIL
+- 29 asersi logika murni dari draft aup-switch-draft apa adanya:
+  payload P1/P2/P3 byte-persis dua jalur (hex .rdata AUP vs dword
+  LE tabel bedah), token FASTBOOT/DISCONNECT/banner READY, urutan
+  8 langkah (FASTBOOT,P1,P2,P3,R13,P1-ulang,R13,DISCONNECT),
+  total tulisan 70 byte, ReadyScanner (utuh/terpotong/noise/ganda/
+  negatif).
+- 14 asersi SRC pengikat integrasi PreloaderBurst.kt produksi:
+  tryAupSwitch ada; ReadyScanner sebelum sequence; gerbang
+  "if (!scanner.found) return null" sebelum sequence (payload
+  tidak pernah ditembak buta); konstanta READY_WINDOW_MS /
+  READ_CHUNK_TIMEOUT_MS dipakai; Write wajib utuh; sukses dipetakan
+  ke Result.DeviceGone(aupWrites); tepat satu titik panggil;
+  penanda aupAttempted (maksimal satu percobaan per burst);
+  fallback burst lama tetap ada sesudah titik panggil; tidak ada
+  kata "AUP" di baris log; frasa terlarang nol di dua file
+  integrasi; pin versi 1.4.1/122.
+
+ASERSI YANG DIBALIK / DIPERBARUI BERSAMA BUNDEL v1.4.1:
+1. Tema bawaan (perintah user 2 Des 2026): AppNavLogic.
+   themeModeFromStored fallback GELAP -> SISTEM. Asersi default
+   di v130/v131/v132/v133/v134-test DIBALIK dengan sengaja:
+   stored null -> SISTEM, stored tidak dikenal ("ungu") ->
+   SISTEM (10 asersi; label cek diperbarui menyebut v1.4.1 +
+   alasan pembalikan). Asersi pilihan eksplisit (stored
+   'gelap'/'terang'/'sistem', isDark) TIDAK berubah.
+2. Pin versi gradle di 12 harness lama (v125 R6, v130, v131,
+   v132, v133, v134, v135, v136 J, v137 J, v139 J, v1310 J,
+   v140 J): pola contains() 121/"1.4.0" -> 122/"1.4.1" — persis
+   preseden pengungkapan pin v1.4.0; label cek/komentar historis
+   sebagian tetap menyebut angka lama; nol asersi perilaku
+   berubah selain tema di butir 1.
+
+ADDENDUM v1.4.7 (3 Des 2026): pin versi digeser 127/"1.4.6" -> 128/"1.4.7" (transisi versi standar). Pin lain tidak berubah; tetap lulus penuh.

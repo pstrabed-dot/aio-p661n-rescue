@@ -1,0 +1,103 @@
+HASIL UJI v140-test (rilis v1.4.0 BERSIH, 2 Des 2026)
+=====================================================
+Harness baru: 42 PASS / 0 FAIL (standalone + di suite penuh).
+Suite PENUH pohon final (run-suite-v140.sh): 1390 PASS / 0 FAIL
+(29 harness; aritmetika: baseline v1.3.10 1348 PASS di 28 harness
++ v140 baru 42; nol hitungan harness lama yang berubah — yang
+berubah di harness lama hanya pin versi, lihat di bawah).
+
+Rincian per harness (PASS):
+brom 57, forcefastboot 19, lockbl 38, scatter 49, upfw 25,
+v027 59, v028 58, v030 16, v100 86, v101 47, v110 60, v111 32,
+v120 32, v121 48, v122 45, v123 29, v124 53, v125 25, v130 57,
+v131 27, v132 39, v133 55, v134 64, v135 62, v136 101, v137 65,
+v139 53, v1310 47, v140 42. Total 1390.
+Catatan format: v100/v101/v110/v111 mencetak ringkasan gaya lama
+"== <nama>: N PASS, 0 FAIL ==" (bukan frasa "SEMUA UJI LULUS"),
+jadi kolom lulus-penuh runner terbaca 0 untuk keempatnya —
+hitungan FAIL-nya 0 dan cocok dengan baseline rilis sebelumnya;
+bukan kegagalan.
+
+Pengungkapan perubahan pin harness:
+- Pin versi 1.3.10/120 -> 1.4.0/121 di SEBELAS harness lama:
+  v125 R6, v130, v131, v132, v133, v134, v135, v136 J, v137 J,
+  v139 J, v1310 J (pola transisi rilis standar; HANYA pola pin
+  gradle 'versionCode = ...' dan 'versionName = "..."' yang
+  diubah angkanya — label cek & komentar header sebagian tetap
+  menyebut angka lama sebagai label historis, nol asersi
+  perilaku berubah, nol hitungan berubah). Marker source
+  "v1.3.10: probe diskriminator tahap DA1" di v1310-test TIDAK
+  diubah (itu marker di MainActivity yang memang tidak berubah).
+- Harness v138 tetap PENSIUN dari runner (sama seperti
+  run-suite-v1310.sh).
+
+Catatan proses (jujur):
+- Kompilasi pertama v140-test GAGAL: TestMain menyimpan
+  `val A = ForceFastbootLogic.BurstAction` — enum class tidak
+  punya companion object sehingga tidak bisa dipakai sebagai
+  ekspresi nilai. Diperbaiki: semua perbandingan memakai
+  referensi penuh ForceFastbootLogic.BurstAction.<entry>.
+  Cacat harness, bukan produksi; sesudah perbaikan 42/42.
+- Tidak ada asersi harness lama yang dibalik/dilemahkan di
+  rilis ini; tidak ada harness lama yang mengikat internal
+  ForceScreen/PreloaderBurst, jadi upgrade Force Fastboot tidak
+  menyentuh asersi lama mana pun.
+
+================================================================
+DELTA F6 — PERSIST PARTITION GUARD (2 Des 2026, sesudah rilis inti)
+================================================================
+Perintah: tambahkan F6 ke bundel v1.4.0 yang sama, rebuild +
+reverifikasi penuh. Runner aktif menjadi run-suite-v141.sh
+(salinan v140; FILESET v140-test ditambah ScatterLogic.kt +
+GroupMethodLogic.kt — FolderEntry tinggal di GroupMethodLogic).
+
+Produksi:
+- ScatterLogic.kt: SCATTER_OPTIONAL_OFF = {tkv, tranfs, persist};
+  konstanta baru SCATTER_PERSIST_REASON; buildScatterPlan menerima
+  includePersist (parameter terakhir, bawaan false — ditempatkan
+  di akhir + bernama supaya pemanggil posisional lama tidak
+  bergeser; semantik sama dengan pola tkv/tranfs); sakelar &
+  alasan dipilih per base; perilaku tkv/tranfs tidak berubah.
+- MainActivity.kt: state scIncludePersist (bawaan false),
+  diteruskan sebagai includePersist = scIncludePersist; centang
+  "Sertakan persist (bawaan OFF — ...)" pola centang tkv persis
+  (tampil hanya bila persistPresent; nonaktif saat busy /
+  scAwaitingSuper).
+- Jalur lain diperiksa TANPA ubah kode: Cara Grup (daftar tetap
+  GroupMethodLogic) & Upgrade Firmware (daftar langkah tetap
+  wizard) TIDAK memuat persist — persist tidak bisa tertulis
+  lewat keduanya. Guard hanya perlu di jalur Scatter.
+
+Harness: seksi G baru 12 cek (keanggotaan set + teks alasan;
+fixture 3 entri terbaca; (a) persist mati -> OPTIONAL_OFF +
+alasan komposit persis + tanpa langkah; (b) persist menyala ->
+langkah persist + hilang dari skipped; (c) tkv mati tetap
+OPTIONAL_OFF beralasan verified-boot, tranfs menyala tetap jadi
+langkah; (d) ikatan source MainActivity includePersist + teks
+centang). v140-test: 54 PASS / 0 FAIL (42 inti + 12 G).
+
+Suite penuh (run-suite-v141.sh): 1402 PASS / 0 FAIL, 29 harness
+(aritmetika: 1348 baseline v1.3.10 + 54 v140; nol hitungan
+harness lama berubah; scatter-test tetap 49 — fixture-nya tidak
+memuat persist). Catatan format: v100/v101/v110/v111 memakai
+format vonis "== <nama>: N PASS, 0 FAIL ==" (bukan frasa
+"SEMUA UJI LULUS") sehingga kolom lulus-penuh runner menampilkan
+0 untuk keempatnya — isi run.log masing-masing terverifikasi
+manual 86/47/60/32 PASS, 0 FAIL (grep FAIL = 0 di semua log).
+
+Rebuild: Gradle assembleRelease --offline --no-daemon BUILD
+SUCCESSFUL (7m 10s). APK final: 1.832.869 byte, sha256
+f4c0c0b8705ba749bc47571e03c4f06f9339ee2e5da068686b74b8e288cea3ae;
+aapt 1.4.0/121; apksigner pin 108c3f3f...af4; debuggable tidak
+ada; frasa terlarang di dex = 0 semua; penanda F6 di dex:
+"data kalibrasi unik perangkat" x2, "Sertakan persist" x1
+(teks lewati persist adalah templat "$base dilewati..." —
+bukan literal utuh; komposisinya terbukti di G(a)); cmp tiga
+salinan (build = goal files/ = your_files/) identik.
+
+STATUS JUJUR: F6 terbukti OFFLINE (logika murni + ikatan source
++ biner). Bukti perangkat menunggu uji user: paket scatter yang
+memuat persist -> persist tampil dilewati (bawaan mati) di
+rencana; menyalakan centangnya memasukkannya ke rencana.
+
+ADDENDUM v1.4.7 (3 Des 2026): pin versi digeser 127/"1.4.6" -> 128/"1.4.7" (transisi versi standar). Pin lain tidak berubah; tetap lulus penuh.

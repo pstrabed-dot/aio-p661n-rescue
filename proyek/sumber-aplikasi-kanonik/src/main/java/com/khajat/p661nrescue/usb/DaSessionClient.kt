@@ -740,6 +740,108 @@ class DaSessionClient(
         return true
     }
 
+    // ---------- v1.4.2: probe read-only baru ----------
+
+    private fun cmdForCode(code: Long): DaSessionLogic.Cmd? =
+        DaSessionLogic.Cmd.values().firstOrNull { it.code == code }
+
+    /**
+     * v1.4.2 (item 1): CATA tahap DA1 sebagai perintah MAYOR
+     * 0x00040009 — BUKAN sub-perintah DEVICE_CTRL. Audit penutup
+     * STATUS.md: CATA terdaftar di tabel perintah statis DA1
+     * sebagai command word penuh; handler @0x002026B4 membaca
+     * SATU nilai selektor tetap 4 byte (0 = default DA
+     * 0x0E8D2001), menulis status, lalu memicu baca tabel
+     * partisi sisi storage. Framing mengikuti pola mayor yang
+     * sudah terbukti di klien ini (perintah -> status, param ->
+     * status, data -> status, pola UPLOAD/devctrl). Mengembalikan
+     * nilai kategori (0x64 = GPT) atau null; status mentah
+     * terakhir tetap tersampel di [lastSendStatus].
+     */
+    fun readPartitionTblCataMajor(): Long? {
+        if (!sendData(listOf(DaSessionLogic.le32(ProbeV142Logic.CATA_MAJOR_CODE)))) {
+            log("Sesi DA: CATA mayor 0x00040009 dijawab status ${statusText(lastSendStatus)}.")
+            return null
+        }
+        if (!sendData(listOf(DaSessionLogic.le32(ProbeV142Logic.CATA_SELECTOR_DEFAULT)))) {
+            log("Sesi DA: CATA mayor — selektor dijawab status ${statusText(lastSendStatus)}.")
+            return null
+        }
+        val data = readPacket() ?: run {
+            log("Sesi DA: CATA mayor — data kategori tidak terbaca.")
+            return null
+        }
+        val status = readStatusPacket()
+        lastSendStatus = status
+        if (status != 0L) {
+            log("Sesi DA: CATA mayor status akhir ${statusText(status)}.")
+            return null
+        }
+        if (data.size < 4) return null
+        val value = DaSessionLogic.u32le(data, 0)
+        log("Sesi DA: CATA mayor (perintah penuh 0x00040009) = 0x%02X.".format(value))
+        return value
+    }
+
+    /**
+     * v1.4.2 (item 2): probe devinfo DA1 — devctrl GET berurutan
+     * dari ProbeV142Logic.DA1_DEVINFO_STEPS, toleran per item:
+     * kegagalan satu item dicatat statusnya dan probe LANJUT.
+     * Tanpa perintah SET apa pun.
+     */
+    fun runDa1DevinfoProbe(): List<Pair<String, Boolean>> {
+        val results = mutableListOf<Pair<String, Boolean>>()
+        for (step in ProbeV142Logic.DA1_DEVINFO_STEPS) {
+            val cmd = cmdForCode(step.code)
+            if (cmd == null) {
+                log("Probe devinfo DA1: ${step.label} tidak ada di allowlist — dilewati.")
+                results += step.label to false
+                continue
+            }
+            val data = devctrlGet(cmd)
+            if (data == null) {
+                log("Probe devinfo DA1: ${step.label} gagal/ditolak (status terakhir ${statusText(lastSendStatus)}) — lanjut item berikutnya.")
+                results += step.label to false
+            } else {
+                val preview = data.take(32).joinToString(" ") { "%02X".format(it) }
+                log("Probe devinfo DA1: ${step.label} terbaca ${data.size} byte: $preview")
+                results += step.label to true
+            }
+        }
+        log("Sesi DA: ${ProbeV142Logic.devinfoSummary(results)}")
+        return results
+    }
+
+    /**
+     * v1.4.2 (item 3): set baca reinit tahap DA2 ala mtkclient
+     * reinit (xflash_lib.py:1002-1024) — murni devctrl GET,
+     * toleran per item, dijalankan handler 3b sesudah BOOT_TO
+     * sebelum bacaan partisi. TANPA otentikasi SLA baru dan
+     * TANPA probe sinkron (keduanya sudah divonis STATUS.md).
+     */
+    fun runDa2ReinitReads(): List<Pair<String, Boolean>> {
+        val results = mutableListOf<Pair<String, Boolean>>()
+        for (step in ProbeV142Logic.DA2_REINIT_STEPS) {
+            val cmd = cmdForCode(step.code)
+            if (cmd == null) {
+                results += step.label to false
+                continue
+            }
+            val data = devctrlGet(cmd)
+            if (data == null) {
+                log("Reinit DA2: ${step.label} gagal/ditolak (status terakhir ${statusText(lastSendStatus)}) — ditoleransi, lanjut.")
+                results += step.label to false
+            } else {
+                val preview = data.take(32).joinToString(" ") { "%02X".format(it) }
+                log("Reinit DA2: ${step.label} terbaca ${data.size} byte: $preview")
+                results += step.label to true
+            }
+        }
+        val ok = results.count { it.second }
+        log("Sesi DA2: reinit read set selesai — $ok/${results.size} item terbaca.")
+        return results
+    }
+
     /** Kategori tabel partisi: 0x64 = GPT, 0x65 = PMT. */
     fun readPartitionTblCata(): Long? {
         val data = devctrlGet(DaSessionLogic.Cmd.GET_PARTITION_TBL_CATA) ?: return null

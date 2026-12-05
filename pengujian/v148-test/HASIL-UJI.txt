@@ -1,0 +1,16 @@
+HASIL UJI v148-test — AIO v1.4.7 (3 Des 2026)
+Runner: run-suite-v149.sh (suite penuh pohon final)
+Hasil: 10 PASS / 0 FAIL — SEMUA UJI LULUS
+
+K1-K3 (bug tumpang-tindih LOG/konten, screenshot user 03:26):
+daerah gulir AioApp dibatasi .padding(bottom = 126.dp) sebelum
+verticalScroll (pill LOG terlipat 48 + strip nav 78); padding
+bawah lama 158 dp di dalam guliran hilang; margin mentok 24 dp.
+S1-S3 (full Material 3 — tokenisasi bentuk): Theme AppShapes
+.large = RoundedCornerShape(20.dp); literal 20 dp di
+MainActivity nol; 10 situs Card merujuk MaterialTheme.shapes
+.large.
+B1-B4 (badge Experimental pindah baris judul, perintah 03:29):
+urutan segmen Tools judul < badge < tagline; penanda komentar
+v1.4.7 ada; tagline BROM satu string utuh di AppNavLogic; teks
+badge tetap "Experimental".

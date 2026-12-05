@@ -1,0 +1,23 @@
+HASIL UJI v149-test (v1.4.8) — dijalankan pada pohon final v1.4.8
+Runner: run-suite-v150.sh (suite penuh) + lari ulang terarah v134/v149 sesudah koreksi pin.
+
+TOTAL: 27 PASS / 0 FAIL — SEMUA UJI LULUS
+
+Kelompok:
+- D1–D5: pembatas tegas UBL <-> Lock BL (divider M3 outlineVariant, Spacer MD dua sisi,
+  blok Lock BL dalam Card surfaceContainerHigh, Execute tetap di dalam wadah).
+- B1–B7: aturan putar banner (bannerVideoCompleted; bannerVideoStarted pergi;
+  BANNER_VIDEO_MAX_INTERRUPTIONS = 2; tiga jalur BannerVideo onCompleted/onFailed/
+  onInterrupted; terputus hanya bila started && !completed && !failed).
+- M1–M5: motion M3 (easing emphasized cubic-bezier(0.2,0,0,1); destinasi 250/150;
+  ExpandableSection 250/200; crossfade banner 500 tetap; durasi panel log 220 terkunci).
+- G1–G3: logo origami (foreground xxxhdpi 432x432 sudut putih, burung gelap di tengah,
+  legacy 192x192).
+- L1–L2: label launcher "AIO"; nama in-app "AIO P661N Rescue" utuh.
+- T1–T5: kesesuaian M3 (nol literal fontSize/fontWeight di MainActivity; literal
+  RoundedCornerShape tersisa 1 = nav terkunci 18 dp; StatusChip CircleShape;
+  peran typography >= 150 situs).
+
+Koreksi pin milik ronde ini (dicatat jujur): D4 & M1 pada lari pertama FAIL karena
+ketelitian pin sendiri (kata di komentar & kata di komentar historis) — pin diperbaiki
+ke bentuk yang memin pemakaian kode; lari ulang 27/27. Bukan kegagalan kode produksi.

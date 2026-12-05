@@ -1,0 +1,10 @@
+HASIL UJI v1.4.2 (harness v143-test, 2 Des 2026)
+- v143-test BARU: 41/41 (A CATA mayor + tabel vonis 8, B devinfo/reinit opcode+allowlist 8, C pemindai offline atas MT6833_2.bin nyata 9, D READ32 whitelist 4, E ikatan source 10, J versi 2).
+- Suite PENUH runner run-suite-v143.sh: 1486 PASS / 0 FAIL (31 harness di runner; aritmetika: baseline v1.4.1 1445 + v143 41; v1310 tetap 47).
+- Pengungkapan perubahan asersi lama:
+  (1) Pin versi 1.4.1/122 -> 1.4.2/123 di 13 harness (pola transisi rilis standar; hanya pola contains gradle).
+  (2) v1310-test D "client tanpa fungsi probe baru" DIPERSENMPIT subjeknya -> "probe v1.3.10 tanpa fungsi client khusus da1Probe": bundel v1.4.2 memang menambah fungsi probe client baru untuk probe-probe barunya; klaim komposisi v1.3.10 tetap dipin pada subjeknya. Ditandai di tempat.
+  (3) v1310-test E (tepat 3 penyampelan lastSendStatus di wilayah probe v1) lulus TANPA diubah sesudah tombol probe v2/devinfo DIPINDAH ke sesudah blok tampil PGPT (di luar wilayah yang dipindai harness v1310).
+- Catatan runner: v100/v101/v110/v111 memakai format total lama ("== N PASS, 0 FAIL ==") sehingga kolom TOTAL runner kosong, tetapi run.log-nya hijau penuh (86/47/60/32) dan terhitung di total di atas. v138-test tetap pensiun (tidak di runner).
+
+ADDENDUM v1.4.7 (3 Des 2026): pin versi digeser 127/"1.4.6" -> 128/"1.4.7" (transisi versi standar). Pin lain tidak berubah; tetap lulus penuh.

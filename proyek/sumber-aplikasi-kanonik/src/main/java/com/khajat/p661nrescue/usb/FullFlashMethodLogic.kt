@@ -9,6 +9,15 @@ package com.khajat.p661nrescue.usb
  * metodenya: urutan kartu, label rekomendasi, dan metode bawaan.
  * Mesin tiap metode TIDAK berubah (ScatterLogic, GroupMethodLogic,
  * UpFwLogic) — yang disatukan hanya pintunya.
+ *
+ * v1.4.13 (keputusan user 3 Des 2026 17:10, "Opsi A" hasil riset
+ * grup): label tampil dua metode diganti nama sesuai isi
+ * sebenarnya — GROUP tampil sebagai "Lock BL Prep" (vbmeta stok,
+ * jalur persiapan Lock BL) dan UPGRADE tampil sebagai
+ * "Vbmeta Off" (vbmeta disable-verity). "Cara Grup" BUKAN istilah
+ * grup (temuan riset: grup punya 4 keluarga resep berbeda) dan
+ * kata "Upgrade" melayang maknanya di grup. Mesin, urutan, dan
+ * gerbang TIDAK berubah — hanya label + satu baris pembeda.
  */
 enum class FullFlashMethod { SCATTER, GROUP, UPGRADE }
 
@@ -31,14 +40,14 @@ object FullFlashMethods {
         ),
         FullFlashMethodInfo(
             FullFlashMethod.GROUP,
-            "Full Flash (Group)",
-            "Resep grup: 7 partisi inti + odm/odm_dlkm ke slot A+B, super, vbmeta stok",
+            "Lock BL Prep",
+            "Resep grup: 7 partisi inti + odm/odm_dlkm ke slot A+B, super, vbmeta STOK — persiapan Lock BL",
             recommended = false,
         ),
         FullFlashMethodInfo(
             FullFlashMethod.UPGRADE,
-            "Upgrade Firmware",
-            "Upgrade firmware: vbmeta disable-verity, flash firmware + super, format data opsional",
+            "Vbmeta Off",
+            "vbmeta disable-verity dulu, lalu flash firmware + super, format data opsional",
             recommended = false,
         ),
     )

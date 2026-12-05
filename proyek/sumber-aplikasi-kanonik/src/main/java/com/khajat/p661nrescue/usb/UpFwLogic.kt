@@ -253,6 +253,73 @@ fun parseSparse(openStream: () -> InputStream?): SparseInfo? {
     }
 }
 
+/**
+ * v1.4.13: baca [maxBytes] pertama HASIL EKSPANSI image sparse
+ * (untuk pemeriksaan magic isi dua lapis di ImageMagicLogic).
+ * Berjalan di atas tabel chunk parseSparse — RAW dibaca dari
+ * offset file-nya, FILL diulang dari nilai pengisinya,
+ * DONT_CARE dianggap nol. Mengembalikan null bila stream bukan
+ * sparse yang sah / gagal dibaca; byte yang terkumpul kurang
+ * dari maxBytes dikembalikan apa adanya.
+ */
+fun readSparseExpandedHead(openStream: () -> InputStream?, maxBytes: Int): ByteArray? {
+    val info = parseSparse(openStream) ?: return null
+    val out = java.io.ByteArrayOutputStream()
+    for (chunk in info.chunks) {
+        if (out.size() >= maxBytes) break
+        val chunkBytes = chunk.blocks * info.blkSz
+        val take = minOf(chunkBytes, (maxBytes - out.size()).toLong())
+        if (take <= 0) continue
+        when (chunk.type) {
+            SparseFormat.CHUNK_RAW -> {
+                // Stream SEGAR per chunk RAW: dataOffset bersifat
+                // absolut dari awal file.
+                val input = openStream() ?: return out.toByteArray()
+                input.use {
+                    var toSkip = chunk.dataOffset
+                    while (toSkip > 0) {
+                        val skipped = it.skip(toSkip)
+                        if (skipped <= 0) break
+                        toSkip -= skipped
+                    }
+                    var remaining = take
+                    val buf = ByteArray(8192)
+                    while (remaining > 0) {
+                        val n = it.read(buf, 0, minOf(buf.size.toLong(), remaining).toInt())
+                        if (n < 0) break
+                        out.write(buf, 0, n)
+                        remaining -= n
+                    }
+                }
+            }
+                SparseFormat.CHUNK_FILL -> {
+                    val fv = chunk.fillValue
+                    val fill = byteArrayOf(
+                        (fv and 0xFF).toByte(), ((fv shr 8) and 0xFF).toByte(),
+                        ((fv shr 16) and 0xFF).toByte(), ((fv shr 24) and 0xFF).toByte(),
+                    )
+                    var remaining = take
+                    while (remaining > 0) {
+                        val n = minOf(4, remaining.toInt())
+                        out.write(fill, 0, n)
+                        remaining -= n
+                    }
+                }
+            else -> {
+                // DONT_CARE / CRC32: nol.
+                var remaining = take
+                val zeros = ByteArray(8192)
+                while (remaining > 0) {
+                    val n = minOf(zeros.size.toLong(), remaining).toInt()
+                    out.write(zeros, 0, n)
+                    remaining -= n
+                }
+            }
+        }
+    }
+    return out.toByteArray()
+}
+
 // ---------------------------------------------------------------------------
 // Resparse: memotong image sparse menjadi potongan sparse yang sah,
 // masing-masing <= maxDownloadSize, untuk dikirim download+flash berulang.

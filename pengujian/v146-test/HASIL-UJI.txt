@@ -1,0 +1,33 @@
+HASIL UJI v146-test — v1.4.5 (2 Des 2026)
+==========================================
+Harness baru v146-test (37 cek, SEMUA LULUS pada run final
+suite-v147 + rerun perbaikan pin G1/D1) bersama suite penuh:
+TOTAL GABUNGAN 1627 PASS / 0 FAIL (baseline v1.4.4: 1589;
+delta +38 = 37 cek v146-test baru + 1 cek G6 baru di v145-test).
+
+Isi harness:
+- A: Beranda — SectionCard varian bare (Tools tanpa wadah),
+  kartu alat tanpa BorderStroke, tonal surfaceContainerHigh,
+  pasangan token latar->kartu KEDUA tema terpin dari Theme.kt
+  (gelap 131313->282828; terang F7F7F7->E4E4E4).
+- B: Force Fastboot restorasi era v1.4.2 — tanpa stepper/chip,
+  kartu Low x2, sessionSummary teks, warna token dua tema,
+  hardcode pucat tidak kembali, Lanjut Flash tetap.
+- C: ExpandableSection Container tanpa outline (DIBALIK —
+  kunci Device Info/History dicabut user 19:53), panel log
+  tetap Highest + 3dp (dikunci), Built by tetap.
+- D: Sfx perbaikan senyap — stream MEDIA, load-guard
+  (OnLoadCompleteListener + pending + coreLoaded), volume
+  penuh, aset pop/boing.
+- E: BannerIntro — durasi 12160 ms, teks pemetaan AIO, titik
+  suara timeline (pop/boing/tap/success), gerbang coreLoaded,
+  crossfade 500 ms, adegan wajah lengkap, chip sesudah lapisan.
+- F: latar adaptive icon #000000.
+- J: versionCode 126 / versionName 1.4.5.
+
+ASERSI SENGAJA DIBALIK di bundel ini (pengungkapan penuh di
+STATUS seksi RILIS v1.4.5): v145 K1/K2/K3/M1/G1/G2, v144 E6,
+v140 F, v146 A2/C1; penanda ekstraksi usang diperbaiki di
+v132/v133/v134/v145 (bukan perubahan makna uji).
+
+--- v1.4.6 (2 Des 2026): harness ini PENSIUN dari runner (run-suite-v148.sh). Subjeknya = pin restorasi v1.4.5 (SectionCard bare, tanpa stepper Force, BannerIntro prosedural Canvas, tap-fix) yang DICABUT user 20:32-20:37 — basis UI v1.4.6 adalah pohon v1.4.3 harfiah + video original. Pin yang masih sah (logo latar hitam, versi) dipindah ke v147-test. File disimpan sebagai arsip, tidak dijalankan lagi.

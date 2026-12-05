@@ -80,6 +80,7 @@ class BromClient(
         private const val CMD_GET_ME_ID: Byte = 0xE1.toByte()
         private const val CMD_GET_SOC_ID: Byte = 0xE7.toByte()
         private const val CMD_GET_HW_CODE: Byte = 0xFD.toByte()
+        private const val CMD_READ32: Byte = 0xD1.toByte()
         private const val CMD_BROM_REGISTER_ACCESS: Byte = 0xDA.toByte()
 
         /** Alamat muat DA yang dipakai mtkclient untuk keluarga MT6833 (SRAM). */
@@ -550,6 +551,41 @@ class BromClient(
         val result = BromReadOnlyLogic.parseTargetConfigResponse(data) ?: return null
         log("GET_TARGET_CONFIG mentah: ${result.rawHex} (config=0x%08X, status=0x%04X)".format(result.config.raw, result.status))
         return result
+    }
+
+    /**
+     * v1.4.2 (item 5): probe READ32 (0xD1) whitelist — SATU alamat
+     * bersumber persis untuk MT6833 (hwcode 0x989): watchdog
+     * 0x10007000 (mtkclient brom_config.py:1667). Protokol persis
+     * mtk_preloader.py read(): perintah digemakan, alamat + jumlah
+     * dword digemakan (u32 BE), status u16 BE harus <= 0xFF, data
+     * dword BE, status ekor u16 BE harus <= 0xFF. Penolakan di
+     * luar whitelist adalah TEMUAN yang dicatat, bukan kegagalan
+     * tes. Alamat lain TIDAK dicoba — tidak ditebak.
+     */
+    fun read32WatchdogProbe(): Int? {
+        val addr = ProbeV142Logic.WATCHDOG_ADDR_MT6833.toInt()
+        if (!sendCmd(CMD_READ32)) {
+            log("READ32 probe: perintah 0xD1 tidak digemakan — probe berhenti (temuan, bukan kegagalan tes).")
+            return null
+        }
+        if (!writeEcho32(addr)) { log("READ32 probe: gema alamat watchdog tidak cocok."); return null }
+        if (!writeEcho32(1)) { log("READ32 probe: gema jumlah dword tidak cocok."); return null }
+        val status = readWordBE()
+        if (!ProbeV142Logic.read32StatusOk(status)) {
+            log("READ32 probe: status 0x%04X untuk watchdog 0x%08X — di luar whitelist / ditolak BROM (temuan).".format(status, addr))
+            return null
+        }
+        val raw = read(4) ?: run { log("READ32 probe: data watchdog tidak terbaca."); return null }
+        val value = ((raw[0].toInt() and 0xFF) shl 24) or ((raw[1].toInt() and 0xFF) shl 16) or
+            ((raw[2].toInt() and 0xFF) shl 8) or (raw[3].toInt() and 0xFF)
+        val status2 = readWordBE()
+        if (!ProbeV142Logic.read32StatusOk(status2)) {
+            log("READ32 probe: status ekor 0x%04X — bacaan watchdog tidak dipercaya.".format(status2))
+            return null
+        }
+        log("READ32 probe: watchdog @0x%08X = 0x%08X.".format(addr, value))
+        return value
     }
 
     /** SOC ID perangkat (0xE7, read-only). Null bila perintah gagal di kabel. */

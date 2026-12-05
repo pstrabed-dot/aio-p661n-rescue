@@ -1,0 +1,42 @@
+HASIL UJI v1411-test (rilis v1.4.11 — Force Fastboot Fokus Tengah)
+====================================================================
+Harness baru: 18 PASS / 0 FAIL.
+Suite PENUH (run-suite-v1411.sh, 39 harness): 1728 PASS / 0 FAIL
+(baseline v1.4.10 1710 + 18 cek baru v1411; semua harness lama hijau
+di pohon final, termasuk v100 86 / v101 47 / v110 60 / v111 32 yang
+format ringkasannya lama — run.log masing-masing "0 FAIL").
+
+Isi pin v1411-test (seksi G):
+- G1 versi 1.4.11/132.
+- G2–G5 BACKUP syarat mutlak user: folder snapshot
+  src-backup-20261203-v1411-pre-fokustengah ada, CATATAN-BACKUP.md
+  ada & menyebut sha256 APK v1.4.10 (d1b3b264…2ded0), snapshot
+  memuat MainActivity desain LAMA (tanpa penanda Fokus Tengah).
+- G6–G9 layout Fokus Tengah terpin di segmen Force: ring status
+  76 dp + BorderStroke(3.dp, statusColorAnim) + denyut ring
+  (forceRingPulse/forceStatusColor, tween 250/450 Anim.Ease);
+  horizontalAlignment CenterHorizontally tepat 3 wadah
+  (stepper, kartu status, kartu Device Response).
+- G10–G14 tipografi & teks utuh: string harfiah v1.4.9/v1.4.3
+  (statusTitle Bold 18, statusDetail 13, Start/Stop 16 SemiBold,
+  Lanjut Flash 15 SemiBold, teks petunjuk Standby) utuh;
+  literal fontSize/fontWeight seluruh MainActivity tetap 8/5
+  (NOL literal baru oleh ronde ini).
+- G15 SEMUA file usb/ identik byte-per-byte dengan snapshot
+  (mekanisme Force/BROM/DA nol berubah).
+- G16–G17 MainActivity sebelum & sesudah segmen Force identik
+  byte-per-byte dengan snapshot (TopAppBar, Flasher, BROM, panel
+  LOG, Home, About nol berubah).
+- G18 penanda mekanisme Force utuh (stepper sesi, Lanjut Flash).
+
+ASERSI LAMA YANG DIUBAH di ronde ini (diungkapkan):
+- Pin versi 1.4.10/versionCode 131 → 1.4.11/132 di SEMUA harness
+  yang mem-pin versi (v125, v130–v137, v139, v140, v142–v145,
+  v147–v150, v1410) — pola transisi rilis yang sama seperti
+  rilis-rilis sebelumnya; tidak ada asersi perilaku yang diubah.
+- Label cek v142 "SRC versi aplikasi 1.4.10 / 130" diperbarui
+  tulisannya menjadi 1.4.11 / 132 (kondisinya sudah versi baru).
+- TIDAK ada harness yang mem-pin struktur UI Force lama yang
+  perlu dibalik: pin v144 E6 / v147 E2–E3 / v149 T1–T2 /
+  v150 F1–F13 semuanya tetap lulus TANPA diubah, karena layout
+  baru menjaga semua string & literal yang mereka pin.

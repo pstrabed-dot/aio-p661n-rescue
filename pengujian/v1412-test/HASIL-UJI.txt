@@ -1,0 +1,84 @@
+HASIL UJI v1.4.12 (3 Des 2026) — REVERT + BUNDEL 15:22 + SUARA 15:24–15:31
+=========================================================================
+Runner: hidden_files/run-suite-v1412.sh (39 harness)
+Suite PENUH pada pohon final: 1736 PASS / 0 FAIL.
+Aritmetika: baseline v1.4.10 = 1710; v1411-test (18 cek, Fokus
+Tengah) PENSIUN bersama desainnya; v1412-test baru = 26 cek;
+pin versi di semua harness aktif diperbarui 1.4.11/132 ->
+1.4.12/133 (pola transisi rilis standar). 1710 + 26 = 1736.
+Suite baseline revert MURNI (sebelum bundel tambahan, source =
+snapshot + bump versi saja) juga dijalankan lebih dulu:
+semua harness lulus; v1412-test versi awal 14 PASS / 2 FAIL —
+2 FAIL itu BUG HARNESS (jalur root src dihitung dari path
+ber-".." sehingga salah root), BUKAN bug aplikasi; diperbaiki
+di versi final harness ini (naik canonical sampai nama "src").
+
+PENGUNGKAPAN PERUBAHAN DI LUAR RESTORE + BUMP VERSI:
+1. MainActivity.kt: TEPAT +3 baris (terpin R6a/R6b/R6c) —
+   sfx.usbConnect() di cabang ATTACHED penerima USB umum,
+   sfx.usbDisconnect() di cabang DETACHED, sfx.usbConnect()
+   di handlePreloader Force Fastboot. Tanpa 3 baris itu file
+   identik byte-per-byte dengan snapshot backup.
+2. usb/Sfx.kt: pool SoundPool kedua (USAGE_ALARM) untuk bunyi
+   USB + usbConnect()/usbDisconnect() + debounce; pool media
+   success/error TIDAK berubah (terpin S6).
+3. Resource baru: res/raw/usb_connect.wav + usb_disconnect.wav
+   (byte-identik kandidat pilihan final user, terpin S1/S2).
+4. Harness v1411-test dipensiunkan dari runner (subjeknya —
+   desain Fokus Tengah — dicabut user di perangkat); berkasnya
+   tetap di disk sebagai arsip rilis v1.4.11.
+5. Pin versi 27 referensi di harness-harness aktif diganti
+   1.4.11/132 -> 1.4.12/133. TIDAK ada asersi perilaku /
+   struktural lain yang diubah atau dilemahkan.
+
+AUDIT BUG MANDIRI (scope 15:22 poin 1) — BERSIH, dengan bukti:
+- Nol TODO/FIXME di seluruh app/src (grep).
+- Semua pemakaian "!!" diperiksa satu per satu: yang di jalur
+  tulis DA (DaSessionClient storageInfo!! x2) terbukti dijaga
+  writeGateOrLog() yang menolak bila storageInfo null;
+  UpFwLogic head!! dijaga ensureHead(); sisanya di
+  MainActivity berada di cabang yang sudah dicek null-nya.
+- String.format: semua situs diperiksa — jumlah penentu cocok
+  dengan argumen (keluarga bug F2 v1.2.1 tidak kambuh).
+- Parse angka eksternal memakai OrNull (PreflightLogic,
+  SideloadDeviceLogic, History.read); pembagian persen di
+  SparseFlasher dijaga (serializedSize > 0).
+- TIDAK ditemukan bug baru. Tidak ada perbaikan bug yang
+  diklaim ronde ini — mengarang temuan dilarang perintah.
+
+OPTIMASI TERUKUR (scope 15:22 poin 2):
+- Kandidat kode mati diperiksa satu per satu dengan hitungan
+  referensi app + harness: SEMUA kandidat ternyata terpakai
+  (termasuk yang tampak mati: peekRx, readOnlyTestAllowed,
+  countAntiRollback dkk. direferensikan harness; sampledBytes
+  = properti data DaInspector). Fungsi protokol yang tak
+  terpakai di aplikasi (probeDaSync, digestSize, cmdFromCode,
+  readDaVersion) adalah permukaan protokol terdokumentasi di
+  STATUS dan sudah distrip R8 dari APK rilis — menghapusnya
+  dari source = 0 byte efek APK, jadi TIDAK dihapus.
+- Token Spacing LG/XL/XXL/SCREEN/SECTION/CARD_GAP tak terpakai
+  tapi bagian dari skala token desain v1.4.8 yang disengaja —
+  tidak dihapus (bukan kode mati, dan R8 menstrip-nya juga).
+- R8 + shrinkResources SUDAH aktif sejak lama; tidak ada
+  tuas ukuran lain yang terbukti aman. Satu-satunya delta
+  ukuran ronde ini = DUA file WAV suara (254.140 byte mentah;
+  angka APK final di catatan rilis STATUS.md).
+
+RAPI (scope 15:22 poin 3):
+- Tidak ada perapian paksa. Blok pool alarm di Sfx.kt ditulis
+  meniru persis pola pool media yang ada (listener sebelum
+  load, set muat/pending sendiri) supaya konsisten struktur —
+  itu satu-satunya penataan baru, dan ia bagian dari fitur.
+
+SUARA DETEKSI USB (scope 15:24–15:31):
+- Pilihan final user 15:30: kandidat 1 Windows 10 —
+  colok = usb-win10-colok.wav (148.264 B, 1,68 dtk, peak
+  0,347 / RMS 0,033 terukur), cabut = usb-win10-cabut.wav
+  (105.876 B, 1,20 dtk, peak 0,257 / RMS 0,031). Salinan di
+  res/raw sha256-identik dengan kandidat.
+- Stream ALARM (USAGE_ALARM), gain tetap USB_GAIN = 0,7f
+  (penajaman user 15:31 menggantikan "gain penuh 1.0" 15:26).
+  Volume sistem tidak disentuh (terpin S7). Debounce
+  1500 ms per jenis di Sfx (terpin S5) — penerima umum +
+  handlePreloader boleh sama-sama memanggil; satu attach
+  tetap satu bunyi. Suara tap tetap tidak ada (terpin S8).
