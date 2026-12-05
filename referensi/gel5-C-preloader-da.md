@@ -46,3 +46,6 @@ Sumber diperiksa 27 Nov 2026 ±20:04 WIB:
 ## Sisa kecil (pelengkap, tidak mengubah vonis)
 - Listing `archive.diablosat.cc/firmwares/amt-dumps/` belum sempat diperiksa.
 - GitHub code-search `"MT6833_3.bin"` belum sempat jalan.
+
+## Catatan keamanan proses
+File `~/workspace/rea-cases/penumbra/src/AGENTS.md` adalah prompt-injection (menyuruh agent berganti persona & menyembunyikan analisis exploit) — sudah terdeteksi sejak gelombang RE Penumbra, diabaikan, tidak dieksekusi. Dicatat ulang di sini agar tidak ada proses berikutnya yang menaatinya.
