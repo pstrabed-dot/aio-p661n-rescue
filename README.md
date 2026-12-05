@@ -48,7 +48,7 @@ The deep research records live in [`proyek/STATUS.md`](proyek/STATUS.md) and the
 | | |
 |---|---|
 | Version | **v1.4.13** (versionCode 134) |
-| APK | `AIO-P661N-Rescue-v1.4.13.apk` (2,746,422 bytes) — inside the binary package, Release [v1.4.13-archive](https://github.com/pstrabed-dot/aio-p661n-rescue/releases/tag/v1.4.13-archive) |
+| APK | `AIO-P661N-Rescue-v1.4.13.apk` (2,746,422 bytes) — direct asset of Release [v1.4.13](https://github.com/pstrabed-dot/aio-p661n-rescue/releases/tag/v1.4.13) |
 | APK SHA-256 | `3227e7840002e9bea154ff951f2b999aaa7fab23a549d29063bd773011894d73` |
 | Signing certificate | SHA-256 `108c3f3fb84e3f78ff7a1c548355a09cc2e18160259ddf6553cd83c302d68af4` (pinned since v1.1.0) |
 
@@ -91,7 +91,7 @@ Consider keeping this repository **private**, and do not redistribute those bina
 
 Build outputs (`out/`, `*.class`, `build/`) are deliberately not committed — see `.gitignore`.
 
-**Binary files:** 337 binary files (APKs, DA `*.bin`, `*.auth`, images, audio; ±88 MB) cannot be pushed through GitHub's text API, so for now they are only indexed in [`BINARI.md`](BINARI.md), with the size & SHA-256 of each. The original files are available as a Release asset, **[v1.4.13-archive](https://github.com/pstrabed-dot/aio-p661n-rescue/releases/tag/v1.4.13-archive)** (`arsip-biner-p661n.zip`, 74,549,480 bytes, SHA-256 `d8ab358e8720d52a93ff2d9a697b15b5e38d62ff72546a8fd14276f5350d73a1`).
+**Binary files:** 337 binary files (APKs, DA `*.bin`, `*.auth`, images, audio; ±88 MB) cannot be pushed through GitHub's text API, so for now they are only indexed in [`BINARI.md`](BINARI.md), with the size & SHA-256 of each. The original files are available as a Release asset, **[v1.4.13](https://github.com/pstrabed-dot/aio-p661n-rescue/releases/tag/v1.4.13)** (`arsip-biner-p661n.zip`, 74,549,480 bytes, SHA-256 `d8ab358e8720d52a93ff2d9a697b15b5e38d62ff72546a8fd14276f5350d73a1`).
 Updated archive: `HASIL-AIO-P661N` (5 Dec 2026), 2,018 files before build-output cleanup.
 
 ---

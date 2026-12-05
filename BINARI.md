@@ -1,6 +1,6 @@
 # Binary File Index
 
-The following are binary files (APKs, DAs, auth files, images, audio), so they cannot be pushed through GitHub's text API. The original files live in the companion binary package: Release [v1.4.13-archive](https://github.com/pstrabed-dot/aio-p661n-rescue/releases/tag/v1.4.13-archive) (`arsip-biner-p661n.zip`). SHA-256 for verification:
+The following are binary files (APKs, DAs, auth files, images, audio), so they cannot be pushed through GitHub's text API. The original files live in the companion binary package: Release [v1.4.13](https://github.com/pstrabed-dot/aio-p661n-rescue/releases/tag/v1.4.13) (`arsip-biner-p661n.zip`). SHA-256 for verification:
 
 | File | Size (bytes) | SHA-256 |
 |---|---:|---|
