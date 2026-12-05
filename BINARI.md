@@ -1,6 +1,16 @@
 # Binary File Index
 
-The following are binary files (APKs, DAs, auth files, images, audio), so they cannot be pushed through GitHub's text API. The original files live in the companion binary package: Release [v1.4.13](https://github.com/pstrabed-dot/aio-p661n-rescue/releases/tag/v1.4.13) (`arsip-biner-p661n.zip`). SHA-256 for verification:
+The following are binary files (APKs, DAs, auth files, images, audio), so they cannot be pushed through GitHub's text API. The original files live in the companion binary package: Release [v1.4.13](https://github.com/pstrabed-dot/aio-p661n-rescue/releases/tag/v1.4.13), split into 5 parts (each under 25 MB):
+
+| Part | Size (bytes) | SHA-256 |
+|---|---:|---|
+| `arsip-biner-p661n-part1.zip` | 18608791 | `8ce1c910dc1521758b5b4c37d87f032568d985d26b922cdb26661d9d5c2b7381` |
+| `arsip-biner-p661n-part2.zip` | 17765024 | `f2471035e1364de44c185fb9abae3e5b1ee81eb057078b2fce040a555cf25548` |
+| `arsip-biner-p661n-part3.zip` | 13992869 | `959e6f6ffc4f18c2b1d72aa80c79b6f39b6d5c6d7780d2cff4e075616f92df8b` |
+| `arsip-biner-p661n-part4.zip` | 13512598 | `2369ae7cee52c2e6d9bf043cf156ddb483b29b3a922c80f7127138540f830595` |
+| `arsip-biner-p661n-part5.zip` | 10670286 | `f24c7256667b3f30e7fe9cdfbe45238c2f94bc58cc2d23200c8a2a69030df503` |
+
+Extract all 5 parts into the same folder to rebuild the full archive tree. SHA-256 for verification:
 
 | File | Size (bytes) | SHA-256 |
 |---|---:|---|

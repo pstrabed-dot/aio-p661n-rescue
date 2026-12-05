@@ -91,7 +91,7 @@ Consider keeping this repository **private**, and do not redistribute those bina
 
 Build outputs (`out/`, `*.class`, `build/`) are deliberately not committed — see `.gitignore`.
 
-**Binary files:** 337 binary files (APKs, DA `*.bin`, `*.auth`, images, audio; ±88 MB) cannot be pushed through GitHub's text API, so for now they are only indexed in [`BINARI.md`](BINARI.md), with the size & SHA-256 of each. The original files are available as a Release asset, **[v1.4.13](https://github.com/pstrabed-dot/aio-p661n-rescue/releases/tag/v1.4.13)** (`arsip-biner-p661n.zip`, 74,549,480 bytes, SHA-256 `d8ab358e8720d52a93ff2d9a697b15b5e38d62ff72546a8fd14276f5350d73a1`).
+**Binary files:** 337 binary files (APKs, DA `*.bin`, `*.auth`, images, audio; ±88 MB) cannot be pushed through GitHub's text API, so for now they are only indexed in [`BINARI.md`](BINARI.md), with the size & SHA-256 of each. The original files are available as Release assets under **[v1.4.13](https://github.com/pstrabed-dot/aio-p661n-rescue/releases/tag/v1.4.13)**, split into 5 parts of under 25 MB each (`arsip-biner-p661n-part1.zip` … `part5.zip`; sizes & SHA-256 in [`BINARI.md`](BINARI.md)).
 Updated archive: `HASIL-AIO-P661N` (5 Dec 2026), 2,018 files before build-output cleanup.
 
 ---
