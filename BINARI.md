@@ -1,7 +1,7 @@
 # BINARI.md — Binary file index
 
 This repository's text archive cannot hold binary files, so the binaries are
-indexed here. The original files live in the companion binary package: Release [v1.4.13](https://github.com/pstrabed-dot/aio-p661n-rescue/releases/tag/v1.4.13), split into 9 parts (each under 25 MB):
+indexed here. The original files live in the companion binary package: Release [v1.4.13](https://github.com/pstrabed-dot/aio-p661n-rescue/releases/tag/v1.4.13), split into 10 parts (each under 25 MB):
 
 | Part | Size (bytes) | SHA-256 |
 |---|---:|---|
@@ -14,10 +14,11 @@ indexed here. The original files live in the companion binary package: Release [
 | `arsip-biner-p661n-part7.zip` | 1204986 | `4e41f68c582fafb30920edade845378ece568f80e999ada2b54c9a3023467cab` |
 | `arsip-biner-p661n-part8.zip` | 8300606 | `b2becaf3af2e6a530e9544bcd26b7afca0a28635598b340b04cdca100484f689` |
 | `arsip-biner-p661n-part9.zip` | 11889561 | `aae3ac18815951864a6a3d69c577914294c9a32d87ff0cc9f3a8ff88a123194e` |
+| `arsip-biner-p661n-part10.zip` | 1330498 | `11a2934d2c3f29d81088553330b511fd306ec740587d2f23b651107c3c3e8c2a` |
 
-Extract all 9 parts into the same folder to rebuild the full archive tree. SHA-256 for verification:
+Extract all 10 parts into the same folder to rebuild the full archive tree. (Parts 1–9 also contain the media of the earlier flat source snapshot under its old paths.) SHA-256 for verification:
 
-**619 binary files, 220530437 bytes total.**
+**644 binary files, 221975630 bytes total.**
 
 | Path | Size (bytes) | SHA-256 |
 |---|---:|---|
@@ -640,3 +641,28 @@ Extract all 9 parts into the same folder to rebuild the full archive tree. SHA-2
 | `riset-rea/vendoratools/tar-extract/VendoraTools/__pycache__/classes.cpython-312.pyc` | 458 | `ab352c3e27b1c992f78d0c956a73c99e1b1c123d5365dbf21b754ebb9caba081` |
 | `riset-rea/vendoratools/tar-extract/VendoraTools/__pycache__/imports.cpython-312.pyc` | 1028 | `c31549d453328757e573e0341458e0890a78bebea12d58c98b3381c0e9f53ed5` |
 | `riset-rea/vendoratools/tar-extract/VendoraTools/__pycache__/main_logic.cpython-312.pyc` | 57045 | `20086f08ea762fbcabf5e0354d8bf14035ca9e238c80aafe05daf2ab27b8223c` |
+| `proyek/sumber-aplikasi-v1.4.13/app/src/main/res/mipmap-mdpi/ic_launcher.png` | 1754 | `ab22890d39be23e3862a0112e43548fc79e6eb75f11d4710630b08f1ef858eea` |
+| `proyek/sumber-aplikasi-v1.4.13/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png` | 3508 | `c18c103732e899f5df1a262d955596021ab2ab6c32942274b72432ba24a50ed8` |
+| `proyek/sumber-aplikasi-v1.4.13/app/src/main/res/mipmap-mdpi/ic_launcher_round.png` | 1754 | `ab22890d39be23e3862a0112e43548fc79e6eb75f11d4710630b08f1ef858eea` |
+| `proyek/sumber-aplikasi-v1.4.13/app/src/main/res/mipmap-hdpi/ic_launcher.png` | 2647 | `d8a72d6fc1f42095925ce481def7ac5b8bc75cf411907b2b2b8e3453590dd610` |
+| `proyek/sumber-aplikasi-v1.4.13/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png` | 5727 | `90bb96fc6b655f3c3c3674b4065cdfd108a784941cabd6c1391174588fa4d013` |
+| `proyek/sumber-aplikasi-v1.4.13/app/src/main/res/mipmap-hdpi/ic_launcher_round.png` | 2647 | `d8a72d6fc1f42095925ce481def7ac5b8bc75cf411907b2b2b8e3453590dd610` |
+| `proyek/sumber-aplikasi-v1.4.13/app/src/main/res/mipmap-xhdpi/ic_launcher.png` | 3531 | `615d2e35cf38cf0565380e5e7937302df065e77ca6a6996c7f69d97245d4f238` |
+| `proyek/sumber-aplikasi-v1.4.13/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png` | 8868 | `2b77c8e21f263490a256d9ef763b846303bb89038ac10378ec8541e63153b952` |
+| `proyek/sumber-aplikasi-v1.4.13/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png` | 3531 | `615d2e35cf38cf0565380e5e7937302df065e77ca6a6996c7f69d97245d4f238` |
+| `proyek/sumber-aplikasi-v1.4.13/app/src/main/res/mipmap-xxhdpi/ic_launcher.png` | 5477 | `284ffcba1cb23c983a643423c5eb35dcb027426c64ad07198da46ef4145346a9` |
+| `proyek/sumber-aplikasi-v1.4.13/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png` | 16740 | `fd8ce62537d110afdde42de434dec6a44b2beb8f6711769d833ff76d43715f5a` |
+| `proyek/sumber-aplikasi-v1.4.13/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png` | 5477 | `284ffcba1cb23c983a643423c5eb35dcb027426c64ad07198da46ef4145346a9` |
+| `proyek/sumber-aplikasi-v1.4.13/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png` | 8296 | `c78cbc0eb4004aa600f7ad4250b691b67dba6be6e43478e7b86d7001e7a9811a` |
+| `proyek/sumber-aplikasi-v1.4.13/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png` | 27330 | `d3da392d59a59576bac06f049ed83aaa1dace576143369790d33ac61860f9d03` |
+| `proyek/sumber-aplikasi-v1.4.13/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png` | 8296 | `c78cbc0eb4004aa600f7ad4250b691b67dba6be6e43478e7b86d7001e7a9811a` |
+| `proyek/sumber-aplikasi-v1.4.13/app/src/main/res/drawable-nodpi/banner_photo_1.jpg` | 179925 | `650523f50d6621369e9e57d5e4121495be99bbd2724fa61837f32a57cb1eeb36` |
+| `proyek/sumber-aplikasi-v1.4.13/app/src/main/res/drawable-nodpi/banner_photo_2.jpg` | 73434 | `b2051c137a028756b406ba64ecde7ac1e5d4a58f330e01b84aa0fa0f7681c1ab` |
+| `proyek/sumber-aplikasi-v1.4.13/app/src/main/res/drawable-nodpi/banner_photo_3.jpg` | 184380 | `64684358b339c31f48bf0fce2f5290b7d0bbdc03ec16f682866a5a61164e44b2` |
+| `proyek/sumber-aplikasi-v1.4.13/app/src/main/res/raw/banner_intro.mp4` | 593041 | `8d72e5281414b17423e8524980e4279cb2225b1c2a643eb88a56c3ff8b64cb9a` |
+| `proyek/sumber-aplikasi-v1.4.13/app/src/main/res/raw/error.ogg` | 5307 | `29188ee3d119d3d13e4fbf9247ff08685f34efae89cab9857d29279f074c74e7` |
+| `proyek/sumber-aplikasi-v1.4.13/app/src/main/res/raw/success.ogg` | 5318 | `8638908d44b045c7ce6bee6121248d5e2a36a13b1e4406cb33dc5f4770b57100` |
+| `proyek/sumber-aplikasi-v1.4.13/app/src/main/res/raw/usb_connect.wav` | 148264 | `e9607b44b51dbab92249b98a4301b2e20113be3ac181e21f30d729bdb8ee0463` |
+| `proyek/sumber-aplikasi-v1.4.13/app/src/main/res/raw/usb_disconnect.wav` | 105876 | `be4781ee41ed616a2f7bca8cd1e528a2d7dd1f1b5824e398e65db4bee455d68e` |
+| `proyek/sumber-aplikasi-v1.4.13/app/src/main/assets/mt6833_payload.bin` | 612 | `921590545eadd986ebdb152e268afea672e0d0930c43a0b25c5743623569ef03` |
+| `proyek/sumber-aplikasi-v1.4.13/gradle/wrapper/gradle-wrapper.jar` | 43453 | `cb0da6751c2b753a16ac168bb354870ebb1e162e9083f116729cec9c781156b8` |
