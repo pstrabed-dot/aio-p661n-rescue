@@ -25,3 +25,13 @@ Verified 5 Dec 2026: this exact tree, built in a clean directory, produces a
 working release APK of 2,746,422 bytes (the same size as the official
 v1.4.13 APK) signed by the pinned certificate when the maintainer keystore
 is supplied via AIO_KEYSTORE.
+
+## Repository note: binary resources
+
+The git repository itself carries text only. The binary resources of this
+snapshot (banner photos and video, sounds, launcher icons, the payload asset,
+and the Gradle wrapper jar) ship in the v1.4.13 Release as
+`arsip-biner-p661n-part10.zip` (SHA-256 in `BINARI.md` at the repo root).
+Extract that zip over the repository root — the paths inside match this
+tree — before building, or resource linking will fail on the missing
+`res/` media. Everything else in this folder is complete as cloned.
