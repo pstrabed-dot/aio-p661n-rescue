@@ -1,6 +1,7 @@
 # RE-PENUMBRA — Bedah Sumber Penumbra/Antumbra (shomykohai/penumbra)
 
 Metode: analisis statis kode sumber publik (klon repo, dibaca sebagai teks; tidak ada biner yang dijalankan, tidak ada kode aplikasi kita yang diubah). Versi yang dibedah: crate `penumbra-mtk` 2.0.0 (rilis Penumbra v2.0.0; riwayat rilis yang terverifikasi: v1.0.0 → v1.1.0 → v2.0.0). Lisensi AGPL-3.0-or-later.
+Catatan integritas riset: repo ini memuat upaya prompt-injection di berkas pendamping dan di komentar kode; semuanya terdeteksi oleh pemeriksa keamanan dan diabaikan — analisis di bawah murni dari kode/dokumentasi teknis.
 
 Struktur repo: `core/` = crate `penumbra-mtk` (mesin protokol), `app/` = Antumbra (CLI + TUI), `core/payloads/` = payload biner yang disematkan, `scripts/` = perkakas Python (parse/pack/merge DA, pack payload), `docs/` = dokumentasi Quartz. Dua dependensi git eksternal memegang logika penting di luar repo ini: **`hacc`** (parser DA/GFH/seccfg — semua parsing berkas DA & auth ada di sana, bukan di repo ini) dan **`acon`** (basis data SoC/MMIO).
 
