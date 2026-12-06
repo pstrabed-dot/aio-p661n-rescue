@@ -31,7 +31,7 @@ is supplied via AIO_KEYSTORE.
 The git repository itself carries text only. The binary resources of this
 snapshot (banner photos and video, sounds, launcher icons, the payload asset,
 and the Gradle wrapper jar) ship in the v1.4.13 Release as
-`arsip-biner-p661n-part10.zip` (SHA-256 in `BINARI.md` at the repo root).
+`arsip-biner-p661n-part10.zip` (SHA-256 in `docs/BINARI.md`).
 Extract that zip over the repository root — the paths inside match this
 tree — before building, or resource linking will fail on the missing
 `res/` media. Everything else in this folder is complete as cloned.

@@ -1,4 +1,4 @@
-![Banner](Banner%20Rei%20%E2%80%94%20versi%20sempurna%203344%C3%971882.jpg)
+![Banner](docs/assets/banner.jpg)
 
 # AIO P661N Rescue — Project & Research Archive
 
@@ -41,9 +41,9 @@ The deep research records live in [`proyek/STATUS.md`](proyek/STATUS.md) and the
 
 | Screen | Dark | Light |
 |---|---|---|
-| **Home** | <img src="Screenshot_20261130-072556_AIO%20P661N.png" alt="Home — Dark" width="250"> | <img src="Screenshot_20261130-072629_AIO%20P661N.png" alt="Home — Light" width="250"> |
-| **Flasher** | <img src="Screenshot_20261130-072719_AIO%20P661N.png" alt="Flasher — Dark" width="250"> | <img src="Screenshot_20261130-072726_AIO%20P661N.png" alt="Flasher — Light" width="250"> |
-| **About** | <img src="Screenshot_20261130-072612_AIO%20P661N.png" alt="About — Dark" width="250"> | <img src="Screenshot_20261130-072633_AIO%20P661N.png" alt="About — Light" width="250"> |
+| **Home** | <img src="docs/screenshots/home-dark.png" alt="Home — Dark" width="250"> | <img src="docs/screenshots/home-light.png" alt="Home — Light" width="250"> |
+| **Flasher** | <img src="docs/screenshots/flasher-dark.png" alt="Flasher — Dark" width="250"> | <img src="docs/screenshots/flasher-light.png" alt="Flasher — Light" width="250"> |
+| **About** | <img src="docs/screenshots/about-dark.png" alt="About — Dark" width="250"> | <img src="docs/screenshots/about-light.png" alt="About — Light" width="250"> |
 
 ## Download
 
@@ -54,21 +54,21 @@ The deep research records live in [`proyek/STATUS.md`](proyek/STATUS.md) and the
 | APK SHA-256 | `f9cb38fce97411b7f73996d4899b6804fcc19575ca07d8e1e484a6b814828468` |
 | Signing certificate | SHA-256 `108c3f3fb84e3f78ff7a1c548355a09cc2e18160259ddf6553cd83c302d68af4` (pinned since v1.1.0) |
 
-## Hasil riset & rilis v1.4.14 (BROM Patch / Kamakiri2)
+## v1.4.14 results — BROM Patch (Kamakiri2)
 
-- **Fitur baru** — seksi **BROM Patch (Kamakiri2)** di bawah `Send DA`: payload Kamakiri2 612 byte
-  (SHA-256 `92159054…9ef03`) dimuat ke SRAM (`0x100A00`) via primitif 0xDA → handshake `A0 0A 50 05`
-  + gema `5F F5 AF FA` + ACK `A1 A2 A3 A4` → SEND_DA dengan DA1 dari `MT6833_2-PAIR-KAMAKIRI.bin`
-  → JUMP_DA → tunggu byte `0xC0` → auto sinkronisasi Tahap 3a.
-- **Tahap 3b** — memakai DA2 pasangan yang sama, memeriksa `0x10A4C = 00 20 70 47` sebelum BOOT_TO;
-  `0xC0070004` (DA hash mismatch) ditangani sebagai penolakan BOOT_TO.
+- **New feature** — a **BROM Patch (Kamakiri2)** section under `Send DA`: the 612-byte Kamakiri2 payload
+  (SHA-256 `92159054…9ef03`) is loaded into SRAM (`0x100A00`) through the 0xDA primitives → handshake
+  `A0 0A 50 05` + echo `5F F5 AF FA` + ACK `A1 A2 A3 A4` → SEND_DA with DA1 from
+  `MT6833_2-PAIR-KAMAKIRI.bin` → JUMP_DA → wait for the `0xC0` byte → automatic Tahap 3a sync.
+- **Tahap 3b** — uses the same paired DA2 and checks `0x10A4C = 00 20 70 47` before BOOT_TO;
+  `0xC0070004` (DA hash mismatch) is handled as a BOOT_TO rejection.
 - **Build** — `clean assembleRelease`: **BUILD SUCCESSFUL** (14m 7s), R8 + shrinkResources ON,
   versionCode 135 / versionName 1.4.14.
-- **Suite offline** — `pengujian/run-suite-v1414.sh`: **464 PASS / 0 FAIL** (10 harness, termasuk
-  `kamakiri2-test` 80/80: tabel 0x989, pin, vonis, gerbang BROM, urutan langkah, `verifyPair`,
-  ikatan source, pin versi).
-- **Status** — **BUILT, UNPROVEN**: belum ada run ke perangkat nyata. Preloader tidak disentuh;
-  mode hanya untuk unit yang parkir di BROM (PID `0x0003`). Semua klaim perangkat: **UNSETTLED**.
+- **Offline suite** — `pengujian/run-suite-v1414.sh`: **464 PASS / 0 FAIL** (10 harnesses, including
+  `kamakiri2-test` 80/80: 0x989 parameter table, pins, step verdicts, BROM gate, step order, `verifyPair`,
+  source binding, version pin).
+- **Status** — **BUILT, UNPROVEN**: no real-device run yet. The preloader is never touched; the mode is
+  only for units already parked in BROM (PID `0x0003`). All device claims: **UNSETTLED**.
 
 ## Status & known limitations
 
@@ -86,12 +86,14 @@ The deep research records live in [`proyek/STATUS.md`](proyek/STATUS.md) and the
 
 | Folder | Contents |
 |---|---|
-| `proyek/` | The project core: `STATUS.md`, `GOAL.md`, the release APK, MT6833 DA files, and the app source |
-| `proyek/sumber-aplikasi-kanonik/` | The app's **canonical source code** (Kotlin, `com.khajat.p661nrescue`) — `src/main/java/.../usb/` holds the BROM/DA/ADB/Fastboot logic, `ui/` the theme & banners |
+| `proyek/` | The project core: `STATUS.md`, `GOAL.md`, the MT6833 DA/pair binaries, and the app source |
+| `proyek/sumber-aplikasi-kanonik/` | The app's **canonical source code** (Kotlin, `com.khajat.p661nrescue`) — `app/src/main/java/.../usb/` holds the BROM/DA/ADB/Fastboot logic, `ui/` the theme & banners |
 | `proyek/sumber-aplikasi-v1.4.13/` | Source snapshot matching the v1.4.13 release exactly (the v1.3.10 snapshot is kept alongside) |
+| `files/` | Release APK archives (`AIO-P661N-Rescue-v1.4.14.apk`) |
+| `docs/` | Branding asset (`assets/banner.jpg`), UI screenshots (`screenshots/`), and the binary index [`BINARI.md`](docs/BINARI.md) |
 | `referensi/` | Research & audit results (26 documents): the full audit, DA/BROM teardowns, research waves 1–6, Penumbra, mtkclient, the DA2 SLA, and more |
 | `riset-rea/` | Raw reverse-engineering material by topic: `penumbra/`, `aup-v165/`, `da-diablosat/`, `da2-sla-re/`, `vendoratools/`, `authzip-tools/`, etc. |
-| `pengujian/` | Offline test harnesses & results for every version (v0.27–v1.4.13, `run-suite-v*.sh`, `*-test/` folders with `HASIL-UJI.txt`), AI panel notes (`*-panel/`), and pre-edit source snapshots (`src-backup-*`) |
+| `pengujian/` | Offline test harnesses & results for every version (v0.27–v1.4.14, `run-suite-v*.sh`, `*-test/` folders with `HASIL-UJI.txt`), AI panel notes (`*-panel/`), and pre-edit source snapshots (`src-backup-*`) |
 | `dokumen/` | Daily journals, 27 Nov–5 Dec 2026, & the research prompts used |
 | `log-perangkat/` | Original logs from the P661N device (28–29 Nov 2026) |
 | `catatan-panel/` | AI panel notes & briefs (Gemini / Groq / OpenRouter) + the UI-language overhaul inventory |
@@ -113,7 +115,7 @@ Consider keeping this repository **private**, and do not redistribute those bina
 
 Build outputs (`out/`, `*.class`, `build/`) are deliberately not committed — see `.gitignore`.
 
-**Binary files:** 337 binary files (APKs, DA `*.bin`, `*.auth`, images, audio; ±88 MB) cannot be pushed through GitHub's text API, so for now they are only indexed in [`BINARI.md`](BINARI.md), with the size & SHA-256 of each. The original files are available as Release assets under **[v1.4.13](https://github.com/pstrabed-dot/aio-p661n-rescue/releases/tag/v1.4.13)**, split into 10 parts of under 25 MB each (`arsip-biner-p661n-part1.zip` … `part10.zip`; sizes & SHA-256 in [`BINARI.md`](BINARI.md)).
+**Binary files:** 337 binary files (APKs, DA `*.bin`, `*.auth`, images, audio; ±88 MB) cannot be pushed through GitHub's text API, so for now they are only indexed in [`BINARI.md`](docs/BINARI.md), with the size & SHA-256 of each. The original files are available as Release assets under **[v1.4.13](https://github.com/pstrabed-dot/aio-p661n-rescue/releases/tag/v1.4.13)**, split into 10 parts of under 25 MB each (`arsip-biner-p661n-part1.zip` … `part10.zip`; sizes & SHA-256 in [`BINARI.md`](docs/BINARI.md)). The current v1.4.14 APK is checked in directly at [`files/AIO-P661N-Rescue-v1.4.14.apk`](files/AIO-P661N-Rescue-v1.4.14.apk).
 Updated archive: `HASIL-AIO-P661N` (5 Dec 2026), 2,018 files before build-output cleanup.
 
 ---
