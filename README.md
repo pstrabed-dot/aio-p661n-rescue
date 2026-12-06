@@ -91,11 +91,11 @@ The deep research records live in [`proyek/STATUS.md`](proyek/STATUS.md) and the
 | `proyek/sumber-aplikasi-v1.4.13/` | Source snapshot matching the v1.4.13 release exactly (the v1.3.10 snapshot is kept alongside) |
 | `files/` | Release APK archives (`AIO-P661N-Rescue-v1.4.14.apk`) |
 | `docs/` | Branding asset (`assets/banner.jpg`), UI screenshots (`screenshots/`), and the binary index [`BINARI.md`](docs/BINARI.md) |
-| `referensi/` | Research & audit results (26 documents): the full audit, DA/BROM teardowns, research waves 1–6, Penumbra, mtkclient, the DA2 SLA, and more |
+| `referensi/` | Research & audit results (28 documents): the full audit, DA/BROM teardowns, research waves 1–6, Penumbra, mtkclient, the DA2 SLA, and more |
 | `riset-rea/` | Raw reverse-engineering material by topic: `penumbra/`, `aup-v165/`, `da-diablosat/`, `da2-sla-re/`, `vendoratools/`, `authzip-tools/`, etc. |
 | `pengujian/` | Offline test harnesses & results for every version (v0.27–v1.4.14, `run-suite-v*.sh`, `*-test/` folders with `HASIL-UJI.txt`), AI panel notes (`*-panel/`), and pre-edit source snapshots (`src-backup-*`) |
 | `dokumen/` | Daily journals, 27 Nov–5 Dec 2026, & the research prompts used |
-| `log-perangkat/` | Original logs from the P661N device (28–29 Nov 2026) |
+| `log-perangkat/` | Original logs from the P661N device (28 Nov – 5 Dec 2026) |
 | `catatan-panel/` | AI panel notes & briefs (Gemini / Groq / OpenRouter) + the UI-language overhaul inventory |
 
 ## Source code
