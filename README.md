@@ -2,7 +2,7 @@
 
 # AIO P661N Rescue — Project & Research Archive
 
-![Version](https://img.shields.io/badge/version-v1.4.13-212121?style=flat-square) ![Platform](https://img.shields.io/badge/platform-Android-212121?style=flat-square) ![Kotlin](https://img.shields.io/badge/Kotlin-2.0.20-212121?style=flat-square) ![Device](https://img.shields.io/badge/device-itel%20P55%205G%20%28P661N%29-212121?style=flat-square) ![Chipset](https://img.shields.io/badge/chipset-MediaTek%20MT6833-212121?style=flat-square)
+![Version](https://img.shields.io/badge/version-v1.4.14-212121?style=flat-square) ![Platform](https://img.shields.io/badge/platform-Android-212121?style=flat-square) ![Kotlin](https://img.shields.io/badge/Kotlin-2.0.20-212121?style=flat-square) ![Device](https://img.shields.io/badge/device-itel%20P55%205G%20%28P661N%29-212121?style=flat-square) ![Chipset](https://img.shields.io/badge/chipset-MediaTek%20MT6833-212121?style=flat-square)
 
 An all-in-one Android rescue app for the **itel P55 5G (P661N, MediaTek MT6833)**:
 a Bugjaeger replacement that works phone-to-phone over USB OTG. No PC required —
@@ -49,14 +49,34 @@ The deep research records live in [`proyek/STATUS.md`](proyek/STATUS.md) and the
 
 | | |
 |---|---|
-| Version | **v1.4.13** (versionCode 134) |
-| APK | `AIO-P661N-Rescue-v1.4.13.apk` (2,746,422 bytes) — direct asset of Release [v1.4.13](https://github.com/pstrabed-dot/aio-p661n-rescue/releases/tag/v1.4.13) |
-| APK SHA-256 | `3227e7840002e9bea154ff951f2b999aaa7fab23a549d29063bd773011894d73` |
+| Version | **v1.4.14** (versionCode 135) |
+| APK | `files/AIO-P661N-Rescue-v1.4.14.apk` (2,761,495 bytes) — hasil build final clean (`clean assembleRelease` → `BUILD SUCCESSFUL`, 14m 7s) |
+| APK SHA-256 | `f9cb38fce97411b7f73996d4899b6804fcc19575ca07d8e1e484a6b814828468` |
 | Signing certificate | SHA-256 `108c3f3fb84e3f78ff7a1c548355a09cc2e18160259ddf6553cd83c302d68af4` (pinned since v1.1.0) |
+
+## Hasil riset & rilis v1.4.14 (BROM Patch / Kamakiri2)
+
+- **Fitur baru** — seksi **BROM Patch (Kamakiri2)** di bawah `Send DA`: payload Kamakiri2 612 byte
+  (SHA-256 `92159054…9ef03`) dimuat ke SRAM (`0x100A00`) via primitif 0xDA → handshake `A0 0A 50 05`
+  + gema `5F F5 AF FA` + ACK `A1 A2 A3 A4` → SEND_DA dengan DA1 dari `MT6833_2-PAIR-KAMAKIRI.bin`
+  → JUMP_DA → tunggu byte `0xC0` → auto sinkronisasi Tahap 3a.
+- **Tahap 3b** — memakai DA2 pasangan yang sama, memeriksa `0x10A4C = 00 20 70 47` sebelum BOOT_TO;
+  `0xC0070004` (DA hash mismatch) ditangani sebagai penolakan BOOT_TO.
+- **Build** — `clean assembleRelease`: **BUILD SUCCESSFUL** (14m 7s), R8 + shrinkResources ON,
+  versionCode 135 / versionName 1.4.14.
+- **Suite offline** — `pengujian/run-suite-v1414.sh`: **464 PASS / 0 FAIL** (10 harness, termasuk
+  `kamakiri2-test` 80/80: tabel 0x989, pin, vonis, gerbang BROM, urutan langkah, `verifyPair`,
+  ikatan source, pin versi).
+- **Status** — **BUILT, UNPROVEN**: belum ada run ke perangkat nyata. Preloader tidak disentuh;
+  mode hanya untuk unit yang parkir di BROM (PID `0x0003`). Semua klaim perangkat: **UNSETTLED**.
 
 ## Status & known limitations
 
-- **Current release v1.4.13** (3 Dec 2026): the full v1.4.3 interface plus the six approved plannings (content-magic warning, lk danger dialog with 5-second countdown, Full Flash renames, post-UBL vbmeta bridge, Lock BL countdown, Force status colours, soft-blue stage log colour). Offline suite: **1769 PASS / 0 FAIL** (39 harnesses).
+- **Current release v1.4.14** (6 Dec 2026): the BROM Patch (Kamakiri2) added — payload 612 B → SRAM,
+  handshake + ACK, SEND_DA DA1 paired container, JUMP_DA, 0xC0, auto Tahap 3a; Tahap 3b uses the paired
+  DA2 with the `0x10A4C = 00 20 70 47` check before BOOT_TO. Clean release build: **BUILD SUCCESSFUL**
+  (14m 7s), SHA-256 `f9cb38fce97411b7f73996d4899b6804fcc19575ca07d8e1e484a6b814828468`.
+  Offline suite: **464 PASS / 0 FAIL** (10 harnesses). **BUILT, UNPROVEN** — no real-device run yet.
 - **Gate 3a — PROVEN on device** (29 Nov 2026): full XFlash session against a V660 unit, UFS storage read back (LU2 ±122 GB, Hynix H9QT0GECN6X145).
 - **Gate 3b — blocked by the DA2 SLA**: the DA enforces real RSA-OAEP SLA verification at the DA2 stage (`0xC002004A RsaOaepFailed`, device-proven). Partition reads/writes over DA stay gated until that is solved; the DA write layer exists at protocol level but is deliberately not wired to any button.
 - **Red state** (Transsion) is a separate class and is not covered by the DA path.
