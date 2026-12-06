@@ -120,4 +120,4 @@ Updated archive: `HASIL-AIO-P661N` (5 Dec 2026), 2,018 files before build-output
 
 ---
 
-*Built & maintained by **@imaycry** — itel P55 5G community.*
+*Built & maintained by **@Evenimaycry7** — itel P55 5G community.*

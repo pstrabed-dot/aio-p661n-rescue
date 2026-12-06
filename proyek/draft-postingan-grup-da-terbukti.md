@@ -19,7 +19,7 @@ sekarang TERBUKTI DITERIMA HP beneran.
 Dikirim pakai aplikasi yang lagi kubangun: AIO P661N Rescue.
 Status: masih tahap pengujian, belum rilis.
 
-By @imaycry
+By @Evenimaycry7
 
 ## Versi bukti
 
@@ -57,6 +57,6 @@ TEKNIS — jalur DA klasik via sesi preloader di Itel P55 5G (P661N, MT6833), fi
 
 Kredit: DA adalah berkas bertanda tangan Transsion (terindeks diablosat/mtkescape sebagai
 "P55 5G - AUTH"), bukan buatan saya. Acuan protokol: mtkclient (open source).
-Aplikasi AIO P661N Rescue & pembuktian di perangkat: @imaycry.
+Aplikasi AIO P661N Rescue & pembuktian di perangkat: @Evenimaycry7.
 Status: sesi DA lanjutan (baca info storage) tahap pengembangan; klaim unbrick unit matot
 menunggu unit brick beneran untuk diuji.

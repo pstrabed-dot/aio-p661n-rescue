@@ -11,7 +11,7 @@ sesi DA lanjutan dalam pengujian (v1.2.2); unbrick matot belum teruji; red state
 
 AIO P661N Rescue v1.2.1 | Itel P55 5G | UNOFFICIAL
 Build By
-@imaycry
+@Evenimaycry7
 Build Date
 28/11/2026
 Download
@@ -45,7 +45,7 @@ Spesial Thanks :
 ## Versi gaya ROM/PORT (template Shelby/Rose grup)
 
 AIO P661N Rescue v1.2.1 | TOOLS | P661N
-by @imaycry
+by @Evenimaycry7
 📱 Device Target : Itel P55 5G (P661N)
 ⚡ Firmware base : V660 (tested)
 🤖 Changelog :

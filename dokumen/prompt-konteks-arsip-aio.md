@@ -1,6 +1,6 @@
 # KONTEKS PROYEK — AIO P661N RESCUE
 
-Saya khajat (@imaycry), pelajar, pemilik Itel P55 5G (P661N, Dimensity 6080 / MT6833). File ZIP yang saya lampirkan adalah arsip hasil riset saya selama berhari-hari tentang aplikasi penyelamat (rescue) untuk HP ini, namanya AIO P661N Rescue: aplikasi Android HP-ke-HP (via kabel OTG) untuk memulihkan HP yang brick.
+Saya (@Evenimaycry7), pelajar, pemilik Itel P55 5G (P661N, Dimensity 6080 / MT6833). File ZIP yang saya lampirkan adalah arsip hasil riset saya selama berhari-hari tentang aplikasi penyelamat (rescue) untuk HP ini, namanya AIO P661N Rescue: aplikasi Android HP-ke-HP (via kabel OTG) untuk memulihkan HP yang brick.
 
 Tujuan proyek ini: aplikasi tersebut bisa memulihkan semua kelas brick yang disebabkan software, termasuk hardbrick (HP mati total, preloader mati, parkir di mode BROM).
 
