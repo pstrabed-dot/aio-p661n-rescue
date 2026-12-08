@@ -35,3 +35,21 @@ and the Gradle wrapper jar) ship in the v1.4.13 Release as
 Extract that zip over the repository root — the paths inside match this
 tree — before building, or resource linking will fail on the missing
 `res/` media. Everything else in this folder is complete as cloned.
+
+## Source layout (8 Dec 2026) and unit tests
+
+`app/src/main/java/com/khajat/p661nrescue/` is split by feature instead of one 8,570-line
+`MainActivity.kt`: `MainActivity.kt` (activity + USB plumbing), `ui/AppRoot.kt`,
+`ui/screens/*` (one per tool), `ui/components/*`, `ui/Theme.kt`, `ui/StatusText.kt`,
+`ui/BannerConfig.kt`, `data/*` (partition tables, models, SAF queries) and `usb/*`
+(protocols and pure decision logic). See `ARCHITECTURE.md` for the layer rules.
+
+The pure decision logic under `usb/` is Android-free and has JVM unit tests:
+
+```sh
+./gradlew :app:testDebugUnitTest
+```
+
+Recorded run for this layout: 35 tests, all passing
+(`pengujian/refactor-arsitektur-20261208/HASIL-UJI.txt`). The tests need no device and no
+emulator. Anything that touches USB, BROM/DA, fastboot or SAF still requires the phone.
