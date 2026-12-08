@@ -1,0 +1,56 @@
+HASIL UJI — refactor arsitektur (8 Desember 2026)
+Verification record for the MainActivity.kt split
+Branch: upgrade/arsitektur-ui-2026-12-08   Base: main @ 9e5b70a
+
+Ringkasan: kompilasi aplikasi penuh 0 error / 0 warning (sebelumnya 0 error / 4 warning),
+35 unit test JVM lulus semua. APK TIDAK di-build di sini dan TIDAK ada uji perangkat.
+
+1. ENVIRONMENT
+   - JDK 17 (OpenJDK), Kotlin compiler 2.0.20 (kotlin-compiler-embeddable)
+   - Android API 34 android.jar, Compose BOM 2024.09.00 + material-icons 1.7.0, coroutines 1.8.1
+   - JUnit 4.13.2 + hamcrest-core 1.3 (JVM only, no Android device, no emulator)
+
+2. FULL-APP COMPILE (Kotlin frontend, app source set)
+   baseline (main, unmodified) : 0 errors, 4 warnings -> 579 .class files
+   refactored tree             : 0 errors, 0 warnings -> 604 .class files
+   Baseline warnings (all four were Icons.Filled deprecations, now migrated):
+     MainActivity.kt:680  Icons.Filled.ArrowBack
+     MainActivity.kt:4258 Icons.Filled.List
+     MainActivity.kt:5754 Icons.Filled.KeyboardArrowRight
+     MainActivity.kt:5775 Icons.Filled.KeyboardArrowRight
+   Command shape used:
+     kotlinc -jvm-target 17 <all .kt of app/src/main/java> -classpath android.jar:<compose+coroutines jars>
+
+3. BASE INTEGRITY CHECK
+   monolith blob SHA-1 2c0735fd937cf5e1aa2250f77b3d91a683e24526, 455196 bytes
+   GitHub main blob SHA 2c0735fd937cf5e1aa2250f77b3d91a683e24526, 455196 bytes  -> identical
+
+4. UNIT TESTS (JVM)
+   Command shape used:
+     kotlinc <5 pure-logic objects> <5 test classes> -classpath junit-4.13.2:hamcrest-core-1.3
+     java org.junit.runner.JUnitCore com.khajat.p661nrescue.usb.LogSeverityLogicTest \
+          com.khajat.p661nrescue.usb.LogMaskLogicTest com.khajat.p661nrescue.usb.TargetCheckLogicTest \
+          com.khajat.p661nrescue.usb.FirmwareInfoLogicTest com.khajat.p661nrescue.usb.CommandGuardLogicTest
+
+   Result:
+JUnit version 4.13.2
+...................................
+Time: 0.066
+
+OK (35 tests)
+
+   What the 35 tests cover (all pure/JVM, no Android):
+     LogSeverityLogicTest  (10) rule order of the v1.3.6 log colour classifier
+     LogMaskLogicTest       (8) session-log masking: IMEI/MEID/MAC-size identifiers vs short status codes
+     TargetCheckLogicTest   (7) product verdict MATCH/MISMATCH/UNKNOWN + log lines
+     FirmwareInfoLogicTest  (5) OTA chain shape, continuity, fingerprint, user-facing notes
+     CommandGuardLogicTest  (5) which fastboot commands need confirmation, titles and warning text
+
+5. NOT VERIFIED HERE (honest gaps)
+   - No ./gradlew assembleRelease / no APK: the Gradle distribution and Android plugin are not
+     available in this environment, and the repository's binary resource zip is still required for
+     resource linking (see BUILDING.md).
+   - No device or emulator run; nothing was installed on the itel P55 5G.
+   - No test touches USB, BROM/DA, fastboot or SAF code paths (they need hardware).
+   - Device gates unchanged: Gate 3a (BROM-DA read) proven earlier on device; Gate 3b still blocked
+     by the DA2 SLA; v1.4.14 still unproven on device.

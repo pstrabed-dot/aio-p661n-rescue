@@ -70,6 +70,18 @@ The deep research records live in [`proyek/STATUS.md`](proyek/STATUS.md) and the
 - **Status** — **BUILT, UNPROVEN**: no real-device run yet. The preloader is never touched; the mode is
   only for units already parked in BROM (PID `0x0003`). All device claims: **UNSETTLED**.
 
+## Architecture upgrade (8 Dec 2026)
+
+The canonical app's 8,570-line `MainActivity.kt` was split into 16 feature files, and the pure
+decision logic in `usb/` gained 35 JVM unit tests (all passing). Full-app compile after the change:
+**0 errors, 0 warnings**, 604 classes emitted (before: 0 errors, 4 deprecation warnings, 579 classes).
+**No feature behaviour changed**, and no APK was built and no device run happened in that change —
+the device gates (Gate 3a proven, Gate 3b blocked on the DA2 SLA) are untouched.
+
+Details: [`proyek/UPGRADE-2026-12-08.md`](proyek/UPGRADE-2026-12-08.md) ·
+[`ARCHITECTURE.md`](proyek/sumber-aplikasi-kanonik/ARCHITECTURE.md) ·
+test record: [`pengujian/refactor-arsitektur-20261208/HASIL-UJI.txt`](pengujian/refactor-arsitektur-20261208/HASIL-UJI.txt).
+
 ## Status & known limitations
 
 - **Current release v1.4.14** (6 Dec 2026): the BROM Patch (Kamakiri2) added — payload 612 B → SRAM,
@@ -87,7 +99,7 @@ The deep research records live in [`proyek/STATUS.md`](proyek/STATUS.md) and the
 | Folder | Contents |
 |---|---|
 | `proyek/` | The project core: `STATUS.md`, `GOAL.md`, the MT6833 DA/pair binaries, and the app source |
-| `proyek/sumber-aplikasi-kanonik/` | The app's **canonical source code** (Kotlin, `com.khajat.p661nrescue`) — `app/src/main/java/.../usb/` holds the BROM/DA/ADB/Fastboot logic, `ui/` the theme & banners |
+| `proyek/sumber-aplikasi-kanonik/` | The app's **canonical source code** (Kotlin, `com.khajat.p661nrescue`) — `app/src/main/java/.../usb/` holds the BROM/DA/ADB/Fastboot logic and pure decision logic, `ui/screens/*` the per-tool UI, `ui/` the theme & banners. See [`ARCHITECTURE.md`](proyek/sumber-aplikasi-kanonik/ARCHITECTURE.md) |
 | `proyek/sumber-aplikasi-v1.4.13/` | Source snapshot matching the v1.4.13 release exactly (the v1.3.10 snapshot is kept alongside) |
 | `files/` | Release APK archives (`AIO-P661N-Rescue-v1.4.14.apk`) |
 | `docs/` | Branding asset (`assets/banner.jpg`), UI screenshots (`screenshots/`), and the binary index [`BINARI.md`](docs/BINARI.md) |
@@ -104,7 +116,7 @@ Package: `com.khajat.p661nrescue` — Kotlin + Jetpack Compose, Android Gradle P
 
 Main logic modules (`.../usb/`): `BromClient`, `BromReadOnlyLogic`, `DaSessionClient`/`DaSessionLogic`,
 `DaPatchLogic`, `DaInspectorLogic`, `ScatterLogic`, `SparseFlasher`, `AdbClient`, `FastbootClient`,
-`BrickDiagnosisLogic`, `LinecodeLogic`, and more. The UI lives in `MainActivity.kt` + `ui/`.
+`BrickDiagnosisLogic`, `LinecodeLogic`, and more. The UI is split per feature since the 8 Dec 2026 architecture upgrade: `MainActivity.kt` (activity + USB permission plumbing), `ui/AppRoot.kt` (frame), `ui/screens/*` (one file per tool), `ui/components/*` (shared composables), `data/*` (partition tables, models, SAF queries). The pure decision logic in `usb/` has 35 JVM unit tests (`./gradlew :app:testDebugUnitTest`).
 
 ## A note on binary files
 
