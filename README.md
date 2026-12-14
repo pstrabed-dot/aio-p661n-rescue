@@ -56,7 +56,7 @@ The deep research records live in [`proyek/STATUS.md`](proyek/STATUS.md) and the
 
 ## PC companion (Windows x64)
 
-- [`files/AIO-BROM-PC.exe`](files/AIO-BROM-PC.exe) — 1,949,490 bytes, SHA-256 `ff1c04a7e81775e8df61769853138c9add8504d2ae18699314ae346fa276108e` (simple build, 7 buttons).
+- [`files/AIO-BROM-PC.exe`](files/AIO-BROM-PC.exe) — 1,951,087 bytes, SHA-256 `cf990b87e012a35111939459defc8616c78fa3729a3addde72829b393d54d245` (simple build, 7 buttons; Enter BROM writes the dump-confirmed volatile register sequence).
 - Direct download (release asset): [`AIO-BROM-PC.exe`](https://github.com/pstrabed-dot/aio-p661n-rescue/releases/download/pc-simple-2026.12.14/AIO-BROM-PC.exe).
 - Features: **Start Monitor**, **Dump Preloader (read-only)**, **Enter BROM (Test)**, **Run Kamakiri2**, **Read BROM Registers (read-only)**, **Disconnect**, **Guide**.
 - Panduan lengkap + batas aman: [`pc/BACA-AIO-BROM-PC.md`](pc/BACA-AIO-BROM-PC.md).

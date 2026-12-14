@@ -17,15 +17,15 @@ Status satu kalimat: unit D-DNI **bukan** parkir BROM; ia parkir di **preloader*
 
 Status satu kalimat: `.exe` Windows x64 dibangun ulang dengan **7 tombol** dan seluruh teks yang terlihat berbahasa Inggris sederhana; belum dijalankan pada unit BROM `0x0003`.
 
-- **Biner:** `files/AIO-BROM-PC.exe`, 1.949.490 byte, SHA-256 `ff1c04a7e81775e8df61769853138c9add8504d2ae18699314ae346fa276108e`. Release: `pc-simple-2026.12.14`. Build: mingw-w64 x86_64, aset terpin (`MT6833_2.bin` fd05df0a, pair ca053daf, payload 92159054).
+- **Biner:** `files/AIO-BROM-PC.exe`, 1.951.087 byte, SHA-256 `cf990b87e012a35111939459defc8616c78fa3729a3addde72829b393d54d245`. Release: `pc-simple-2026.12.14`. Build: mingw-w64 x86_64, aset terpin (`MT6833_2.bin` fd05df0a, pair ca053daf, payload 92159054).
 - **7 tombol:** `Start Monitor`, `Dump Preloader`, `Enter BROM (Test)`, `Run Kamakiri2`, `Read BROM Registers`, `Disconnect`, `Guide`. Tombol DA/session/backup/partition/DevInfo/firmware/diagnosis dihapus dari GUI; handler lama tetap ada di source tetapi tidak diekspos.
 - **Teks:** judul window, status, log, dialog, dan panduan sudah Inggris sederhana. Tidak ada lagi tombol berbahasa Indonesia.
 - **Fitur read-only:** `Dump Preloader` membaca 64 KB di `0x00200000`, mencari pola `4D 4D 4D 01 38 00 00 00`, panjang di `+0x20`, lalu chunk 512 byte; menyimpan `.bin` + SHA-256. `Read BROM Registers` membaca `0x1001A080`, `0x1001A100`, `0x1001A108`, `0x10000818`, `0x10007000/08`.
-- **`Enter BROM (Test)`:** hanya sesi preloader; mengirim READ32 ke alamat 0 (crash mode 1 mtkclient), menutup port, meng-arm ulang monitor, menunggu PID `0x0003`; satu percobaan per proses aplikasi, tidak menulis flash/partisi.
+- **`Enter BROM (Test)` (Opsi 2, sekarang):** hanya sesi preloader; WRITE32 urutan register volatil terkonfirmasi dump — 0xAD98 → 0x1001A100, RMW bit 0 → 0x1001A108 (literals 1 bila baca gagal), 0 → 0x1001A100, 0x444CFFFD → 0x1001A080 (BOOT_MISC0); lalu menutup port, meng-arm ulang monitor, menunggu PID `0x0003`; satu percobaan per proses aplikasi, tidak menulis flash/partisi. Versi READ32-crash lama diganti karena terbukti gagal di HP sehat (kembali 0x2000).
 - **Gerbang Kamakiri2:** hanya BROM `0x0003` + HW `0x0989`; sesi preloader `0x2000` ditolak. Payload 612 byte + DA1 pasangan ke SRAM, handshake, JUMP_DA, lalu Stage 3a otomatis.
-- **Jujur:** BROM `0x0003` belum pernah muncul di unit D-DNI; crash + tahan Vol Up belum terbukti. Crash preloader sendirian sudah terbukti gagal. Alamat `BOOT_MISC0` MT6833 belum dikonfirmasi — dump/probe dulu, jangan tulis register.
+- **Jujur:** BROM `0x0003` belum pernah muncul di unit D-DNI. **Alamat `BOOT_MISC0` MT6833 terkonfirmasi dari preloader dump analisis: 0x1001A080** — urutan register (0xAD98 → misc_lock, bit 0 → rst_con, 0x444CFFFD → BOOT_MISC0) sesuai dengan `reset_to_brom()` di mtkclient dan kode preloader di VA `0x2359C4`. Dump Preloader live dari sesi preloader selalu ditolak status 0x1000 (CRYPTO_INIT_FAIL) — dump file user sudah cukup sebagai bukti. Urutan register di `Enter BROM (Test)` **belum teruji di unit fisik**; preloader bisa menolak WRITE32 saat SBC/DAA aktif (bila ditolak, tidak ada yang berubah).
 - **Panduan pengguna:** `pc/BACA-AIO-BROM-PC.md`. **Build:** `pc/tools/build-windows.sh` + `pc/tools/gen_assets.py`.
-- **Langkah berikutnya:** kirim `.exe` + panduan ke D-DNI; minta hasil `Dump Preloader` + log; satu kali `Enter BROM (Test)` hanya bila dump selesai; `Run Kamakiri2` hanya bila BROM `0x0003` muncul.
+- **Langkah berikutnya:** kirim `.exe` + panduan ke pemilik D-DNI; satu kali `Enter BROM (Test)` (kabel tetap tercolok, tanpa tombol), catat log `WRITE32:` per langkah; `Run Kamakiri2` hanya bila BROM `0x0003` muncul. Gagal → cabut kabel, tunggu 10 detik, restart aplikasi, kirim log.
 
 ## RILIS v1.4.14 — BROM Patch (Kamakiri2) — BUILT, UNPROVEN (5 Des 2026)
 

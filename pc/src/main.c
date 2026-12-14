@@ -465,6 +465,7 @@ static const char *status_name(int code) {
         case 0x1D0D: return "SLA_ERROR";
         case 0x1D15: return "DA_SIG_LEN_IS_ZERO_AND_DAA_ACTIVE";
         case 0x1D17: return "DA_BLOCKS_INCONSISTENT_WITH_TOOL_AUTH";
+        case 0x1000: return "CRYPTO_INIT_FAIL";
         case 0x7015: return "DAA_Security_Error_Signature";
         case 0x7017: return "DAA_Security_Error";
         case 0x7024: return "DAA_SIG_VERIFY_FAILED";
@@ -615,7 +616,9 @@ static int read32_block(uint32_t addr, uint32_t dwords, uint8_t *out, int timeou
     if (!write_echo32(dwords)) { log_line("READ32: dword count was not echoed."); return 0; }
     int status = read_word_be(3000);
     if (status < 0 || status > 0xFF) {
-        log_line("READ32: status 0x%04X for 0x%08X was rejected (outside the whitelist).", status & 0xFFFF, addr);
+        const char *sn = status_name(status);
+        log_line("READ32: status 0x%04X%s%s for 0x%08X was rejected (outside the whitelist).",
+                 status & 0xFFFF, sn ? " - " : "", sn ? sn : "", addr);
         return 0;
     }
     int total = (int)(dwords * 4);
@@ -634,6 +637,35 @@ static int read32_block(uint32_t addr, uint32_t dwords, uint8_t *out, int timeou
         uint8_t t = out[i]; out[i] = out[i+3]; out[i+3] = t;
         t = out[i+1]; out[i+1] = out[i+2]; out[i+2] = t;
     }
+    return 1;
+}
+
+/* WRITE32 satu dword. Protokol sama dengan mtkclient write():
+   0xD4, alamat, jumlah (=1), status, nilai, status penutup.
+   Dipakai HANYA oleh urutan Enter BROM (register volatil, bukan flash). */
+static int write32_once(uint32_t addr, uint32_t value) {
+    if (!send_cmd(0xD4)) { log_line("WRITE32: command 0xD4 was not echoed."); return 0; }
+    if (!write_echo32(addr)) { log_line("WRITE32: address 0x%08X was not echoed.", addr); return 0; }
+    int ack = write_echo32(1);
+    int status = read_word_be(3000);
+    if (status < 0 || status > 0xFF) {
+        const char *sn = status_name(status);
+        log_line("WRITE32: status 0x%04X%s%s for 0x%08X - write rejected, nothing written.",
+                 status & 0xFFFF, sn ? " - " : "", sn ? sn : "", addr);
+        return 0;
+    }
+    if (!ack || status > 3) {
+        log_line("WRITE32: 0x%08X ack=%d status=0x%04X - refusing to send the value.", addr, ack, status);
+        return 0;
+    }
+    if (!write_echo32(value)) { log_line("WRITE32: value for 0x%08X was not echoed.", addr); return 0; }
+    int status2 = read_word_be(3000);
+    if (status2 < 0 || status2 > 0xFF) {
+        const char *sn = status_name(status2);
+        log_line("WRITE32: tail status 0x%04X%s%s for 0x%08X.", status2 & 0xFFFF, sn ? " - " : "", sn ? sn : "", addr);
+        return 0;
+    }
+    log_line("WRITE32: 0x%08X <- 0x%08X OK", addr, value);
     return 1;
 }
 
@@ -772,7 +804,7 @@ static void probe_brom_registers(void) {
             log_line("  0x%08X = read failed/rejected", addrs[i]);
         }
     }
-    log_line("Probe done. Send this log; do NOT write any register until the address is confirmed.");
+    log_line("Probe done. BOOT_MISC0=0x1001A080 is confirmed from the preloader dump; register writes happen only via 'Enter BROM (Test)'.");
 }
 
 static DWORD WINAPI watch_thread(LPVOID unused);
@@ -782,10 +814,16 @@ static DWORD WINAPI watch_thread_after_crash(LPVOID unused) {
     return watch_thread(unused);
 }
 
-/* Uji masuk BROM: kirim READ32 ke alamat 0 (crash mode 1 mtkclient),
-   lalu tutup port dan biarkan Pantau menunggu PID 0x0003. Tidak menulis
-   flash dan tidak mengubah partisi. */
+/* Uji masuk BROM (Opsi 2): tulis urutan register volatil yang terkonfirmasi
+   dari dump preloader P661N (file offset 0x359C4, VA 0x2359C4) - persis
+   mtkclient reset_to_brom(): 0xAD98 -> misc_lock (0x1001A100), bit 0 ->
+   rst_con (0x1001A108), 0 -> misc_lock, 0x444CFFFD -> BOOT_MISC0 (0x1001A080).
+   Lalu tutup port dan biarkan Pantau menunggu PID 0x0003. Tidak menulis
+   flash, tidak mengubah partisi, tidak menghapus preloader. */
 static void action_enter_brom(void) {
+    static const uint32_t MISC_LOCK = 0x1001A100u;
+    static const uint32_t RST_CON = 0x1001A108u;
+    static const uint32_t BOOT_MISC0 = 0x1001A080u;
     if (!g_handshake_ok) {
         log_line("Enter BROM: no session. Click Start Monitor, then plug in the phone.");
         return;
@@ -799,35 +837,64 @@ static void action_enter_brom(void) {
         return;
     }
     if (g_brom_attempts >= 1) {
-        log_line("Enter BROM: already tried once in this app. Do not crash again; send the log + Dump Preloader result.");
+        log_line("Enter BROM: already tried once in this app. Do not write again; send the log.");
         return;
     }
     if (MessageBoxA(g_hwnd,
         "Enter BROM (Test) - one attempt\n\n"
-        "The app sends READ32 to address 0 (a read command, not a flash write). "
-        "The preloader may crash and the unit may reboot.\n\n"
-        "Get ready: HOLD Volume Up now, then click Yes. "
-        "Keep holding about 5 seconds after the unit reboots. If BROM 0x0003 appears, "
-        "the app connects automatically and Run Kamakiri2 becomes available.\n\n"
+        "The app writes 4 volatile registers (confirmed from the P661N preloader dump; "
+        "same sequence as mtkclient reset_to_brom):\n"
+        "  1. 0xAD98 -> 0x1001A100 (misc_lock)\n"
+        "  2. bit 0 of 0x1001A108 (rst_con)\n"
+        "  3. 0 -> 0x1001A100\n"
+        "  4. 0x444CFFFD -> 0x1001A080 (BOOT_MISC0)\n"
+        "The unit should then reset into BROM 0x0003.\n\n"
+        "Keep the USB cable plugged in. Do not press any button.\n"
         "No erase, no partition write, no preloader is deleted.\n"
-        "If preloader 0x2000 appears again, stop and send the log.\n\n"
+        "If preloader 0x2000 appears again, stop: unplug, wait 10 seconds, "
+        "restart the app before any new test.\n\n"
         "Continue with one attempt?",
         "Enter BROM (Test)", MB_YESNO | MB_ICONWARNING) != IDYES)
         return;
-    log_line("Enter BROM: attempt 1/1. Sending crash probe READ32 0x00000000, 0x100 dwords (read-only).");
+    log_line("Enter BROM: attempt 1/1. Writing volatile register sequence (BOOT_MISC0=0x1001A080, from preloader dump).");
     g_brom_attempts++;
-    if (!send_cmd(0xD1)) { log_line("Enter BROM: command 0xD1 was not echoed."); return; }
-    if (!write_echo32(0x00000000)) { log_line("Enter BROM: address 0 was not echoed."); return; }
-    if (!write_echo32(0x00000100)) { log_line("Enter BROM: dword count was not echoed."); return; }
-    log_line("Enter BROM: probe sent. Closing the port; keep holding Vol Up.");
+    if (!write32_once(MISC_LOCK, 0xAD98u)) {
+        log_line("Enter BROM: step 1 failed - stopped, nothing else was written. Send the log.");
+        return;
+    }
+    /* rst_con: read-modify-write bit 0, sama seperti kode preloadernya.
+       Kalau baca ditolak, tulis literal 1 seperti mtkclient reset_to_brom(). */
+    uint32_t rst_val = 1u;
+    uint8_t rb[4];
+    if (read32_block(RST_CON, 1, rb, 2500)) {
+        rst_val = le_u32(rb) | 1u;
+        log_line("Enter BROM: rst_con current value read, will write 0x%08X.", rst_val);
+    } else {
+        log_line("Enter BROM: rst_con read failed; writing literal 1 (mtkclient reset_to_brom).");
+    }
+    if (!write32_once(RST_CON, rst_val)) {
+        log_line("Enter BROM: step 2 failed - stopped. Send the log.");
+        return;
+    }
+    if (!write32_once(MISC_LOCK, 0u)) {
+        log_line("Enter BROM: step 3 failed - stopped. Send the log.");
+        return;
+    }
+    /* Langkah terakhir: setelah nilai ini ditulis unit bisa langsung reset,
+       jadi echo/status ekor boleh saja gagal karena USB lepas. Apapun hasilnya,
+       port ditutup dan Pantau dipasang lagi untuk menunggu 0x0003. */
+    int final_ok = write32_once(BOOT_MISC0, 0x444CFFFD);
+    log_line(final_ok
+        ? "Enter BROM: BOOT_MISC0 written (0x444CFFFD). Waiting for BROM 0x0003."
+        : "Enter BROM: final write did not confirm (unit may have reset mid-write). Waiting for BROM 0x0003.");
     transport_close();
     g_stage = STAGE_NONE;
     ladder_reset();
     g_handshake_ok = 0;
-    set_status("Waiting for BROM 0x0003... hold Vol Up, release after about 5 seconds.");
+    set_status("Waiting for BROM 0x0003... keep USB plugged in, do not press buttons.");
     g_watching = 1;
     CreateThread(NULL, 0, watch_thread_after_crash, NULL, 0, NULL);
-    log_line("Enter BROM: monitoring re-armed automatically. If preloader 0x2000 appears again, do not crash again - send the log.");
+    log_line("Enter BROM: monitoring re-armed automatically. If preloader 0x2000 appears again, do not try again in this app - unplug, wait 10 seconds, restart the app, send the log.");
 }
 
 /* ---- ekstrak DA1 kontainer AllInOne (DaInspectorLogic.extractDa1) ---- */
@@ -1190,7 +1257,7 @@ static int connect_found(int transport_kind, const char *id, int pid) {
         set_status("BROM 0x0003 is active. Click Run Kamakiri2.");
     else
         set_status(g_hw_code == 0x0989
-            ? "MT6833 preloader 0x2000. For BROM: hold Vol Up + click Enter BROM (Test)."
+            ? "MT6833 preloader 0x2000. For BROM: click Enter BROM (Test), keep USB plugged in."
             : "Connected. HW code is not proven MT6833; see the log.");
     return 1;
 }
