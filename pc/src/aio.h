@@ -34,6 +34,11 @@ int da_upload_da2_partition(void);         /* Upload DA2 + Partition Table (T3b)
 int da_partition_da1(int v2);              /* Partition Table via DA1 / v2 */
 int da_devinfo_probe(void);                /* DA1 Devinfo Probe */
 int da_backup_partition(const char *name, const char *out_path);
+/* Enter BROM via DA session (dasession.c): BOOT_TO DA2 stok + perintah
+   register bawaan DA2 (SET_REGISTER_VALUE / DEVICE_CTRL_READ_REGISTER). */
+int da_boot_stock_da2(void);
+int da_read_register(uint32_t addr, uint32_t *val_out);
+int da_write_register(uint32_t addr, uint32_t value);
 
 /* ---- dapatch.c : port DaPatchLogic.kt ---- */
 /* Verifikasi kontainer pasangan Kamakiri2 + ekstrak DA1/DA2 apa adanya.
@@ -46,6 +51,10 @@ int dapatch_pair_extract(const uint8_t *container, int len,
 int dapatch_ladder_extract(const uint8_t *container, int len,
                            uint8_t **da1_out, int *da1_len, int *da1_sig,
                            uint8_t **da2_out, int *da2_len, int *da2_sig);
+/* DA2 stok apa adanya (sig dipotong, TANPA patch) dari kontainer klasik.
+   Buffer hasil malloc, pemanggil free(). */
+int dapatch_stock_da2(const uint8_t *container, int len,
+                      uint8_t **da2_out, int *da2_len);
 
 /* ---- offline.c : Check DA & Auth, Brick Diagnosis, Firmware ---- */
 void offline_check_da(const uint8_t *data, int len, const char *name);

@@ -915,3 +915,35 @@ int dapatch_ladder_extract(const uint8_t *container, int len,
     *da2_sig = 0; /* da2PatchedNoSig: sig sudah dipotong */
     return 1;
 }
+
+/*
+ * dapatch_stock_da2: DA2 STOK apa adanya (region beralamat muat
+ * 0x40000000, sig ekor dipotong), TANPA patch apa pun.
+ *
+ * Dipakai jalur "Enter BROM via DA session": DA1 stok memverifikasi
+ * digest DA2 terhadap slot tertanamnya sebelum lompat (terbaca di
+ * handler BOOT_TO DA1: hitung hash atas data yang diterima, banding
+ * byte per byte dengan 0x0023B740, mismatch -> 0xC0070004). Karena
+ * itu hanya DA2 stok persis yang bisa di-BOOT_TO dari DA1 stok yang
+ * lolos DAA dari sesi preloader. Buffer hasil malloc; pemanggil
+ * free(). Gagal parsing -> NULL/0.
+ */
+int dapatch_stock_da2(const uint8_t *container, int len,
+                      uint8_t **da2_out, int *da2_len)
+{
+    DaExtraction da2_ext;
+    int sig_len, nosig_len;
+
+    if (da2_out == NULL || da2_len == NULL) return 0;
+    *da2_out = NULL;
+    *da2_len = 0;
+    container = normalize_container(container, &len);
+    if (!extract_da2(container, len, &da2_ext)) return 0;
+    sig_len = to_int32(da2_ext.region.sig_len);
+    nosig_len = da2_ext.len - sig_len;
+    if (nosig_len <= 0 || nosig_len > da2_ext.len) return 0;
+    *da2_out = dup_bytes(da2_ext.bytes, nosig_len);
+    if (*da2_out == NULL) return 0;
+    *da2_len = nosig_len;
+    return 1;
+}

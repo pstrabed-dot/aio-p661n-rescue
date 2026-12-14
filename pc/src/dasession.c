@@ -61,6 +61,12 @@ enum {
     CMD_GET_CHIP_ID, CMD_GET_RANDOM_ID, CMD_GET_HRID,
     CMD_DA_STOR_LIFE_CYCLE_CHECK, CMD_SLA_ENABLED_STATUS,
     CMD_SET_REMOTE_SEC_POLICY, CMD_SET_CHECKSUM_LEVEL,
+    /* Jalur Enter BROM via DA session (bukan porting sumber AIO):
+       handler bawaan DA2 stok, dibuktikan dari tabel dispatch DA2
+       MT6833_2.bin (code 0x020009 -> 0x4000664D tulis; 0x0E0003 ->
+       0x400065C9 baca). Keduanya di belakang whitelist register
+       DA2 yang kosong di stok (status 0xC004000D bila ditolak). */
+    CMD_SET_REGISTER_VALUE, CMD_DEVICE_CTRL_READ_REGISTER,
     CMD_COUNT
 };
 static const struct { uint32_t code; const char *name; } CMDS[CMD_COUNT] = {
@@ -87,6 +93,8 @@ static const struct { uint32_t code; const char *name; } CMDS[CMD_COUNT] = {
     { 0x040016u, "SLA_ENABLED_STATUS" },
     { 0x02000Bu, "SET_REMOTE_SEC_POLICY" },
     { 0x020003u, "SET_CHECKSUM_LEVEL" },
+    { 0x020009u, "SET_REGISTER_VALUE" },
+    { 0x0E0003u, "DEVICE_CTRL_READ_REGISTER" },
 };
 /* DaSessionLogic.BLACKLISTED_CODES — audit/uji penolakan. */
 static const uint32_t BLACKLISTED_CODES[] = {
@@ -135,6 +143,7 @@ static const char *status_name(int64_t status) {
     case 0xC0040006ll: return "PARTITION_NOT_FOUND";
     case 0xC0040007ll: return "READ_PARTITION_TABLE_FAILED";
     case 0xC0040009ll: return "UNKNOWN_STORAGE_TYPE";
+    case 0xC004000Dll: return "REGISTER_NOT_ALLOWED (stock DA2 register whitelist)";
     case 0xC004000Bll: return "EXCEED_AVAILABLE_RANGE";
     case 0xC0040050ll: return "EMI_SETTING_VERSION_ERROR";
     case 0xC0040060ll: return "UFS_ERROR";
@@ -1171,6 +1180,132 @@ static int refresh_packet_length(void) {
     log_line("DA Session (DA2): DA2 packet length write=%d read=%d.",
              write_pkt_len, read_pkt_len);
     return 1;
+}
+
+/* ---------- Enter BROM via DA session: BOOT_TO DA2 stok + register DA2 ----------
+ *
+ * Bukti offline dari biner DA stok MT6833_2.bin (kontainer terpin
+ * fd05df0a...; dianalisis 14 Des 2026, lihat proyek/STATUS.md):
+ *  - Tabel dispatch DEVICE_CTRL DA2 memuat handler bawaan:
+ *      0x0E0003 DEVICE_CTRL_READ_REGISTER -> 0x400065C9
+ *      0x020009 SET_REGISTER_VALUE       -> 0x4000664D
+ *  - Handler tulis: terima 8 byte {addr, value}, panggil gerbang
+ *    whitelist 0x40011EFC, bila lolos *addr = value. Handler baca:
+ *    terima 8 byte {addr, x}, gerbang 0x40011F60, kirim balik
+ *    8 byte {addr, *addr}, lalu status handler.
+ *  - Tabel whitelist DA2 di image stok KOSONG (entri pertama
+ *    0xFFFFFFFF); gerbang mengembalikan 0xC004000D
+ *    ("Register Write/Read is not allowed."). Di stok, kedua
+ *    perintah ini karena itu diperkirakan DITOLAK tanpa menulis
+ *    apa pun — pemanggil wajib berhenti di penolakan pertama.
+ *  - BOOT_TO hanya menerima DA2 yang digest-nya cocok dengan slot
+ *    tertanam DA1 (DA_HASH_MISMATCH 0xC0070004). DA2 ter-patch
+ *    (termasuk patch gerbang ala mtkclient) TIDAK bisa lewat dari
+ *    DA1 stok; DA1 ter-patch butuh bypass verifikasi BROM/preloader
+ *    yang tidak ada di jalur ini (DAA aktif). Karena itu yang
+ *    di-BOOT_TO adalah DA2 stok persis dari kontainer klasik.
+ */
+int da_boot_stock_da2(void) {
+    uint8_t *da2 = NULL;
+    int da2_len = 0, ok;
+    uint32_t sla_value = 0;
+    char st[160];
+
+    if (!da_session_attached || !da_session_synced || !t3a_passed) {
+        log_line("Enter BROM via DA: BOOT_TO DA2 is locked until the DA session is synced (Sync + Storage Info passed).");
+        return 0;
+    }
+    if (da2_stage) {
+        log_line("Enter BROM via DA: DA2 stage already booted in this session.");
+        return 1;
+    }
+    if (boot_to_rejected) {
+        log_line("Enter BROM via DA: BOOT_TO already rejected in this DA session - disconnect the session, power the target off completely, then start a new session.");
+        return 0;
+    }
+    if (!dapatch_stock_da2(asset_da_classic, (int)asset_da_classic_len,
+                           &da2, &da2_len)) {
+        log_line("Enter BROM via DA: stock DA2 region cannot be extracted from the embedded classic container.");
+        return 0;
+    }
+    log_line("Enter BROM via DA: BOOT_TO stock DA2 %d bytes @0x%08llX (unpatched - the DA1 digest check must pass).",
+             da2_len, (unsigned long long)DA2_LOAD_ADDR);
+    ok = boot_to_da2(DA2_LOAD_ADDR, da2, da2_len);
+    free(da2);
+    if (!ok) {
+        status_text(last_send_status, st, sizeof(st));
+        log_line("Enter BROM via DA: stock DA2 was not booted (last status %s). Nothing else is sent in this session - unplug the cable to end it.", st);
+        return 0;
+    }
+    log_line("Enter BROM via DA: stock DA2 booted - DA2 stage reached.");
+    read_sla_enabled_status(&sla_value);
+    return 1;
+}
+
+/* Baca satu register via handler bawaan DA2 (DEVICE_CTRL_READ_REGISTER).
+ * Wire: DEVICE_CTRL + sub (status), param 8 byte {addr, 0} sebagai satu
+ * paket data, balasan data 8 byte {addr, value}, lalu paket status.
+ * Return 1 hanya bila status akhir == 0; nilai selalu di-*val_out bila
+ * balasan cukup panjang (pemanggil wajib mengabaikannya bila return 0). */
+int da_read_register(uint32_t addr, uint32_t *val_out) {
+    uint8_t param[8];
+    uint8_t *data = NULL;
+    int len = 0, ok;
+    int64_t status;
+    uint32_t echoed = 0, value = 0;
+    char st[160];
+
+    if (val_out) *val_out = 0;
+    if (!da_session_synced || !da2_stage) {
+        log_line("DA register READ 0x%08X: needs a booted DA2 stage - not sent.", addr);
+        return 0;
+    }
+    put_u32le(param, 0, addr);
+    put_u32le(param, 4, 0);
+    if (!send_cmd(CMD_DEVICE_CTRL)) return 0;
+    if (!send_cmd(CMD_DEVICE_CTRL_READ_REGISTER)) return 0;
+    if (!write_packet(param, 8, 5000)) {
+        log_line("DA register READ 0x%08X: param packet could not be written.", addr);
+        return 0;
+    }
+    if (!read_packet(10000, &data, &len)) {
+        log_line("DA register READ 0x%08X: data answer could not be read.", addr);
+        return 0;
+    }
+    status = read_status_packet(10000);
+    last_send_status = status;
+    if (len >= 4) echoed = u32le(data, 0);
+    if (len >= 8) value = u32le(data, 4);
+    free(data);
+    if (val_out) *val_out = value;
+    ok = (status == 0);
+    status_text(status, st, sizeof(st));
+    log_line("DA register READ 0x%08X: echo 0x%08X value 0x%08X status %s.",
+             addr, echoed, value, st);
+    return ok;
+}
+
+/* Tulis satu register via handler bawaan DA2 (SET_REGISTER_VALUE).
+ * Wire: DEVICE_CTRL + sub + param 8 byte {addr, value} + status
+ * (devctrl_set). Di DA2 stok gerbang whitelist kosong, jadi
+ * diperkirakan status 0xC004000D dan tidak ada yang tertulis;
+ * return 1 hanya bila status akhir OK. */
+int da_write_register(uint32_t addr, uint32_t value) {
+    uint8_t param[8];
+    int ok;
+    char st[160];
+
+    if (!da_session_synced || !da2_stage) {
+        log_line("DA register WRITE 0x%08X: needs a booted DA2 stage - not sent.", addr);
+        return 0;
+    }
+    put_u32le(param, 0, addr);
+    put_u32le(param, 4, value);
+    ok = devctrl_set(CMD_SET_REGISTER_VALUE, param, 8);
+    status_text(last_send_status, st, sizeof(st));
+    log_line("DA register WRITE 0x%08X <- 0x%08X: %s (status %s).",
+             addr, value, ok ? "OK" : "rejected/not confirmed", st);
+    return ok;
 }
 
 /* ---------- GPT + slot aktif (DaSessionLogic) ---------- */

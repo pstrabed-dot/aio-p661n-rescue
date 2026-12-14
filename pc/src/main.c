@@ -808,22 +808,43 @@ static void probe_brom_registers(void) {
 }
 
 static DWORD WINAPI watch_thread(LPVOID unused);
+/* Deklarasi maju untuk rantai DA di action_enter_brom (definisi di
+   bawah seksi SEND_DA/JUMP_DA): */
+enum { JUMP_PROVEN = 0, JUMP_STATUS_UNPROVEN = 1, JUMP_ECHO_MISMATCH = 2 };
+static int send_da_classic(const uint8_t *bytes, int len);
+static int jump_da(uint32_t addr);
+static int consume_da_sync(void);
+static int auto_da_chain(void);
 static DWORD WINAPI watch_thread_after_crash(LPVOID unused) {
     /* Beri waktu USB melepas PID 0x2000 sebelum mencari PID 0x0003. */
     Sleep(1800);
     return watch_thread(unused);
 }
 
-/* Uji masuk BROM (Opsi 2): tulis urutan register volatil yang terkonfirmasi
-   dari dump preloader P661N (file offset 0x359C4, VA 0x2359C4) - persis
-   mtkclient reset_to_brom(): 0xAD98 -> misc_lock (0x1001A100), bit 0 ->
-   rst_con (0x1001A108), 0 -> misc_lock, 0x444CFFFD -> BOOT_MISC0 (0x1001A080).
-   Lalu tutup port dan biarkan Pantau menunggu PID 0x0003. Tidak menulis
-   flash, tidak mengubah partisi, tidak menghapus preloader. */
+/* Uji masuk BROM via DA session (Opsi 3, menggantikan Opsi 2):
+   jalur register dari sesi preloader terbukti tertutup di unit
+   D-DNI (WRITE32 langkah 1 ditolak status 0x1001, 14 Des 18:08),
+   dan READ32 crash (Opsi 1) hanya me-reboot ke preloader. Jalur
+   ini memakai sesi DA yang terbukti diterima unit (SEND_DA klasik
+   + Stage 3a), lalu BOOT_TO DA2 STOK (digest cocok dengan slot
+   DA1; DA2 ter-patch tidak bisa dari DA1 stok, dan DA1 ter-patch
+   tidak lolos DAA), lalu perintah register bawaan DA2
+   (SET_REGISTER_VALUE 0x020009 / DEVICE_CTRL_READ_REGISTER
+   0x0E0003; bukti biner di dasession.c). Di DA2 stok whitelist
+   register kosong, jadi tulis diperkirakan ditolak 0xC004000D
+   tanpa menulis apa pun; aplikasi berhenti di penolakan pertama.
+   Urutan tulisnya tetap yang terkonfirmasi dari dump preloader
+   (file 0x359C4 / mtkclient reset_to_brom): 0xAD98 -> misc_lock,
+   bit 0 -> rst_con, 0 -> misc_lock, 0x444CFFFD -> BOOT_MISC0.
+   Tidak ada erase/format/tulis partisi; DA hanya di SRAM/DRAM. */
 static void action_enter_brom(void) {
     static const uint32_t MISC_LOCK = 0x1001A100u;
     static const uint32_t RST_CON = 0x1001A108u;
     static const uint32_t BOOT_MISC0 = 0x1001A080u;
+    uint32_t misc0_val = 0, rst_val_read = 0;
+    int have_rst = 0, jump, sync, final_ok;
+    uint32_t rst_val;
+
     if (!g_handshake_ok) {
         log_line("Enter BROM: no session. Click Start Monitor, then plug in the phone.");
         return;
@@ -841,51 +862,96 @@ static void action_enter_brom(void) {
         return;
     }
     if (MessageBoxA(g_hwnd,
-        "Enter BROM (Test) - one attempt\n\n"
-        "The app writes 4 volatile registers (confirmed from the P661N preloader dump; "
-        "same sequence as mtkclient reset_to_brom):\n"
-        "  1. 0xAD98 -> 0x1001A100 (misc_lock)\n"
-        "  2. bit 0 of 0x1001A108 (rst_con)\n"
-        "  3. 0 -> 0x1001A100\n"
-        "  4. 0x444CFFFD -> 0x1001A080 (BOOT_MISC0)\n"
-        "The unit should then reset into BROM 0x0003.\n\n"
+        "Enter BROM (Test) via DA session - one attempt\n\n"
+        "The app uses the DA session (stock signed DA only; nothing patched):\n"
+        "  1. Send the stock DA1 to RAM and jump (Stage 3a).\n"
+        "  2. BOOT_TO the stock DA2 (unpatched; DA1 digest-checks it).\n"
+        "  3. Read 0x1001A080 / 0x1001A100 / 0x1001A108 via DA2 (read-only).\n"
+        "  4. Write the volatile sequence via the DA2 register command:\n"
+        "     0xAD98 -> 0x1001A100, bit 0 -> 0x1001A108, 0 -> 0x1001A100,\n"
+        "     0x444CFFFD -> 0x1001A080 (BOOT_MISC0).\n\n"
+        "Honest expectation: in the stock DA2 the register whitelist is "
+        "empty, so step 4 will probably be rejected (status 0xC004000D) "
+        "and nothing will be written. The test then ends there.\n\n"
         "Keep the USB cable plugged in. Do not press any button.\n"
-        "No erase, no partition write, no preloader is deleted.\n"
-        "If preloader 0x2000 appears again, stop: unplug, wait 10 seconds, "
-        "restart the app before any new test.\n\n"
+        "No erase, no format, no partition or preloader write. "
+        "DA lives in RAM only; unplug the cable to end the session.\n"
+        "One attempt per app run. Afterwards send the full log.\n\n"
         "Continue with one attempt?",
         "Enter BROM (Test)", MB_YESNO | MB_ICONWARNING) != IDYES)
         return;
-    log_line("Enter BROM: attempt 1/1. Writing volatile register sequence (BOOT_MISC0=0x1001A080, from preloader dump).");
+    log_line("Enter BROM: attempt 1/1. DA-session chain: stock DA1 -> Stage 3a -> stock DA2 -> register read/write.");
     g_brom_attempts++;
-    if (!write32_once(MISC_LOCK, 0xAD98u)) {
-        log_line("Enter BROM: step 1 failed - stopped, nothing else was written. Send the log.");
+
+    /* 1. SEND_DA klasik (aset tertanam terpin) + JUMP_DA + 0xC0 + 3a. */
+    if (!send_da_classic(asset_da_classic, (int)asset_da_classic_len)) {
+        log_line("Enter BROM: SEND_DA (stock DA1) was not accepted - chain stopped before any register access. Send the log.");
+        set_status("DA1 was not accepted. Send the log; unplug the cable to end the session.");
         return;
     }
-    /* rst_con: read-modify-write bit 0, sama seperti kode preloadernya.
-       Kalau baca ditolak, tulis literal 1 seperti mtkclient reset_to_brom(). */
-    uint32_t rst_val = 1u;
-    uint8_t rb[4];
-    if (read32_block(RST_CON, 1, rb, 2500)) {
-        rst_val = le_u32(rb) | 1u;
-        log_line("Enter BROM: rst_con current value read, will write 0x%08X.", rst_val);
-    } else {
-        log_line("Enter BROM: rst_con read failed; writing literal 1 (mtkclient reset_to_brom).");
+    jump = jump_da(0x00200000);
+    if (jump == JUMP_ECHO_MISMATCH) {
+        log_line("Enter BROM: JUMP_DA not OK - chain stopped before any register access. Send the log.");
+        set_status("DA jump failed. Send the log; unplug the cable to end the session.");
+        return;
     }
-    if (!write32_once(RST_CON, rst_val)) {
+    sync = consume_da_sync();
+    if (sync != 0xC0) {
+        log_line("Enter BROM: DA sync byte 0xC0 not read - chain stopped before any register access. Send the log.");
+        set_status("DA sync byte missing. Send the log; unplug the cable to end the session.");
+        return;
+    }
+    g_classic_jumped = 1;
+    log_line("Enter BROM: DA1 jumped, byte 0xC0 read - running Stage 3a auto chain.");
+    if (!auto_da_chain()) {
+        log_line("Enter BROM: Stage 3a did not pass - chain stopped before any register access. Send the log.");
+        set_status("Stage 3a failed. Send the log; unplug the cable to end the session.");
+        return;
+    }
+
+    /* 2. BOOT_TO DA2 stok. */
+    if (!da_boot_stock_da2()) {
+        log_line("Enter BROM: stock DA2 did not boot - no register command was sent. Send the log.");
+        set_status("DA2 stage failed. Send the log; unplug the cable to end the session.");
+        return;
+    }
+
+    /* 3. Baca register volatil via DA2 (read-only). */
+    log_line("Enter BROM: reading registers via DA2 (read-only)...");
+    da_read_register(BOOT_MISC0, &misc0_val);
+    log_line("Enter BROM: BOOT_MISC0 readback above (rejected in stock DA2 is expected).");
+    da_read_register(MISC_LOCK, NULL);
+    have_rst = da_read_register(RST_CON, &rst_val_read);
+
+    /* 4. Tulis urutan volatil; berhenti di penolakan pertama. */
+    log_line("Enter BROM: writing volatile register sequence via DA2 (BOOT_MISC0=0x1001A080, from preloader dump).");
+    if (!da_write_register(MISC_LOCK, 0xAD98u)) {
+        log_line("Enter BROM: DA2 rejected step 1 - stopped, nothing was written. Send the log.");
+        set_status("DA2 register write rejected - nothing written. Send the log; unplug the cable to end the session.");
+        return;
+    }
+    /* rst_con: read-modify-write bit 0 bila baca DA2 berhasil; bila
+       ditolak tulis literal 1 seperti mtkclient reset_to_brom(). */
+    rst_val = have_rst ? (rst_val_read | 1u) : 1u;
+    log_line(have_rst
+        ? "Enter BROM: rst_con read via DA2, will write 0x%08X (bit 0 set)."
+        : "Enter BROM: rst_con read via DA2 was rejected; writing literal 1 (mtkclient reset_to_brom).",
+        rst_val);
+    if (!da_write_register(RST_CON, rst_val)) {
         log_line("Enter BROM: step 2 failed - stopped. Send the log.");
+        set_status("Step 2 write failed. Send the log; unplug the cable to end the session.");
         return;
     }
-    if (!write32_once(MISC_LOCK, 0u)) {
+    if (!da_write_register(MISC_LOCK, 0u)) {
         log_line("Enter BROM: step 3 failed - stopped. Send the log.");
+        set_status("Step 3 write failed. Send the log; unplug the cable to end the session.");
         return;
     }
-    /* Langkah terakhir: setelah nilai ini ditulis unit bisa langsung reset,
-       jadi echo/status ekor boleh saja gagal karena USB lepas. Apapun hasilnya,
-       port ditutup dan Pantau dipasang lagi untuk menunggu 0x0003. */
-    int final_ok = write32_once(BOOT_MISC0, 0x444CFFFD);
+    /* Langkah terakhir: setelah nilai ini ditulis unit bisa langsung
+       reset, jadi status boleh saja hilang karena USB lepas. */
+    final_ok = da_write_register(BOOT_MISC0, 0x444CFFFD);
     log_line(final_ok
-        ? "Enter BROM: BOOT_MISC0 written (0x444CFFFD). Waiting for BROM 0x0003."
+        ? "Enter BROM: BOOT_MISC0 written via DA2 (0x444CFFFD). Waiting for BROM 0x0003."
         : "Enter BROM: final write did not confirm (unit may have reset mid-write). Waiting for BROM 0x0003.");
     transport_close();
     g_stage = STAGE_NONE;
@@ -981,7 +1047,7 @@ static int send_da_classic(const uint8_t *bytes, int len) {
     log_line("SEND_DA: file is not a recognized AllInOne container - sent as-is as a raw DA image (%d bytes, sig 0).", len);
     return send_da_image(bytes, len, 0, 0x00200000);
 }
-enum { JUMP_PROVEN = 0, JUMP_STATUS_UNPROVEN = 1, JUMP_ECHO_MISMATCH = 2 };
+/* enum JUMP_* dideklarasikan di atas action_enter_brom. */
 static int jump_da(uint32_t addr) {
     if (!send_cmd(0xD5)) return JUMP_ECHO_MISMATCH;
     uint8_t b[4] = {(uint8_t)(addr>>24),(uint8_t)(addr>>16),(uint8_t)(addr>>8),(uint8_t)addr};
