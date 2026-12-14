@@ -56,12 +56,12 @@ The deep research records live in [`proyek/STATUS.md`](proyek/STATUS.md) and the
 
 ## PC companion (Windows x64)
 
-- [`files/AIO-BROM-PC.exe`](files/AIO-BROM-PC.exe) — 1,950,002 bytes, SHA-256 `21f9610ac85c4cb1619fa0f16cd76a926a71a00bc51d9fa4e7bc80c47577dd50`.
-- Direct download (release asset): [`AIO-BROM-PC.exe`](https://github.com/pstrabed-dot/aio-p661n-rescue/releases/download/pc-brom-2026.12.14/AIO-BROM-PC.exe).
-- Features: monitor + auto handshake, read-only test, **Masuk BROM (uji crash + tahan Vol Up)**, **Run BROM Patch (Kamakiri2)**, Send DA, **Dump Preloader (baca-saja)**, **Probe Register BROM (baca-saja)**, DA session stages, NVRAM/NVDATA backup, brick diagnosis, and the BROM entry guide.
+- [`files/AIO-BROM-PC.exe`](files/AIO-BROM-PC.exe) — 1,949,490 bytes, SHA-256 `ff1c04a7e81775e8df61769853138c9add8504d2ae18699314ae346fa276108e` (simple build, 7 buttons).
+- Direct download (release asset): [`AIO-BROM-PC.exe`](https://github.com/pstrabed-dot/aio-p661n-rescue/releases/download/pc-simple-2026.12.14/AIO-BROM-PC.exe).
+- Features: **Start Monitor**, **Dump Preloader (read-only)**, **Enter BROM (Test)**, **Run Kamakiri2**, **Read BROM Registers (read-only)**, **Disconnect**, **Guide**.
 - Panduan lengkap + batas aman: [`pc/BACA-AIO-BROM-PC.md`](pc/BACA-AIO-BROM-PC.md).
 - Source: `pc/src/`; build: `pc/tools/build-windows.sh` (mingw-w64).
-- Status: **BUILT, UNPROVEN on a BROM 0x0003 unit**. `Masuk BROM (uji)` is one non-destructive experiment, not a guarantee. The `BOOT_MISC0` address is still unconfirmed — dump/probe first, do not write registers.
+- Status: **BUILT, UNPROVEN on a BROM 0x0003 unit**. `Enter BROM (Test)` is one non-destructive experiment, not a guarantee. The `BOOT_MISC0` address is still unconfirmed — dump/read registers first, do not write registers.
 
 ## v1.4.14 results — BROM Patch (Kamakiri2)
 

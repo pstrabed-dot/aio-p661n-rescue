@@ -413,7 +413,7 @@ static int g_watching = 0;
 static int g_brom_attempts = 0;
 static uint8_t *g_da_file = NULL;
 static int g_da_file_len = 0;
-static char g_da_name[260] = "MT6833_2.bin (tertanam di aplikasi)";
+static char g_da_name[260] = "MT6833_2.bin (embedded)";
 
 static const char *stage_name(int s) {
     return s == STAGE_BROM ? "BROM" : s == STAGE_PRELOADER ? "PRELOADER"
@@ -611,21 +611,21 @@ static uint32_t le_u32(const uint8_t *d);
 static int read32_block(uint32_t addr, uint32_t dwords, uint8_t *out, int timeout_ms) {
     if (dwords == 0 || dwords > 0x4000) return 0;
     if (!send_cmd(0xD1)) return 0;
-    if (!write_echo32(addr)) { log_line("READ32: alamat 0x%08X tidak digemakan.", addr); return 0; }
-    if (!write_echo32(dwords)) { log_line("READ32: jumlah dword tidak digemakan."); return 0; }
+    if (!write_echo32(addr)) { log_line("READ32: address 0x%08X was not echoed.", addr); return 0; }
+    if (!write_echo32(dwords)) { log_line("READ32: dword count was not echoed."); return 0; }
     int status = read_word_be(3000);
     if (status < 0 || status > 0xFF) {
-        log_line("READ32: status 0x%04X untuk 0x%08X ditolak (di luar whitelist).", status & 0xFFFF, addr);
+        log_line("READ32: status 0x%04X for 0x%08X was rejected (outside the whitelist).", status & 0xFFFF, addr);
         return 0;
     }
     int total = (int)(dwords * 4);
     if (!io_read(out, total, timeout_ms)) {
-        log_line("READ32: data 0x%08X tidak terbaca (timeout).", addr);
+        log_line("READ32: data at 0x%08X could not be read (timeout).", addr);
         return 0;
     }
     int status2 = read_word_be(3000);
     if (status2 < 0 || status2 > 0xFF) {
-        log_line("READ32: status penutup 0x%04X untuk 0x%08X.", status2 & 0xFFFF, addr);
+        log_line("READ32: tail status 0x%04X for 0x%08X.", status2 & 0xFFFF, addr);
         return 0;
     }
     /* Wire: setiap dword big-endian (mtkclient rdword ">I"). Memori:
@@ -639,15 +639,15 @@ static int read32_block(uint32_t addr, uint32_t dwords, uint8_t *out, int timeou
 
 static void save_buffer_with_sha(const char *path, const uint8_t *data, int len) {
     FILE *f = fopen(path, "wb");
-    if (!f) { log_line("Tidak bisa menulis file: %s", path); return; }
+    if (!f) { log_line("Cannot write file: %s", path); return; }
     if (len > 0 && fwrite(data, 1, (size_t)len, f) != (size_t)len) {
         fclose(f);
-        log_line("Gagal menulis utuh: %s", path);
+        log_line("Failed to write the full file: %s", path);
         return;
     }
     fclose(f);
     char sha[65]; sha256_hex(data, (size_t)len, sha);
-    log_line("Tersimpan: %s (%d byte)", path, len);
+    log_line("Saved: %s (%d bytes)", path, len);
     log_line("SHA-256: %s", sha);
 }
 
@@ -657,18 +657,18 @@ static void save_buffer_with_sha(const char *path, const uint8_t *data, int len)
    Ini BACA-SAJA: tidak ada SEND_DA, WRITE32, atau reset. */
 static void dump_preloader(void) {
     if (!g_handshake_ok) {
-        log_line("Dump Preloader: belum ada sesi. Mulai Pantau lalu colok HP dulu.");
+        log_line("Dump Preloader: no session. Click Start Monitor, then plug in the phone.");
         return;
     }
     if (g_stage != STAGE_PRELOADER && g_stage != STAGE_BROM) {
-        log_line("Dump Preloader: sesi ini bukan preloader/BROM.");
+        log_line("Dump Preloader: this session is not preloader/BROM.");
         return;
     }
     uint8_t *head = malloc(0x10000);
-    if (!head) { log_line("Dump Preloader: memori tidak cukup."); return; }
-    log_line("Dump Preloader: membaca 64 KB di 0x00200000 (baca-saja)...");
+    if (!head) { log_line("Dump Preloader: not enough memory."); return; }
+    log_line("Dump Preloader: reading 64 KB at 0x00200000 (read-only)...");
     if (!read32_block(0x00200000, 0x10000 / 4, head, 15000)) {
-        log_line("Dump Preloader: blok awal gagal dibaca. Tidak ada yang ditulis ke perangkat.");
+        log_line("Dump Preloader: the first block could not be read. Nothing was written to the device.");
         free(head);
         return;
     }
@@ -685,24 +685,24 @@ static void dump_preloader(void) {
     SYSTEMTIME st; GetLocalTime(&st);
     char outpath[MAX_PATH];
     if (idx < 0) {
-        log_line("Dump Preloader: pola header tidak ditemukan di 0x00200000.");
+        log_line("Dump Preloader: header pattern not found at 0x00200000.");
         snprintf(outpath, sizeof(outpath), "%s\\preloader-ram-probe-%04d%02d%02d-%02d%02d%02d.bin",
                  base, st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond);
         save_buffer_with_sha(outpath, head, 0x10000);
-        log_line("64 KB probe disimpan untuk analisis offline. Kirim file ini + log.");
+        log_line("Saved a 64 KB probe for offline analysis. Send this file + the log.");
         free(head);
         return;
     }
     uint32_t length = le_u32(head + idx + 0x20);
-    log_line("Dump Preloader: header ditemukan di offset 0x%X, field panjang 0x%X (%u byte).",
+    log_line("Dump Preloader: header found at offset 0x%X, length field 0x%X (%u bytes).",
              idx, length, length);
     if (length < 0x1000 || length > 0x800000) {
-        log_line("Dump Preloader: panjang tidak masuk akal - berhenti, tidak ada yang ditulis ke perangkat.");
+        log_line("Dump Preloader: implausible length - stopping. Nothing was written to the device.");
         free(head);
         return;
     }
     uint8_t *data = malloc((size_t)length + 4);
-    if (!data) { free(head); log_line("Dump Preloader: memori tidak cukup."); return; }
+    if (!data) { free(head); log_line("Dump Preloader: not enough memory."); return; }
     int have = 0x10000 - idx;
     if ((uint32_t)have > length) have = (int)length;
     memcpy(data, head + idx, (size_t)have);
@@ -714,14 +714,14 @@ static void dump_preloader(void) {
         int dwords = (want + 3) / 4;
         if (!read32_block(0x00200000 + (uint32_t)idx + (uint32_t)pos, (uint32_t)dwords,
                           data + pos, 6000)) {
-            log_line("Dump Preloader: berhenti di 0x%X dari 0x%X - hasil parsial.", pos, length);
+            log_line("Dump Preloader: stopped at 0x%X of 0x%X - partial result.", pos, length);
             break;
         }
         int got = dwords * 4;
         if ((uint32_t)(pos + got) > length) got = (int)(length - (uint32_t)pos);
         pos += got;
         if (pos % (64 * 1024) < 512)
-            log_line("Dump Preloader: %d / %u byte...", pos, length);
+            log_line("Dump Preloader: %d / %u bytes...", pos, length);
     }
     if (pos <= 0) { free(data); return; }
     snprintf(outpath, sizeof(outpath), "%s\\preloader-p661n-%04d%02d%02d-%02d%02d%02d.bin",
@@ -737,42 +737,42 @@ static void dump_preloader(void) {
                 name[n] = c;
             }
             name[n] = 0;
-            if (n > 0) log_line("Nama di header preloader: %s", name);
+            if (n > 0) log_line("Preloader header name: %s", name);
             break;
         }
     }
     free(data);
     if ((uint32_t)pos < length)
-        log_line("Dump Preloader: parsial %d dari %u byte. Kirim file + log; sisanya dicari offline.", pos, length);
+        log_line("Dump Preloader: partial %d of %u bytes. Send the file + log; the rest will be found offline.", pos, length);
     else
-        log_line("Dump Preloader: selesai. Kirim file .bin + SHA-256 + log untuk analisis alamat BOOT_MISC0.");
+        log_line("Dump Preloader: done. Send the .bin + SHA-256 + log for BOOT_MISC0 analysis.");
 }
 
 /* Probe register kandidat BROM. BACA-SAJA; tidak menulis register. */
 static void probe_brom_registers(void) {
     if (!g_handshake_ok) {
-        log_line("Probe Register: belum ada sesi. Mulai Pantau lalu colok HP dulu.");
+        log_line("Register Probe: no session. Click Start Monitor, then plug in the phone.");
         return;
     }
     static const uint32_t addrs[] = {
         0x1001A080, 0x1001A100, 0x1001A108,
         0x10000818, 0x10007000, 0x10007008
     };
-    log_line("Probe Register BROM (baca-saja) - kandidat dari mtkclient/exploit_handler:");
+    log_line("BROM register probe (read-only) - candidates from mtkclient/exploit_handler:");
     for (size_t i = 0; i < sizeof(addrs)/sizeof(addrs[0]); i++) {
         uint8_t b[4];
         if (read32_block(addrs[i], 1, b, 2500)) {
             uint32_t v = le_u32(b);
             log_line("  0x%08X = 0x%08X", addrs[i], v);
             if (addrs[i] == 0x1001A080 && (v & 0xFFFF0000u) == 0x444C0000u)
-                log_line("    -> magic 0x444C0000 terlihat: kandidat BOOT_MISC0 kuat.");
+                log_line("    -> magic 0x444C0000 seen: strong BOOT_MISC0 candidate.");
             if (addrs[i] == 0x1001A100)
-                log_line("    -> kandidat misc_lock (kunci 0xAD98 ditulis ke sini).");
+                log_line("    -> misc_lock candidate (key 0xAD98 is written here).");
         } else {
-            log_line("  0x%08X = gagal dibaca/ditolak", addrs[i]);
+            log_line("  0x%08X = read failed/rejected", addrs[i]);
         }
     }
-    log_line("Probe selesai. Kirim log ini; JANGAN menulis register sebelum alamatnya terkonfirmasi.");
+    log_line("Probe done. Send this log; do NOT write any register until the address is confirmed.");
 }
 
 static DWORD WINAPI watch_thread(LPVOID unused);
@@ -787,47 +787,47 @@ static DWORD WINAPI watch_thread_after_crash(LPVOID unused) {
    flash dan tidak mengubah partisi. */
 static void action_enter_brom(void) {
     if (!g_handshake_ok) {
-        log_line("Masuk BROM: belum ada sesi. Mulai Pantau lalu colok HP dulu.");
+        log_line("Enter BROM: no session. Click Start Monitor, then plug in the phone.");
         return;
     }
     if (g_stage == STAGE_BROM) {
-        log_line("Masuk BROM: sesi ini SUDAH BROM 0x0003. Tekan Run BROM Patch (Kamakiri2).");
+        log_line("Enter BROM: this session is ALREADY BROM 0x0003. Click Run Kamakiri2.");
         return;
     }
     if (g_stage != STAGE_PRELOADER) {
-        log_line("Masuk BROM: butuh sesi preloader 0x2000.");
+        log_line("Enter BROM: needs a preloader 0x2000 session.");
         return;
     }
     if (g_brom_attempts >= 1) {
-        log_line("Masuk BROM: sudah dicoba sekali di aplikasi ini. Jangan ulangi crash; kirim log + hasil Dump Preloader.");
+        log_line("Enter BROM: already tried once in this app. Do not crash again; send the log + Dump Preloader result.");
         return;
     }
     if (MessageBoxA(g_hwnd,
-        "Masuk BROM (uji) - satu percobaan\n\n"
-        "Aplikasi mengirim READ32 ke alamat 0 (perintah baca, bukan tulis flash). "
-        "Preloader bisa crash dan unit reboot.\n\n"
-        "Siapkan: TAHAN tombol Volume Up sekarang, lalu klik Yes. "
-        "Tetap tahan sekitar 5 detik setelah unit reboot. Jika BROM 0x0003 muncul, "
-        "aplikasi akan menyambung sendiri dan tombol Kamakiri2 terbuka.\n\n"
-        "Tidak ada erase, tidak ada tulis partisi, tidak ada preloader yang dihapus.\n"
-        "Kalau yang muncul preloader 0x2000 lagi, berhenti dan kirim log.\n\n"
-        "Lanjut satu percobaan?",
-        "Masuk BROM (uji)", MB_YESNO | MB_ICONWARNING) != IDYES)
+        "Enter BROM (Test) - one attempt\n\n"
+        "The app sends READ32 to address 0 (a read command, not a flash write). "
+        "The preloader may crash and the unit may reboot.\n\n"
+        "Get ready: HOLD Volume Up now, then click Yes. "
+        "Keep holding about 5 seconds after the unit reboots. If BROM 0x0003 appears, "
+        "the app connects automatically and Run Kamakiri2 becomes available.\n\n"
+        "No erase, no partition write, no preloader is deleted.\n"
+        "If preloader 0x2000 appears again, stop and send the log.\n\n"
+        "Continue with one attempt?",
+        "Enter BROM (Test)", MB_YESNO | MB_ICONWARNING) != IDYES)
         return;
-    log_line("Masuk BROM: percobaan 1/1. Mengirim crash probe READ32 0x00000000, 0x100 dword (baca-saja).");
+    log_line("Enter BROM: attempt 1/1. Sending crash probe READ32 0x00000000, 0x100 dwords (read-only).");
     g_brom_attempts++;
-    if (!send_cmd(0xD1)) { log_line("Masuk BROM: perintah 0xD1 tidak digemakan."); return; }
-    if (!write_echo32(0x00000000)) { log_line("Masuk BROM: alamat 0 tidak digemakan."); return; }
-    if (!write_echo32(0x00000100)) { log_line("Masuk BROM: jumlah dword tidak digemakan."); return; }
-    log_line("Masuk BROM: probe terkirim. Menutup port; tahan Vol Up.");
+    if (!send_cmd(0xD1)) { log_line("Enter BROM: command 0xD1 was not echoed."); return; }
+    if (!write_echo32(0x00000000)) { log_line("Enter BROM: address 0 was not echoed."); return; }
+    if (!write_echo32(0x00000100)) { log_line("Enter BROM: dword count was not echoed."); return; }
+    log_line("Enter BROM: probe sent. Closing the port; keep holding Vol Up.");
     transport_close();
     g_stage = STAGE_NONE;
     ladder_reset();
     g_handshake_ok = 0;
-    set_status("Menunggu BROM 0x0003... tahan Vol Up, lepas setelah ±5 detik.");
+    set_status("Waiting for BROM 0x0003... hold Vol Up, release after about 5 seconds.");
     g_watching = 1;
     CreateThread(NULL, 0, watch_thread_after_crash, NULL, 0, NULL);
-    log_line("Masuk BROM: Pantauan di-arm ulang otomatis. Jika yang muncul preloader 0x2000 lagi, jangan ulangi crash - kirim log.");
+    log_line("Enter BROM: monitoring re-armed automatically. If preloader 0x2000 appears again, do not crash again - send the log.");
 }
 
 /* ---- ekstrak DA1 kontainer AllInOne (DaInspectorLogic.extractDa1) ---- */
@@ -960,7 +960,7 @@ static int fetch_line_coding(void) {
     uint8_t buf[8]; memset(buf, 0, sizeof(buf));
     int n = io_ctrl(0xA1, 0x21, 0, 0, buf, 7, 1000);
     if (n == -2) {
-        log_line("Linecode: jalur ini butuh transfer kontrol USB mentah. Di PC itu hanya terbuka bila perangkat terikat driver WinUSB (Zadig), bukan driver VCOM/COM. Ganti driver perangkat BROM ke WinUSB untuk Linecode/Kamakiri2, atau pakai jalur klasik Send DA lewat COM.");
+        log_line("Linecode: this path needs raw USB control transfers. On a PC that only works when the device is bound to the WinUSB driver (Zadig), not the VCOM/COM driver. Switch the BROM device to WinUSB for Linecode/Kamakiri2, or use the classic Send DA path over COM.");
         return 0;
     }
     if (n < 0) {
@@ -1053,8 +1053,8 @@ static int linecode_t1(int wvalue) {
         uint8_t d[4];
         int st = da_read(0xDFE0, 4, d, wvalue);
         if (st == 0) { values[i] = le_u32(d); have[i] = 1; }
-        if (have[i]) log_line("Linecode T1: bacaan 0xDFE0 #%d = 0x%08X", i+1, values[i]);
-        else log_line("Linecode T1: bacaan 0xDFE0 #%d = failed", i+1);
+        if (have[i]) log_line("Linecode T1: read 0xDFE0 #%d = 0x%08X", i+1, values[i]);
+        else log_line("Linecode T1: read 0xDFE0 #%d = failed", i+1);
     }
     int verdict;
     if (!have[0] || !have[1]) verdict = 2;
@@ -1104,7 +1104,7 @@ static int kamakiri_run(int wvalue) {
     sha256_hex(asset_payload, asset_payload_len, sha);
     if (asset_payload_len != 612 ||
         strcmp(sha, "921590545eadd986ebdb152e268afea672e0d0930c43a0b25c5743623569ef03") != 0) {
-        log_line("Kamakiri2 FAILED: payload %u bytes SHA-256 %s bukan pin.",
+        log_line("Kamakiri2 FAILED: payload %u bytes SHA-256 %s is not pinned.",
                  asset_payload_len, sha);
         return 1;
     }
@@ -1158,8 +1158,8 @@ static void disconnect_all(void) {
     g_stage = STAGE_NONE;
     ladder_reset();
     g_linecode_ok = 0;
-    log_line("Sesi diputus. Tangga mulai dari nol.");
-    set_status("Terputus. Tekan Mulai Pantau, lalu colok HP.");
+    log_line("Session closed. Ladder reset to zero.");
+    set_status("Disconnected. Click Start Monitor, then plug in the phone.");
 }
 static int connect_found(int transport_kind, const char *id, int pid) {
     int stage = pid == 0x0003 ? STAGE_BROM : STAGE_PRELOADER;
@@ -1168,7 +1168,7 @@ static int connect_found(int transport_kind, const char *id, int pid) {
         static char last_fail[512] = "";
         if (strcmp(last_fail, id) != 0) {
             strncpy(last_fail, id, sizeof(last_fail) - 1);
-            log_line("Gagal membuka %s (error Windows %lu). Pantauan lanjut, cabut-colok lagi atau cek driver.",
+            log_line("Could not open %s (Windows error %lu). Still watching; replug or check the driver.",
                      id, GetLastError());
         }
         return 0;
@@ -1176,22 +1176,22 @@ static int connect_found(int transport_kind, const char *id, int pid) {
     g_stage = stage;
     g_linecode_ok = 0;
     ladder_reset();
-    log_line("Terhubung: %s tahap %s lewat %s.", id, stage_name(stage),
-             transport_kind == TR_COM ? "port COM (driver VCOM)" : "WinUSB");
-    set_status("Terhubung %s (%s). Handshake...", id, stage_name(stage));
+    log_line("Connected: %s stage %s via %s.", id, stage_name(stage),
+             transport_kind == TR_COM ? "COM port (VCOM driver)" : "WinUSB");
+    set_status("Connected %s (%s). Handshake...", id, stage_name(stage));
     if (!brom_handshake(stage)) {
-        set_status("Handshake gagal. Cabut kabel, sesi baru.");
+        set_status("Handshake failed. Unplug the cable and start a new session.");
         return 0;
     }
     g_handshake_ok = 1;
-    set_status("Handshake OK (%s). Tes read-only otomatis...", stage_name(stage));
+    set_status("Handshake OK (%s). Running the read-only test...", stage_name(stage));
     run_read_only();
     if (g_stage == STAGE_BROM)
-        set_status("BROM 0x0003 aktif. Klik Run BROM Patch (Kamakiri2).");
+        set_status("BROM 0x0003 is active. Click Run Kamakiri2.");
     else
         set_status(g_hw_code == 0x0989
-            ? "MT6833 preloader 0x2000. Untuk BROM: tahan Vol Up + klik Masuk BROM (uji)."
-            : "Terhubung. HW code belum terbukti MT6833, lihat log.");
+            ? "MT6833 preloader 0x2000. For BROM: hold Vol Up + click Enter BROM (Test)."
+            : "Connected. HW code is not proven MT6833; see the log.");
     return 1;
 }
 static DWORD WINAPI watch_thread(LPVOID unused) {
@@ -1205,7 +1205,7 @@ static DWORD WINAPI watch_thread(LPVOID unused) {
         if (nu > 0) {
             if (strcmp(last_seen, usb[0].path) != 0) {
                 strncpy(last_seen, usb[0].path, sizeof(last_seen) - 1);
-                log_line("Perangkat MediaTek tertangkap (WinUSB): VID 0x0E8D PID 0x%04X.", usb[0].pid);
+                log_line("MediaTek device caught (WinUSB): VID 0x0E8D PID 0x%04X.", usb[0].pid);
             }
             g_busy = 1;
             int ok = connect_found(TR_WINUSB, usb[0].path, usb[0].pid);
@@ -1221,7 +1221,7 @@ static DWORD WINAPI watch_thread(LPVOID unused) {
                 (ports[i].pid == 0x0003 || ports[i].pid == 0x2000)) {
                 if (strcmp(last_seen, ports[i].port) != 0) {
                     strncpy(last_seen, ports[i].port, sizeof(last_seen) - 1);
-                    log_line("Port MediaTek tertangkap: %s VID 0x0E8D PID 0x%04X (driver COM).",
+                    log_line("MediaTek port caught: %s VID 0x0E8D PID 0x%04X (COM driver).",
                              ports[i].port, ports[i].pid);
                 }
                 g_busy = 1;
@@ -1238,15 +1238,15 @@ static DWORD WINAPI watch_thread(LPVOID unused) {
 /* Rantai otomatis sesudah 0xC0: attach + sync + storage (T3a). */
 static int auto_da_chain(void) {
     if (!da_attach(1)) {
-        log_line("Rantai otomatis: sesi DA tidak bisa ditempel. Tombol Connect DA Session masih bisa dicoba selagi DA hidup.");
+        log_line("Auto chain: the DA session could not be attached.");
         return 0;
     }
     if (!da_sync_storage()) {
-        log_line("Stage 3a (rantai otomatis) belum lolos - lihat log sesi DA.");
+        log_line("Stage 3a (auto chain) did not pass - see the DA session log.");
         return 0;
     }
     g_t3a = 1;
-    log_line("Stage 3a PASSED (rantai otomatis sesudah lompatan): DA hidup, info storage terbaca.");
+    log_line("Stage 3a PASSED (auto chain after jump): DA is alive, storage info read.");
     return 1;
 }
 static const uint8_t *current_da(int *len) {
@@ -1255,28 +1255,28 @@ static const uint8_t *current_da(int *len) {
     return asset_da_classic;
 }
 static void action_send_da(void) {
-    if (!g_handshake_ok) { log_line("Send DA: belum ada sesi. Mulai Pantau lalu colok HP dulu."); return; }
+    if (!g_handshake_ok) { log_line("Send DA: no session. Click Start Monitor, then plug in the phone."); return; }
     int len; const uint8_t *bytes = current_da(&len);
     char sha[65]; sha256_hex(bytes, len, sha);
     int pinned = strcmp(sha, "fd05df0a1b8f96b137e886bd84e37ccf9749b562353e04ded316caa4f9153d02") == 0;
     /* classicDaVerdict AIO */
     if (g_stage != STAGE_BROM && g_stage != STAGE_PRELOADER) {
-        log_line("Send DA ditolak: tahap sesi ini bukan BROM/preloader.");
+        log_line("Send DA rejected: this session is not BROM/preloader.");
         return;
     }
     if (g_stage == STAGE_PRELOADER && !pinned && !g_t2) {
-        log_line("Send DA ditolak: dari sesi PRELOADER hanya MT6833_2.bin terpin hash (fd05df0a...) yang diterima. File sekarang SHA-256 %s.", sha);
+        log_line("Send DA rejected: from a PRELOADER session only the pinned MT6833_2.bin hash (fd05df0a...) is accepted. Current file SHA-256 %s.", sha);
         return;
     }
     char msg[1024];
     snprintf(msg, sizeof(msg),
         "Send DA now?\n\nFile: %s\nDestination: target RAM via %s.\n%s\n\n"
         "Last gate (Read-Only Test): %s\n\n"
-        "DA hanya dimuat ke SRAM, tidak menulis flash. Keluar sesi: cabut kabel.",
+        "DA is only loaded into SRAM; no flash write. To end the session: unplug the cable.",
         g_da_name, g_stage == STAGE_PRELOADER ? "preloader" : "BROM",
-        g_t2 ? "LINECODE LADDER ACTIVE: yang dikirim DA1 ter-ikat-hash untuk DA2 ter-patch."
+        g_t2 ? "LINECODE LADDER ACTIVE: the DA1 sent is hash-bound to the patched DA2."
              : "",
-        g_config_raw >= 0 ? "sudah terbaca, lihat log" : "belum terbaca sesi ini");
+        g_config_raw >= 0 ? "already read, see the log" : "not read in this session");
     if (MessageBoxA(g_hwnd, msg, "Send DA now?", MB_YESNO | MB_ICONWARNING) != IDYES)
         return;
     /* Rantai menyembuhkan diri: maks 3 percobaan sebelum 0xC0. */
@@ -1289,11 +1289,11 @@ static void action_send_da(void) {
             int da1_len = 0, da1_sig = 0, da2_len = 0, da2_sig = 0;
             if (dapatch_ladder_extract(bytes, len, &da1, &da1_len, &da1_sig,
                                        &da2, &da2_len, &da2_sig)) {
-                log_line("SEND_DA (tangga Linecode): DA1 ter-ikat-hash %d byte @0x00200000, sig %d byte.", da1_len, da1_sig);
+                log_line("SEND_DA (Linecode ladder): hash-bound DA1 %d bytes @0x00200000, sig %d bytes.", da1_len, da1_sig);
                 sent = send_da_image(da1, da1_len, da1_sig, 0x00200000);
                 free(da1); free(da2);
             } else {
-                log_line("LINECODE LADDER: file ini ditolak untuk tangga - DA1 klasik yang dikirim. Upload DA2 butuh MT6833_2.bin.");
+                log_line("LINECODE LADDER: this file was rejected for the ladder - sending the classic DA1. DA2 upload needs MT6833_2.bin.");
                 sent = send_da_classic(bytes, len);
             }
         } else {
@@ -1316,12 +1316,12 @@ static void action_send_da(void) {
         if (g_t2) g_da_jumped = 1; else g_classic_jumped = 1;
         log_line("DA JUMPED and sync byte 0xC0 read on the same connection - DA is alive.");
         if (auto_da_chain())
-            set_status("DA hidup, Stage 3a lolos otomatis. Lanjut Upload DA2 + Partition Table.");
+            set_status("DA is alive; Stage 3a passed automatically. Send the log.");
         else
-            set_status("DA hidup (0xC0). Tekan Connect DA Session / Sync + Storage Info.");
+            set_status("DA is alive (0xC0), but Stage 3a did not pass. Send the log.");
         return;
     }
-    set_status("Rantai DA gagal sesudah 3 percobaan. Lihat log, cabut kabel untuk sesi baru.");
+    set_status("DA chain failed after 3 attempts. See the log; unplug the cable for a new session.");
 }
 static void action_kamakiri(void) {
     if (!g_handshake_ok || g_stage != STAGE_BROM) {
@@ -1339,18 +1339,18 @@ static void action_kamakiri(void) {
     int da1_len = 0, da1_sig = 0, da2_len = 0, da2_sig = 0;
     if (!dapatch_pair_extract(asset_da_pair, (int)asset_da_pair_len,
                               &da1, &da1_len, &da1_sig, &da2, &da2_len, &da2_sig)) {
-        log_line("Kamakiri2 gate rejected: kontainer pasangan tertanam tidak lolos verifikasi.");
+        log_line("Kamakiri2 gate rejected: the embedded pair container did not pass verification.");
         return;
     }
     free(da2);
     if (MessageBoxA(g_hwnd,
         "BROM Patch (Kamakiri2) - Experimental\n\n"
-        "Hanya untuk unit yang SUDAH parkir di BROM (0x0003) sendiri. "
-        "Sesi preloader tidak cukup.\n\n"
-        "Urutan: payload 612 byte ke SRAM -> handshake + ACK -> SEND_DA DA1 "
-        "kontainer pasangan -> JUMP_DA -> rantai Stage 3a otomatis.\n\n"
-        "Preloader tidak disentuh. Tidak ada perintah crash. DA1 hanya di SRAM.\n"
-        "Jalur ini belum pernah dijalankan ke perangkat mana pun. Lanjut?",
+        "Only for a unit that is ALREADY in BROM (0x0003). "
+        "A preloader session is not enough.\n\n"
+        "Order: 612-byte payload to SRAM -> handshake + ACK -> SEND_DA with the paired DA1 -> "
+        "JUMP_DA -> automatic Stage 3a chain.\n\n"
+        "The preloader is not touched. No crash command. DA1 stays in SRAM.\n"
+        "This path has never been run on any device. Continue?",
         "BROM Patch (Kamakiri2)", MB_YESNO | MB_ICONWARNING) != IDYES) {
         free(da1);
         return;
@@ -1359,7 +1359,7 @@ static void action_kamakiri(void) {
     int verdict = kamakiri_run(g_t1_wvalue);
     if (verdict != 0) {
         log_line("Kamakiri2 FAILED (%s).", verdict == 2 ? "TRANSPORT" : "FAILED");
-        set_status("Kamakiri2 gagal. Lihat log.");
+        set_status("Kamakiri2 failed. See the log.");
         free(da1);
         return;
     }
@@ -1384,47 +1384,47 @@ static void action_kamakiri(void) {
     g_classic_jumped = 1;
     log_line("Kamakiri2: DA1 jumped and byte 0xC0 read - attaching the DA session automatically.");
     if (auto_da_chain())
-        set_status("Kamakiri2 lolos + Stage 3a otomatis. Lanjut Upload DA2 (pasangan).");
+        set_status("Kamakiri2 passed + automatic Stage 3a. DA is alive; send the log.");
     else
-        set_status("Kamakiri2: DA1 lompat, Stage 3a belum lolos. Tekan Connect DA Session.");
+        set_status("Kamakiri2: DA1 jumped, but Stage 3a did not pass. See the log.");
 }
 static void action_t1(void) {
     if (!g_handshake_ok || g_stage != STAGE_BROM || g_hw_code != 0x0989) {
-        log_line("Linecode Stage 1 terkunci: butuh sesi BROM 0x0003 + handshake + HW code 0x0989 terbaca dari sesi BROM.");
+        log_line("Linecode Stage 1 locked: needs a BROM 0x0003 session + handshake + HW code 0x0989 read from the BROM session.");
         return;
     }
     int verdict = linecode_t1(0x02FF);
     g_t1_wvalue = 0x02FF;
     if (verdict == 2) {
-        log_line("Linecode T1 belum menentukan dengan wValue 0x02FF - mencoba fallback 0x0200.");
+        log_line("Linecode T1 inconclusive with wValue 0x02FF - trying fallback 0x0200.");
         verdict = linecode_t1(0x0200);
         if (verdict == 0) g_t1_wvalue = 0x0200;
     }
     if (verdict == 0) {
         g_t1 = 1;
-        set_status("Stage 1 lolos. Stage 2 terbuka.");
+        set_status("Stage 1 passed. Stage 2 is open.");
     }
 }
 static void action_t2(void) {
     if (!g_t1 || g_t2) {
-        log_line("Linecode Stage 2 terkunci sampai Stage 1 lolos di sesi yang sama.");
+        log_line("Linecode Stage 2 is locked until Stage 1 passes in the same session.");
         return;
     }
     if (MessageBoxA(g_hwnd,
         "Linecode Stage 2 - warning\n\n"
-        "Tahap ini MENULIS memori sesi BROM target (SRAM): payload ke 0x100A00 "
-        "dan pointer eksekusi diarahkan ke sana.\n\n"
-        "Tulisan ini hanya hidup di sesi BROM yang berjalan, tidak menulis "
-        "flash, tidak permanen, hilang saat daya dicabut. Gagal di tengah = "
-        "HP hang di BROM, pulih dengan power cycle.\n\n"
-        "Tahap ini belum pernah dites ke HP mana pun. Lanjut?",
+        "This stage WRITES to the running BROM session memory (SRAM): payload to 0x100A00 "
+        "and the execution pointer is redirected there.\n\n"
+        "This write only lives in the current BROM session; it does not write flash, "
+        "is not permanent, and disappears when power is removed. A failure in the middle "
+        "leaves the phone hanging in BROM; power-cycle to recover.\n\n"
+        "This stage has never been tested on any phone. Continue?",
         "Linecode Stage 2", MB_YESNO | MB_ICONWARNING) != IDYES)
         return;
     if (linecode_t2(g_t1_wvalue)) {
         g_t2 = 1;
-        set_status("Stage 2 lolos. Send DA tangga terbuka.");
+        set_status("Stage 2 passed. The Send DA ladder is open.");
     } else {
-        set_status("Stage 2 belum terbukti. Lihat log.");
+        set_status("Stage 2 is not proven. See the log.");
     }
 }
 
@@ -1438,30 +1438,15 @@ enum {
 };
 typedef struct { int id; const char *label; } Btn;
 static const Btn g_buttons[] = {
-    {ID_WATCH, "Mulai Pantau"},
-    {ID_READONLY, "Tes Read-Only"},
-    {ID_ENTER_BROM, "Masuk BROM (uji)"},
-    {ID_KAMAKIRI, "Run BROM Patch (Kamakiri2)"},
-
-    {ID_SEND_DA, "Send DA"},
-    {ID_SELECT_DA, "Pilih DA"},
+    {ID_WATCH, "Start Monitor"},
     {ID_DUMP_PRELOADER, "Dump Preloader"},
+    {ID_ENTER_BROM, "Enter BROM (Test)"},
+
+    {ID_KAMAKIRI, "Run Kamakiri2"},
+    {ID_PROBE_BROM, "Read BROM Registers"},
     {ID_DISCONNECT, "Disconnect"},
 
-    {ID_DA_CONNECT, "Connect DA Session"},
-    {ID_DA_SYNC, "Sync + Storage"},
-    {ID_DA2, "Upload DA2"},
-    {ID_DEVINFO, "DevInfo"},
-
-    {ID_BACKUP_NVRAM, "Backup NVRAM"},
-    {ID_BACKUP_NVDATA, "Backup NVDATA"},
-    {ID_PART_DA1, "Baca Partisi DA1"},
-    {ID_CHECK_DA, "Periksa DA"},
-
-    {ID_HOWTO, "Panduan Masuk BROM"},
-    {ID_DIAGNOSIS, "Diagnosis Brick"},
-    {ID_FIRMWARE, "Versi Firmware"},
-    {ID_PROBE_BROM, "Probe Register BROM"},
+    {ID_HOWTO, "Guide"},
 };
 #define N_BUTTONS (sizeof(g_buttons)/sizeof(g_buttons[0]))
 static HWND g_btnwnd[N_BUTTONS];
@@ -1482,7 +1467,7 @@ static int pick_file(char *path_out, int path_size) {
     OPENFILENAMEA ofn; memset(&ofn, 0, sizeof(ofn));
     ofn.lStructSize = sizeof(ofn);
     ofn.hwndOwner = g_hwnd;
-    ofn.lpstrFilter = "DA bin (*.bin)\0*.bin\0Semua file\0*.*\0";
+    ofn.lpstrFilter = "DA bin (*.bin)\0*.bin\0All files\0*.*\0";
     ofn.lpstrFile = path_out;
     ofn.nMaxFile = path_size;
     ofn.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST;
@@ -1490,7 +1475,7 @@ static int pick_file(char *path_out, int path_size) {
 }
 static void save_backup(const char *partition) {
     if (!g_t3b) {
-        log_line("Backup terkunci: butuh Stage 3b lolos di sesi DA ini (PGPT terbaca dari DA2).");
+        log_line("Backup locked: needs Stage 3b in this DA session (PGPT read from DA2).");
         return;
     }
     char dir[MAX_PATH];
@@ -1503,16 +1488,16 @@ static void save_backup(const char *partition) {
              dir, partition, st.wYear, st.wMonth, st.wDay,
              st.wHour, st.wMinute, st.wSecond);
     if (da_backup_partition(partition, path))
-        log_line("Backup %s tersimpan: %s", partition, path);
+        log_line("Backup %s saved: %s", partition, path);
     else
-        log_line("Backup %s gagal - lihat log sesi DA.", partition);
+        log_line("Backup %s failed - see the DA session log.", partition);
 }
 static DWORD WINAPI action_thread(LPVOID arg) {
     int id = (int)(INT_PTR)arg;
     switch (id) {
         case ID_DISCONNECT: disconnect_all(); break;
         case ID_READONLY:
-            if (!g_handshake_ok) log_line("Read-Only Test: belum ada sesi. Mulai Pantau lalu colok HP dulu.");
+            if (!g_handshake_ok) log_line("Read-Only Test: no session. Click Start Monitor, then plug in the phone.");
             else run_read_only();
             break;
         case ID_ENTER_BROM: action_enter_brom(); break;
@@ -1523,22 +1508,22 @@ static DWORD WINAPI action_thread(LPVOID arg) {
         case ID_T1: action_t1(); break;
         case ID_T2: action_t2(); break;
         case ID_DA_CONNECT:
-            if (da_attach(0)) log_line("DA Session: tertempel. Lanjut Sync + Storage Info.");
-            else log_line("DA Session: tidak bisa ditempel - DA harus sudah lompat dan menjawab 0xC0 di koneksi ini.");
+            if (da_attach(0)) log_line("DA Session: attached. Next: Sync + Storage Info.");
+            else log_line("DA Session: could not attach - DA must have jumped and answered 0xC0 on this connection.");
             break;
         case ID_DA_SYNC:
             if (!(g_da_jumped || g_classic_jumped))
-                log_line("Sync + Storage Info terkunci: butuh lompatan DA di sesi ini dulu.");
+                log_line("Sync + Storage Info locked: needs a DA jump in this session first.");
             else if (da_sync_storage()) {
                 g_t3a = 1;
-                set_status("Stage 3a lolos. Upload DA2 terbuka.");
+                set_status("Stage 3a passed. Upload DA2 is open.");
             }
             break;
         case ID_DA2:
-            if (!g_t3a) log_line("Upload DA2 terkunci: butuh Stage 3a lolos dulu.");
+            if (!g_t3a) log_line("Upload DA2 locked: needs Stage 3a first.");
             else if (da_upload_da2_partition()) {
                 g_t3b = 1;
-                set_status("Stage 3b lolos. Backup NVRAM/NVDATA terbuka.");
+                set_status("Stage 3b passed. Backup NVRAM/NVDATA is open.");
             }
             break;
         case ID_PART_DA1: da_partition_da1(0); break;
@@ -1557,7 +1542,7 @@ static void layout(HWND hwnd) {
     RECT rc; GetClientRect(hwnd, &rc);
     int w = rc.right, h = rc.bottom;
     MoveWindow(g_status, 12, 10, w - 24, 24, TRUE);
-    int cols = 4, bw = (w - 24 - (cols - 1) * 8) / cols, bh = 44;
+    int cols = 3, bw = (w - 24 - (cols - 1) * 8) / cols, bh = 48;
     int rows = (N_BUTTONS + cols - 1) / cols;
     for (size_t i = 0; i < N_BUTTONS; i++) {
         int x = 12 + (i % cols) * (bw + 8);
@@ -1571,7 +1556,7 @@ static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     switch (msg) {
         case WM_CREATE: {
             g_status = CreateWindowA("STATIC",
-                "Siap. Tekan Mulai Pantau, lalu colok HP mati/donor.",
+                "Ready. Click Start Monitor, then plug in the dead phone.",
                 WS_CHILD | WS_VISIBLE, 12, 10, 800, 24,
                 hwnd, NULL, NULL, NULL);
             for (size_t i = 0; i < N_BUTTONS; i++)
@@ -1664,14 +1649,14 @@ static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             int id = LOWORD(wp);
             if (id == ID_WATCH) {
                 if (g_transport != TR_NONE) {
-                    log_line("Sudah terhubung. Disconnect dulu untuk sesi baru.");
+                    log_line("Already connected. Disconnect first for a new session.");
                     return 0;
                 }
-                if (g_watching) { g_watching = 0; set_status("Pantauan berhenti."); return 0; }
+                if (g_watching) { g_watching = 0; set_status("Monitoring stopped."); return 0; }
                 g_watching = 1;
-                set_status("Memantau perangkat MediaTek... colok HP sekarang.");
-                log_line("Pantauan dimulai. Donor parkir BROM muncul 0E8D:0003; HP sehat muncul sebentar 0E8D:2000 (preloader) dan ditahan sesinya.");
-                log_line("Jalur COM = driver VCOM (klasik). Jalur WinUSB = driver WinUSB/Zadig (wajib untuk Linecode/Kamakiri2).");
+                set_status("Watching for a MediaTek device... plug in the phone now.");
+                log_line("Monitor started. A BROM donor shows 0E8D:0003; a healthy phone shows 0E8D:2000 (preloader) briefly and the session is held.");
+                log_line("COM path = VCOM driver. WinUSB path = WinUSB/Zadig driver.");
                 CreateThread(NULL, 0, watch_thread, NULL, 0, NULL);
                 return 0;
             }
@@ -1680,14 +1665,14 @@ static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                 if (!pick_file(path, MAX_PATH)) return 0;
                 int len = 0;
                 uint8_t *data = read_whole_file(path, &len);
-                if (!data) { log_line("File tidak terbaca: %s", path); return 0; }
+                if (!data) { log_line("File could not be read: %s", path); return 0; }
                 if (id == ID_SELECT_DA) {
                     free(g_da_file);
                     g_da_file = data; g_da_file_len = len;
                     const char *base = strrchr(path, '\\');
                     strncpy(g_da_name, base ? base + 1 : path, sizeof(g_da_name) - 1);
                     char sha[65]; sha256_hex(data, len, sha);
-                    log_line("File DA dipilih: %s (%d byte) SHA-256 %s", g_da_name, len, sha);
+                    log_line("DA file selected: %s (%d bytes) SHA-256 %s", g_da_name, len, sha);
                 } else {
                     const char *base = strrchr(path, '\\');
                     offline_check_da(data, len, base ? base + 1 : path);
@@ -1732,17 +1717,17 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR cmd, int show) {
     wc.hbrBackground = CreateSolidBrush(RGB(18, 18, 18));
     wc.hCursor = LoadCursor(NULL, IDC_ARROW);
     RegisterClassA(&wc);
-    g_hwnd = CreateWindowA("AioBromPc", "AIO BROM PC - P661N",
+    g_hwnd = CreateWindowA("AioBromPc", "AIO BROM PC - P661N (Simple)",
         WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, 1000, 700,
         NULL, NULL, inst, NULL);
     ShowWindow(g_hwnd, show);
     UpdateWindow(g_hwnd);
-    log_line("AIO BROM PC - P661N. Port fitur BROM AIO versi terbaru. Built by @Evenimaycry7");
-    log_line("DA klasik, kontainer pasangan, dan payload sudah tertanam di aplikasi ini.");
-    log_line("Log sesi: %s", g_logpath);
-    log_line("Tekan Mulai Pantau SEBELUM mencolok HP.");
-    log_line("Fitur baru: Masuk BROM (uji crash READ32 + tahan Vol Up), Dump Preloader (baca RAM 0x00200000), Probe Register BROM (baca-saja).");
-    log_line("Batas: tidak ada erase/tulis partisi. Dump & probe tidak menulis apa pun.");
+    log_line("AIO BROM PC - P661N (Simple). Built by @Evenimaycry7");
+    log_line("Embedded: classic DA, paired DA container, Kamakiri2 payload.");
+    log_line("Log file: %s", g_logpath);
+    log_line("Click Start Monitor BEFORE plugging in the phone.");
+    log_line("Buttons: Start Monitor, Dump Preloader, Enter BROM (Test), Run Kamakiri2, Read BROM Registers, Disconnect, Guide.");
+    log_line("Safety: no erase, no partition write. Dump and register read are read-only.");
     MSG m;
     while (GetMessageA(&m, NULL, 0, 0) > 0) {
         TranslateMessage(&m);
