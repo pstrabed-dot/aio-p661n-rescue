@@ -1,6 +1,7 @@
 # AIO BROM PC — panduan singkat (Windows x64)
 
 File: `files/AIO-BROM-PC.exe`  
+Unduh langsung: https://github.com/pstrabed-dot/aio-p661n-rescue/releases/download/pc-brom-2026.12.14/AIO-BROM-PC.exe  
 Ukuran: 1.950.002 byte  
 SHA-256: `21f9610ac85c4cb1619fa0f16cd76a926a71a00bc51d9fa4e7bc80c47577dd50`  
 Build: 14 Des 2026, dari `pc/src/` + aset terpin.
