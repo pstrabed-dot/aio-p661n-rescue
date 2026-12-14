@@ -2,6 +2,17 @@
 
 Dokumen ini sumber kebenaran ringkas proyek. Baca ini dulu sebelum menjawab/melanjutkan pekerjaan AIO di sesi mana pun.
 
+## KASUS UNIT D-DNI — PRELOADER-ONLY, BROM TIDAK MASUK (14 Des 2026)
+
+Status satu kalimat: unit D-DNI **bukan** parkir BROM; ia parkir di **preloader** (`0x2000`), dan selama preloader sehat BROM (`0x0003`) tidak ada di bus USB — jadi Kamakiri2 belum bisa dijalankan, dan itu perilaku gerbang yang benar.
+
+- **Bukti unit (log PC pemilik unit, 14 Des 2026):** COM5 `VID 0E8D PID 0x2000` PRELOADER; handshake OK; HW `0x0989`; config `0x5` (SBC+DAA aktif, SLA inactive); SEND_DA klasik diterima (DA1 334.360 byte @ `0x00200000`, signature 256 B, checksum `0xBD76`, status `0x0000`); JUMP_DA; sync `0xC0`; UFS 127.968.215.040 byte; **Stage 3a PASSED**. Force fastboot: preloader balas READY + switch request, **LK tidak masuk fastboot**. ADB/fastboot kosong.
+- **"Crash succeed" bukan bukti BROM.** Tidak pernah ada enumerasi PID `0x0003`; sesudah crash selalu `0x2000`. Strukturnya: preloader sehat → memfault → SoC reset → preloader dimuat ulang → `0x2000`.
+- **Syarat BROM muncul (mekanisme, bukan tool):** preloader tidak ada/gagal validasi/gagal dimuat; ATAU boot key ter-sample saat reset (`KCOL0`/volume); ATAU baterai absen elektrik saat power-on.
+- **Peta 17 metode + vonis per metode untuk unit ini:** [`referensi/gel7-peta-pintu-brom-preloader-only.md`](../referensi/gel7-peta-pintu-brom-preloader-only.md). Ringkas: tombol (Vol Down / Vol Up / combo) menghasilkan **preloader**, bukan BROM; crash generik **mati-dibuktikan** di unit ini; erase preloader **terlarang + melingkar** (FORMAT ada di set terlindungi DA2); test point/baterai **tertutup** (tanpa bongkar; nol rujukan P661N); dongle berbayar **di luar scope**.
+- **Yang masih terbuka:** (1) crash + tahan Vol Up sepanjang proses (1 percobaan); (2) crash via payload AUP v165 (1 percobaan); (3) **linecode/kamakiripl dari preloader** — satu-satunya jalur software yang tidak butuh BROM, terbukti di BROM Transsion MT6833, **belum ada laporan dari preloader**; (4) siap siaga kalau preloader akhirnya gagal dimuat → BROM muncul sendiri, AIO harus sudah memantau.
+- **Jalur paling pasti yang dikenal:** auth resmi / service center full flash seversi. Batas pemilik: tanpa hardware/bongkar/test point/erase preloader/crash berulang; preloader hidup = aset terakhir.
+
 ## RILIS v1.4.14 — BROM Patch (Kamakiri2) — BUILT, UNPROVEN (5 Des 2026)
 
 Status satu kalimat: **dibangun, APK keluar, suite offline lulus; NOL bukti perangkat.** Mission hanya dihitung tercapai bila unit mati benar-benar boot Android lewat aplikasi ini. Sampai itu terjadi, seluruh mode ini UNSETTLED.
