@@ -90,7 +90,22 @@ Karena itu:
 
 ---
 
-## 7. References
+## 7. Clash with the "kamakiripl from preloader" claim (verified against mtkclient source, 14 Des 2026)
+
+Klaim yang beredar: `python mtk.py printgpt --ptype kamakiripl --loader MT6833_2-PAIR-KAMAKIRI.bin` bisa membuka gerbang **dari preloader**. Setelah membaca sumber mtkclient (`main` branch), klaim ini **tidak cocok dengan kode**:
+
+| Klaim | Fakta di sumber | Vonis |
+|---|---|---|
+| `--ptype kamakiripl` | `--ptype` hanya menerima `amonet, kamakiri, kamakiri2, carbonara` (`mtk.py` baris 85) | **Tidak ada** — argumen ditolak |
+| `printgpt` jalan dari preloader | `printgpt` adalah subperintah **DA**; butuh DA1+DA2 hidup (SLA/auth lolos) | **Salah konteks** — di preloader tidak ada storage API |
+| Payload linecode dari preloader | `crasher --mode 3` = `reset_to_brom()` (`exploit_handler.py`), menulis `BOOT_MISC0` lewat `misc_lock` | **Tidak tersedia untuk MT6833** — `0x989` di `brom_config.py` tidak punya `misc_lock` (None) → exception ditelan `except Exception: pass`, nol efek |
+| Jalur preloader-mode payload yang **nyata ada** | `plstage` — "Run stage2 payload via preloader mode (send_da)"; `--preloader` + `patch_preloader_security_da1` | Ada, tapi tetap butuh `send_da` menerima payload → **DAA/SBC** yang menolak |
+
+Kesimpulan: yang benar-benar ada di mtkclient adalah **`plstage`** (kirim payload lewat `send_da`, bukan lewat BROM) dan **`crasher --mode 0/1/2`** (varian crash). Keduanya berhenti di dinding yang sama: `send_da` pada unit ini hanya menerima DA1 bertanda tangan stok (`checksum 0xBD76`), dan DA1 tidak punya perintah storage.
+
+Satu hal yang **layak dicatat sebagai teori**, bukan jalan: `reset_to_brom()` menulis flag USB-download ke `BOOT_MISC0` (magic `0x444C0000` + bit EN, bit BROM dibersihkan) lalu watchdog reset — kalau alamat `BOOT_MISC0` untuk MT6833 bisa dipastikan, BROM bisa dijatuhkan tanpa crash. **Alamatnya tidak boleh ditebak** (salah register = risiko permanen), dan `write32` dari preloader belum terbukti di unit ini. Status: **Teori, butuh alamat terkonfirmasi — jangan dieksekusi.**
+
+## 8. References
 
 - Peta metode lengkap (unit UBL on): [`gel5-A-brom-testpoint.md`](gel5-A-brom-testpoint.md)
 - Dossier linecode: [`gel5-B-linecode-dossier.md`](gel5-B-linecode-dossier.md)
