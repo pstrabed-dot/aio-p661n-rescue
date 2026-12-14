@@ -410,6 +410,7 @@ static int g_t3a = 0, g_t3b = 0;
 static int g_t1_wvalue = 0x02FF;
 static int g_busy = 0;
 static int g_watching = 0;
+static int g_brom_attempts = 0;
 static uint8_t *g_da_file = NULL;
 static int g_da_file_len = 0;
 static char g_da_name[260] = "MT6833_2.bin (tertanam di aplikasi)";
@@ -601,6 +602,232 @@ static void run_read_only(void) {
     if (g_hw_code == 0x0989) read32_watchdog_probe();
     if (g_stage == STAGE_PRELOADER && g_hw_code >= 0)
         log_line("BROM Test: HW code 0x%04X read from a PRELOADER session - does NOT open Linecode T1 (T1 only from a BROM 0x0003 session).", g_hw_code);
+}
+
+static uint32_t le_u32(const uint8_t *d);
+
+/* READ32 satu blok. Protokol sama dengan mtkclient: 0xD1, alamat, jumlah
+   dword, status, data, status penutup. Tidak ada perintah tulis. */
+static int read32_block(uint32_t addr, uint32_t dwords, uint8_t *out, int timeout_ms) {
+    if (dwords == 0 || dwords > 0x4000) return 0;
+    if (!send_cmd(0xD1)) return 0;
+    if (!write_echo32(addr)) { log_line("READ32: alamat 0x%08X tidak digemakan.", addr); return 0; }
+    if (!write_echo32(dwords)) { log_line("READ32: jumlah dword tidak digemakan."); return 0; }
+    int status = read_word_be(3000);
+    if (status < 0 || status > 0xFF) {
+        log_line("READ32: status 0x%04X untuk 0x%08X ditolak (di luar whitelist).", status & 0xFFFF, addr);
+        return 0;
+    }
+    int total = (int)(dwords * 4);
+    if (!io_read(out, total, timeout_ms)) {
+        log_line("READ32: data 0x%08X tidak terbaca (timeout).", addr);
+        return 0;
+    }
+    int status2 = read_word_be(3000);
+    if (status2 < 0 || status2 > 0xFF) {
+        log_line("READ32: status penutup 0x%04X untuk 0x%08X.", status2 & 0xFFFF, addr);
+        return 0;
+    }
+    /* Wire: setiap dword big-endian (mtkclient rdword ">I"). Memori:
+       little-endian. Balik per 4 byte supaya file/pola benar. */
+    for (int i = 0; i + 3 < total; i += 4) {
+        uint8_t t = out[i]; out[i] = out[i+3]; out[i+3] = t;
+        t = out[i+1]; out[i+1] = out[i+2]; out[i+2] = t;
+    }
+    return 1;
+}
+
+static void save_buffer_with_sha(const char *path, const uint8_t *data, int len) {
+    FILE *f = fopen(path, "wb");
+    if (!f) { log_line("Tidak bisa menulis file: %s", path); return; }
+    if (len > 0 && fwrite(data, 1, (size_t)len, f) != (size_t)len) {
+        fclose(f);
+        log_line("Gagal menulis utuh: %s", path);
+        return;
+    }
+    fclose(f);
+    char sha[65]; sha256_hex(data, (size_t)len, sha);
+    log_line("Tersimpan: %s (%d byte)", path, len);
+    log_line("SHA-256: %s", sha);
+}
+
+/* Dump preloader dari RAM. Algoritma yang dipakai mtkclient
+   (mtk_da_handler.dump_preloader_ram): baca 64 KB di 0x00200000, cari
+   pola 4D 4D 4D 01 38 00 00 00, panjang di +0x20, lalu baca sisanya.
+   Ini BACA-SAJA: tidak ada SEND_DA, WRITE32, atau reset. */
+static void dump_preloader(void) {
+    if (!g_handshake_ok) {
+        log_line("Dump Preloader: belum ada sesi. Mulai Pantau lalu colok HP dulu.");
+        return;
+    }
+    if (g_stage != STAGE_PRELOADER && g_stage != STAGE_BROM) {
+        log_line("Dump Preloader: sesi ini bukan preloader/BROM.");
+        return;
+    }
+    uint8_t *head = malloc(0x10000);
+    if (!head) { log_line("Dump Preloader: memori tidak cukup."); return; }
+    log_line("Dump Preloader: membaca 64 KB di 0x00200000 (baca-saja)...");
+    if (!read32_block(0x00200000, 0x10000 / 4, head, 15000)) {
+        log_line("Dump Preloader: blok awal gagal dibaca. Tidak ada yang ditulis ke perangkat.");
+        free(head);
+        return;
+    }
+    Sleep(150); /* jeda yang sama dengan mtkclient sebelum baca lanjutan */
+    static const uint8_t sig[8] = {0x4D,0x4D,0x4D,0x01,0x38,0x00,0x00,0x00};
+    int idx = -1;
+    for (int i = 0; i + 8 <= 0x10000; i++) {
+        if (memcmp(head + i, sig, 8) == 0 && i + 0x24 <= 0x10000) { idx = i; break; }
+    }
+    char base[MAX_PATH];
+    GetModuleFileNameA(NULL, base, MAX_PATH);
+    char *slash = strrchr(base, '\\');
+    if (slash) *slash = 0;
+    SYSTEMTIME st; GetLocalTime(&st);
+    char outpath[MAX_PATH];
+    if (idx < 0) {
+        log_line("Dump Preloader: pola header tidak ditemukan di 0x00200000.");
+        snprintf(outpath, sizeof(outpath), "%s\\preloader-ram-probe-%04d%02d%02d-%02d%02d%02d.bin",
+                 base, st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond);
+        save_buffer_with_sha(outpath, head, 0x10000);
+        log_line("64 KB probe disimpan untuk analisis offline. Kirim file ini + log.");
+        free(head);
+        return;
+    }
+    uint32_t length = le_u32(head + idx + 0x20);
+    log_line("Dump Preloader: header ditemukan di offset 0x%X, field panjang 0x%X (%u byte).",
+             idx, length, length);
+    if (length < 0x1000 || length > 0x800000) {
+        log_line("Dump Preloader: panjang tidak masuk akal - berhenti, tidak ada yang ditulis ke perangkat.");
+        free(head);
+        return;
+    }
+    uint8_t *data = malloc((size_t)length + 4);
+    if (!data) { free(head); log_line("Dump Preloader: memori tidak cukup."); return; }
+    int have = 0x10000 - idx;
+    if ((uint32_t)have > length) have = (int)length;
+    memcpy(data, head + idx, (size_t)have);
+    free(head);
+    int pos = have;
+    while ((uint32_t)pos < length) {
+        int want = (int)(length - (uint32_t)pos);
+        if (want > 512) want = 512;
+        int dwords = (want + 3) / 4;
+        if (!read32_block(0x00200000 + (uint32_t)idx + (uint32_t)pos, (uint32_t)dwords,
+                          data + pos, 6000)) {
+            log_line("Dump Preloader: berhenti di 0x%X dari 0x%X - hasil parsial.", pos, length);
+            break;
+        }
+        int got = dwords * 4;
+        if ((uint32_t)(pos + got) > length) got = (int)(length - (uint32_t)pos);
+        pos += got;
+        if (pos % (64 * 1024) < 512)
+            log_line("Dump Preloader: %d / %u byte...", pos, length);
+    }
+    if (pos <= 0) { free(data); return; }
+    snprintf(outpath, sizeof(outpath), "%s\\preloader-p661n-%04d%02d%02d-%02d%02d%02d.bin",
+             base, st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond);
+    save_buffer_with_sha(outpath, data, pos);
+    for (int i = 0; i + 16 <= pos; i++) {
+        if (memcmp(data + i, "MTK_BLOADER_INFO", 16) == 0) {
+            char name[0x31];
+            int n = 0;
+            for (; n < 0x30 && i + 0x1B + n < pos; n++) {
+                char c = (char)data[i + 0x1B + n];
+                if (c < 32 || c > 126) break;
+                name[n] = c;
+            }
+            name[n] = 0;
+            if (n > 0) log_line("Nama di header preloader: %s", name);
+            break;
+        }
+    }
+    free(data);
+    if ((uint32_t)pos < length)
+        log_line("Dump Preloader: parsial %d dari %u byte. Kirim file + log; sisanya dicari offline.", pos, length);
+    else
+        log_line("Dump Preloader: selesai. Kirim file .bin + SHA-256 + log untuk analisis alamat BOOT_MISC0.");
+}
+
+/* Probe register kandidat BROM. BACA-SAJA; tidak menulis register. */
+static void probe_brom_registers(void) {
+    if (!g_handshake_ok) {
+        log_line("Probe Register: belum ada sesi. Mulai Pantau lalu colok HP dulu.");
+        return;
+    }
+    static const uint32_t addrs[] = {
+        0x1001A080, 0x1001A100, 0x1001A108,
+        0x10000818, 0x10007000, 0x10007008
+    };
+    log_line("Probe Register BROM (baca-saja) - kandidat dari mtkclient/exploit_handler:");
+    for (size_t i = 0; i < sizeof(addrs)/sizeof(addrs[0]); i++) {
+        uint8_t b[4];
+        if (read32_block(addrs[i], 1, b, 2500)) {
+            uint32_t v = le_u32(b);
+            log_line("  0x%08X = 0x%08X", addrs[i], v);
+            if (addrs[i] == 0x1001A080 && (v & 0xFFFF0000u) == 0x444C0000u)
+                log_line("    -> magic 0x444C0000 terlihat: kandidat BOOT_MISC0 kuat.");
+            if (addrs[i] == 0x1001A100)
+                log_line("    -> kandidat misc_lock (kunci 0xAD98 ditulis ke sini).");
+        } else {
+            log_line("  0x%08X = gagal dibaca/ditolak", addrs[i]);
+        }
+    }
+    log_line("Probe selesai. Kirim log ini; JANGAN menulis register sebelum alamatnya terkonfirmasi.");
+}
+
+static DWORD WINAPI watch_thread(LPVOID unused);
+static DWORD WINAPI watch_thread_after_crash(LPVOID unused) {
+    /* Beri waktu USB melepas PID 0x2000 sebelum mencari PID 0x0003. */
+    Sleep(1800);
+    return watch_thread(unused);
+}
+
+/* Uji masuk BROM: kirim READ32 ke alamat 0 (crash mode 1 mtkclient),
+   lalu tutup port dan biarkan Pantau menunggu PID 0x0003. Tidak menulis
+   flash dan tidak mengubah partisi. */
+static void action_enter_brom(void) {
+    if (!g_handshake_ok) {
+        log_line("Masuk BROM: belum ada sesi. Mulai Pantau lalu colok HP dulu.");
+        return;
+    }
+    if (g_stage == STAGE_BROM) {
+        log_line("Masuk BROM: sesi ini SUDAH BROM 0x0003. Tekan Run BROM Patch (Kamakiri2).");
+        return;
+    }
+    if (g_stage != STAGE_PRELOADER) {
+        log_line("Masuk BROM: butuh sesi preloader 0x2000.");
+        return;
+    }
+    if (g_brom_attempts >= 1) {
+        log_line("Masuk BROM: sudah dicoba sekali di aplikasi ini. Jangan ulangi crash; kirim log + hasil Dump Preloader.");
+        return;
+    }
+    if (MessageBoxA(g_hwnd,
+        "Masuk BROM (uji) - satu percobaan\n\n"
+        "Aplikasi mengirim READ32 ke alamat 0 (perintah baca, bukan tulis flash). "
+        "Preloader bisa crash dan unit reboot.\n\n"
+        "Siapkan: TAHAN tombol Volume Up sekarang, lalu klik Yes. "
+        "Tetap tahan sekitar 5 detik setelah unit reboot. Jika BROM 0x0003 muncul, "
+        "aplikasi akan menyambung sendiri dan tombol Kamakiri2 terbuka.\n\n"
+        "Tidak ada erase, tidak ada tulis partisi, tidak ada preloader yang dihapus.\n"
+        "Kalau yang muncul preloader 0x2000 lagi, berhenti dan kirim log.\n\n"
+        "Lanjut satu percobaan?",
+        "Masuk BROM (uji)", MB_YESNO | MB_ICONWARNING) != IDYES)
+        return;
+    log_line("Masuk BROM: percobaan 1/1. Mengirim crash probe READ32 0x00000000, 0x100 dword (baca-saja).");
+    g_brom_attempts++;
+    if (!send_cmd(0xD1)) { log_line("Masuk BROM: perintah 0xD1 tidak digemakan."); return; }
+    if (!write_echo32(0x00000000)) { log_line("Masuk BROM: alamat 0 tidak digemakan."); return; }
+    if (!write_echo32(0x00000100)) { log_line("Masuk BROM: jumlah dword tidak digemakan."); return; }
+    log_line("Masuk BROM: probe terkirim. Menutup port; tahan Vol Up.");
+    transport_close();
+    g_stage = STAGE_NONE;
+    ladder_reset();
+    g_handshake_ok = 0;
+    set_status("Menunggu BROM 0x0003... tahan Vol Up, lepas setelah ±5 detik.");
+    g_watching = 1;
+    CreateThread(NULL, 0, watch_thread_after_crash, NULL, 0, NULL);
+    log_line("Masuk BROM: Pantauan di-arm ulang otomatis. Jika yang muncul preloader 0x2000 lagi, jangan ulangi crash - kirim log.");
 }
 
 /* ---- ekstrak DA1 kontainer AllInOne (DaInspectorLogic.extractDa1) ---- */
@@ -959,9 +1186,12 @@ static int connect_found(int transport_kind, const char *id, int pid) {
     g_handshake_ok = 1;
     set_status("Handshake OK (%s). Tes read-only otomatis...", stage_name(stage));
     run_read_only();
-    set_status(g_hw_code == 0x0989
-        ? "MT6833 terbukti. Pilih langkah berikutnya."
-        : "Terhubung. HW code belum terbukti MT6833, lihat log.");
+    if (g_stage == STAGE_BROM)
+        set_status("BROM 0x0003 aktif. Klik Run BROM Patch (Kamakiri2).");
+    else
+        set_status(g_hw_code == 0x0989
+            ? "MT6833 preloader 0x2000. Untuk BROM: tahan Vol Up + klik Masuk BROM (uji)."
+            : "Terhubung. HW code belum terbukti MT6833, lihat log.");
     return 1;
 }
 static DWORD WINAPI watch_thread(LPVOID unused) {
@@ -1204,16 +1434,34 @@ enum {
     ID_KAMAKIRI, ID_T1, ID_T2, ID_DA_CONNECT, ID_DA_SYNC, ID_DA2,
     ID_PART_DA1, ID_PART_DA1_V2, ID_DEVINFO, ID_BACKUP_NVRAM,
     ID_BACKUP_NVDATA, ID_CHECK_DA, ID_HOWTO, ID_DIAGNOSIS, ID_FIRMWARE,
-    ID_LOG_FOLDER
+    ID_LOG_FOLDER, ID_ENTER_BROM, ID_DUMP_PRELOADER, ID_PROBE_BROM
 };
 typedef struct { int id; const char *label; } Btn;
 static const Btn g_buttons[] = {
     {ID_WATCH, "Mulai Pantau"},
+    {ID_READONLY, "Tes Read-Only"},
+    {ID_ENTER_BROM, "Masuk BROM (uji)"},
     {ID_KAMAKIRI, "Run BROM Patch (Kamakiri2)"},
+
     {ID_SEND_DA, "Send DA"},
-    {ID_T1, "Linecode Stage 1"},
-    {ID_T2, "Linecode Stage 2"},
+    {ID_SELECT_DA, "Pilih DA"},
+    {ID_DUMP_PRELOADER, "Dump Preloader"},
     {ID_DISCONNECT, "Disconnect"},
+
+    {ID_DA_CONNECT, "Connect DA Session"},
+    {ID_DA_SYNC, "Sync + Storage"},
+    {ID_DA2, "Upload DA2"},
+    {ID_DEVINFO, "DevInfo"},
+
+    {ID_BACKUP_NVRAM, "Backup NVRAM"},
+    {ID_BACKUP_NVDATA, "Backup NVDATA"},
+    {ID_PART_DA1, "Baca Partisi DA1"},
+    {ID_CHECK_DA, "Periksa DA"},
+
+    {ID_HOWTO, "Panduan Masuk BROM"},
+    {ID_DIAGNOSIS, "Diagnosis Brick"},
+    {ID_FIRMWARE, "Versi Firmware"},
+    {ID_PROBE_BROM, "Probe Register BROM"},
 };
 #define N_BUTTONS (sizeof(g_buttons)/sizeof(g_buttons[0]))
 static HWND g_btnwnd[N_BUTTONS];
@@ -1267,6 +1515,9 @@ static DWORD WINAPI action_thread(LPVOID arg) {
             if (!g_handshake_ok) log_line("Read-Only Test: belum ada sesi. Mulai Pantau lalu colok HP dulu.");
             else run_read_only();
             break;
+        case ID_ENTER_BROM: action_enter_brom(); break;
+        case ID_DUMP_PRELOADER: dump_preloader(); break;
+        case ID_PROBE_BROM: probe_brom_registers(); break;
         case ID_SEND_DA: action_send_da(); break;
         case ID_KAMAKIRI: action_kamakiri(); break;
         case ID_T1: action_t1(); break;
@@ -1306,7 +1557,7 @@ static void layout(HWND hwnd) {
     RECT rc; GetClientRect(hwnd, &rc);
     int w = rc.right, h = rc.bottom;
     MoveWindow(g_status, 12, 10, w - 24, 24, TRUE);
-    int cols = 3, bw = (w - 24 - (cols - 1) * 8) / cols, bh = 46;
+    int cols = 4, bw = (w - 24 - (cols - 1) * 8) / cols, bh = 44;
     int rows = (N_BUTTONS + cols - 1) / cols;
     for (size_t i = 0; i < N_BUTTONS; i++) {
         int x = 12 + (i % cols) * (bw + 8);
@@ -1482,7 +1733,7 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR cmd, int show) {
     wc.hCursor = LoadCursor(NULL, IDC_ARROW);
     RegisterClassA(&wc);
     g_hwnd = CreateWindowA("AioBromPc", "AIO BROM PC - P661N",
-        WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, 860, 620,
+        WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, 1000, 700,
         NULL, NULL, inst, NULL);
     ShowWindow(g_hwnd, show);
     UpdateWindow(g_hwnd);
@@ -1490,6 +1741,8 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR cmd, int show) {
     log_line("DA klasik, kontainer pasangan, dan payload sudah tertanam di aplikasi ini.");
     log_line("Log sesi: %s", g_logpath);
     log_line("Tekan Mulai Pantau SEBELUM mencolok HP.");
+    log_line("Fitur baru: Masuk BROM (uji crash READ32 + tahan Vol Up), Dump Preloader (baca RAM 0x00200000), Probe Register BROM (baca-saja).");
+    log_line("Batas: tidak ada erase/tulis partisi. Dump & probe tidak menulis apa pun.");
     MSG m;
     while (GetMessageA(&m, NULL, 0, 0) > 0) {
         TranslateMessage(&m);

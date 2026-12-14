@@ -54,6 +54,14 @@ The deep research records live in [`proyek/STATUS.md`](proyek/STATUS.md) and the
 | APK SHA-256 | `f9cb38fce97411b7f73996d4899b6804fcc19575ca07d8e1e484a6b814828468` |
 | Signing certificate | SHA-256 `108c3f3fb84e3f78ff7a1c548355a09cc2e18160259ddf6553cd83c302d68af4` (pinned since v1.1.0) |
 
+## PC companion (Windows x64)
+
+- [`files/AIO-BROM-PC.exe`](files/AIO-BROM-PC.exe) — 1,950,002 bytes, SHA-256 `21f9610ac85c4cb1619fa0f16cd76a926a71a00bc51d9fa4e7bc80c47577dd50`.
+- Features: monitor + auto handshake, read-only test, **Masuk BROM (uji crash + tahan Vol Up)**, **Run BROM Patch (Kamakiri2)**, Send DA, **Dump Preloader (baca-saja)**, **Probe Register BROM (baca-saja)**, DA session stages, NVRAM/NVDATA backup, brick diagnosis, and the BROM entry guide.
+- Panduan lengkap + batas aman: [`pc/BACA-AIO-BROM-PC.md`](pc/BACA-AIO-BROM-PC.md).
+- Source: `pc/src/`; build: `pc/tools/build-windows.sh` (mingw-w64).
+- Status: **BUILT, UNPROVEN on a BROM 0x0003 unit**. `Masuk BROM (uji)` is one non-destructive experiment, not a guarantee. The `BOOT_MISC0` address is still unconfirmed — dump/probe first, do not write registers.
+
 ## v1.4.14 results — BROM Patch (Kamakiri2)
 
 - **New feature** — a **BROM Patch (Kamakiri2)** section under `Send DA`: the 612-byte Kamakiri2 payload

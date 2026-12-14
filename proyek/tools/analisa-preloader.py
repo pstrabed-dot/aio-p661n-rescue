@@ -66,17 +66,43 @@ def main():
         print(f"\n  offset 0x{off:X} ({label})")
         print(hexdump(data, off))
 
-    print("\n== kandidat konstanta register 0x10002xxx (little-endian) ==")
+    print("\n== header preloader ==")
+    hdr = data.find(bytes.fromhex("4D4D4D0138000000"))
+    if hdr >= 0:
+        print(f"  pola 4D 4D 4D 01 38 00 00 00 di 0x{hdr:X}")
+        if hdr + 0x24 <= len(data):
+            print(f"  panjang header: 0x{int.from_bytes(data[hdr+0x20:hdr+0x24], 'little'):X}")
+        nm = data.find(b"MTK_BLOADER_INFO", hdr)
+        if nm >= 0:
+            raw = data[nm + 0x1B:nm + 0x1B + 0x30].split(b"\x00", 1)[0]
+            print(f"  nama: {raw.decode('ascii', 'replace')}")
+    else:
+        print("  tidak ditemukan")
+
+    print("\n== kandidat konstanta register (little-endian) ==")
     found = {}
     for off in range(0, len(data) - 4):
         v = int.from_bytes(data[off:off + 4], "little")
-        if 0x10002000 <= v <= 0x10002FFF:
+        if 0x10000000 <= v <= 0x1002FFFF or v in (
+                0x1001A080, 0x1001A100, 0x1001A108, 0x10000818, 0x10007000):
             found.setdefault(v, []).append(off)
     if not found:
         print("  tidak ada")
+    priority = [0x1001A080, 0x1001A100, 0x1001A108, 0x10000818, 0x10007000]
+    for v in priority:
+        if v in found:
+            offs = ", ".join(f"0x{o:X}" for o in found[v][:8])
+            print(f"  0x{v:08X}  (kandidat BROM)  di {offs}")
+    shown = 0
     for v in sorted(found):
+        if v in priority:
+            continue
         offs = ", ".join(f"0x{o:X}" for o in found[v][:8])
         print(f"  0x{v:08X}  di {offs}")
+        shown += 1
+        if shown >= 40:
+            print("  ... (dibatasi 40 nilai unik)")
+            break
 
     print("\n== string relevan ==")
     for kw in (b"usbdl", b"boot_misc", b"BOOT_MISC", b"meta", b"brom", b"BROM"):

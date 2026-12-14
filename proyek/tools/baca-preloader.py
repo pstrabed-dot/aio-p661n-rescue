@@ -4,8 +4,13 @@ baca-preloader.py — dump preloader P661N lewat READ32 (BACA-SAJA).
 
 Apa yang dilakukan skrip ini:
   1. Buka port MediaTek, handshake mode preloader (PID 0x2000).
-  2. READ32 beberapa alamat kandidat untuk mencari header preloader (magic 0x58881688).
-  3. Baca isi preloader dari RAM, simpan ke file, cetak SHA-256.
+  2. Baca 64 KB di 0x00200000 (alamat preloader di SRAM pada MTK).
+  3. Cari pola header 4D 4D 4D 01 38 00 00 00, ambil panjang di +0x20,
+     lalu baca sisanya.
+  4. Simpan ke file, cetak SHA-256.
+
+Algoritma ini sama dengan mtkclient
+(mtk_da_handler.dump_preloader_ram), bukan tebakan alamat.
 
 Apa yang TIDAK dilakukan skrip ini:
   - Tidak mengirim DA (SEND_DA), tidak JUMP_DA.
@@ -28,17 +33,18 @@ import argparse
 import hashlib
 import logging
 import sys
-import time
 
-MAGIC = 0x58881688          # header preloader MTK
-CANDIDATES = [0x200000, 0x400000, 0x40001000, 0x201000]
+BASE = 0x00200000
+HEAD_SIZE = 0x10000
+PATTERN = bytes.fromhex("4D4D4D0138000000")
+MAX_LENGTH = 0x800000
 
 
 def to_bytes(vals):
     return b"".join(int(v).to_bytes(4, "little") for v in vals)
 
 
-def read_range(mtk, addr, length, chunk=512):
+def read_range(mtk, addr, length, chunk=512, label=""):
     out = bytearray()
     pos = 0
     while pos < length:
@@ -51,17 +57,18 @@ def read_range(mtk, addr, length, chunk=512):
             break
         out += to_bytes(vals)
         pos += len(vals) * 4
-        if pos % (64 * 1024) == 0 or pos >= length:
-            print(f"  {pos:,} / {length:,} byte", flush=True)
+        if label and (pos % (64 * 1024) < max(len(vals) * 4, 1) or pos >= length):
+            print(f"  {label}{pos:,} / {length:,} byte", flush=True)
     return bytes(out)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="preloader-p661n.bin")
-    ap.add_argument("--addr", default=None, help="alamat awal (hex). Default: cari otomatis")
-    ap.add_argument("--length", default=None, help="panjang (hex). Default: dari header, maks 2 MB")
-    ap.add_argument("--probe-only", action="store_true", help="hanya cek header, tidak dump")
+    ap.add_argument("--length", default=None,
+                    help="batas panjang (hex). Default: dari header")
+    ap.add_argument("--probe-only", action="store_true",
+                    help="hanya baca 64 KB pertama, tidak dump penuh")
     args = ap.parse_args()
 
     from mtkclient.config.mtk_config import MtkConfig
@@ -82,54 +89,75 @@ def main():
         pass
     print(f"Handshake OK. HW code: {hex(hw) if isinstance(hw, int) else hw}")
 
-    addr = int(args.addr, 16) if args.addr else None
-    first = None
-
-    if addr is None:
-        print("== Mencari header preloader di alamat kandidat (baca 4 dword masing-masing) ==")
-        for cand in CANDIDATES:
-            vals = mtk.preloader.read32(cand, 4)
-            if not vals:
-                print(f"  0x{cand:08X}: tidak ada balasan")
-                continue
-            words = [hex(int(v)) for v in vals]
-            print(f"  0x{cand:08X}: {words}")
-            if int(vals[0]) == MAGIC:
-                addr = cand
-                first = vals
-                print(f"  -> header preloader ditemukan di 0x{cand:08X}")
-                break
-
-    if addr is None:
-        print("Header 0x58881688 tidak ditemukan di kandidat. Tidak ada yang ditulis.")
+    print(f"== Membaca 64 KB di 0x{BASE:08X} (baca-saja) ==")
+    head = read_range(mtk, BASE, HEAD_SIZE, chunk=HEAD_SIZE)
+    if len(head) != HEAD_SIZE:
+        print(f"GAGAL: hanya {len(head):,} dari {HEAD_SIZE:,} byte terbaca.")
         return 3
 
-    if first is None:
-        first = mtk.preloader.read32(addr, 4)
-        if not first or int(first[0]) != MAGIC:
-            print(f"0x{addr:08X} bukan header preloader. Berhenti.")
-            return 3
+    idx = -1
+    start = 0
+    while True:
+        idx = head.find(PATTERN, start)
+        if idx < 0:
+            break
+        if idx + 0x24 <= len(head):
+            break
+        start = idx + 1
 
-    size_hdr = int(first[1])
-    print(f"Header: magic=0x{int(first[0]):08X} size_field=0x{size_hdr:X} ({size_hdr:,})")
-
-    length = int(args.length, 16) if args.length else min(max(size_hdr, 0x10000), 0x200000)
-    print(f"== Membaca 0x{addr:X} sepanjang 0x{length:X} ({length:,} byte) ==")
-    data = read_range(mtk, addr, length)
-    if not data:
-        print("GAGAL: tidak ada data terbaca.")
+    if idx < 0:
+        print("Pola header preloader tidak ditemukan di 64 KB pertama.")
+        print("Tidak ada yang ditulis ke perangkat. Kirim log ini; kandidat "
+              "alamat akan disesuaikan dari data, bukan ditebak.")
         return 4
+
+    length = int.from_bytes(head[idx + 0x20:idx + 0x24], "little")
+    print(f"Header ditemukan di offset 0x{idx:X}; panjang 0x{length:X} ({length:,} byte).")
+    if length < 0x1000 or length > MAX_LENGTH:
+        print("Panjang tidak masuk akal. Berhenti; tidak ada yang ditulis.")
+        return 5
+    if args.length:
+        cap = int(args.length, 16)
+        length = min(length, cap)
+        print(f"Batas dari --length: 0x{length:X}")
+
+    # 64 KB pertama sudah memuat bagian dari idx sampai akhir head.
+    data = bytearray(head[idx:])
+    if len(data) > length:
+        del data[length:]
 
     if args.probe_only:
         print(f"Probe saja. {len(data):,} byte terbaca, tidak disimpan.")
         return 0
+
+    remaining = length - len(data)
+    if remaining > 0:
+        print(f"== Membaca sisa {remaining:,} byte dari 0x{BASE + idx + len(data):08X} ==")
+        rest = read_range(mtk, BASE + idx + len(data), remaining,
+                          chunk=512, label="")
+        data += rest
+
+    if not data:
+        print("GAGAL: tidak ada data terbaca.")
+        return 6
 
     with open(args.out, "wb") as f:
         f.write(data)
     sha = hashlib.sha256(data).hexdigest()
     print(f"Tersimpan: {args.out} ({len(data):,} byte)")
     print(f"SHA-256: {sha}")
-    print("Kirim file ini + baris SHA-256 ke chat. Analisis dilakukan offline.")
+
+    name_off = data.find(b"MTK_BLOADER_INFO")
+    if name_off >= 0:
+        raw = bytes(data[name_off + 0x1B:name_off + 0x1B + 0x30])
+        name = raw.split(b"\x00", 1)[0].decode("ascii", "replace")
+        if name:
+            print(f"Nama di header preloader: {name}")
+
+    if len(data) < length:
+        print(f"PERINGATAN: parsial {len(data):,} dari {length:,} byte. "
+              "Kirim file + log; sisanya dicari offline.")
+    print("Kirim file ini + baris SHA-256 + seluruh log ke chat.")
     return 0
 
 
