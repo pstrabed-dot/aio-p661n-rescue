@@ -105,6 +105,16 @@ Kesimpulan: yang benar-benar ada di mtkclient adalah **`plstage`** (kirim payloa
 
 Satu hal yang **layak dicatat sebagai teori**, bukan jalan: `reset_to_brom()` menulis flag USB-download ke `BOOT_MISC0` (magic `0x444C0000` + bit EN, bit BROM dibersihkan) lalu watchdog reset — kalau alamat `BOOT_MISC0` untuk MT6833 bisa dipastikan, BROM bisa dijatuhkan tanpa crash. **Alamatnya tidak boleh ditebak** (salah register = risiko permanen), dan `write32` dari preloader belum terbukti di unit ini. Status: **Teori, butuh alamat terkonfirmasi — jangan dieksekusi.**
 
+### 7.1 Satu lead teknis yang konkret (belum dieksekusi)
+
+Urutannya, kalau suatu hari disetujui:
+
+1. **Dump preloader dari RAM** (baca-saja). Preloader berjalan dari SRAM; `read32` sudah terbukti hidup di unit ini (watchdog terbaca). Dump tidak menulis apa pun.
+2. **Cari alamat `BOOT_MISC0`** di biner preloader: konstanta magic `0x444C0000` dan instruksi tulis di sekitarnya memberi alamat register yang benar untuk chip ini (bukan tebakan).
+3. **Baru** putuskan apakah flag usbdl + watchdog reset dilakukan lewat primitif `write32` preloader/DA1.
+
+Batas jujur: langkah 1–2 aman dan murni baca. Langkah 3 adalah tulis register — belum pernah diuji di MT6833, dan tidak boleh dilakukan tanpa alamat terkonfirmasi dari langkah 2. Sampai langkah 3 terbukti, ini **bukan** pintu yang bisa dijanjikan.
+
 ## 8. References
 
 - Peta metode lengkap (unit UBL on): [`gel5-A-brom-testpoint.md`](gel5-A-brom-testpoint.md)
