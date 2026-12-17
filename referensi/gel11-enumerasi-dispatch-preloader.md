@@ -101,3 +101,48 @@ dan keputusan menembaknya tetap di user (aturan proyek: uji perangkat selalu tan
   (satu byte; hasil yang mungkin: stay-loop saja — pulih cabut USB — atau reset internal
   ke BROM bila config == 1). Belum ditembakkan; keputusan di user.
 - Tidak ada permukaan lain di dispatch yang unbounded.
+
+
+## Koreksi gelombang 11b (15 Des, bedah lanjutan 0x235F14 + 0x237AE8 + 0x238F08)
+
+Temuan yang mengubah bacaan baris 0x80 dan poin (2) di atas:
+
+1. **0x235F14 adalah stub konstan**: isinya persis `movs r0,#1; bx lr` (VA 0x235F14: bytes 01 20 70 47).
+   Jadi cabang "nol -> return 1" di wrapper 0x237C14 TIDAK PERNAH diambil; wrapper selalu
+   mengambil jalur fetch index 0xA88 dan mengembalikan nilainya.
+2. **Getter 0x237AE8** = ekstrak bitfield dari bacaan register-index:
+   panggil 0x23904C(index, &raw) (thunk ke worker 0x238F08 mode baca r0=0),
+   lalu `*out = (raw >> shift) & mask` (arg r2=mask-1 form, r3=shift).
+   Untuk index 0xA88 dipanggil dengan mask-arg 1, shift 0 -> nilai akhir = bit0 register index 0xA88.
+3. **Worker 0x238F08** = transaksi PMIC via wrapper MMIO 0x10026880 (command),
+   0x10026884 (data tulis), 0x10026894 (data baca), 0x100268A4 (trigger/selesai),
+   status poll di 0x100268A8 (ubfx bit1-3). Index host diperiksa hanya `index>>16==0` (err 3)
+   dan `value>>16==0` (err 4) — TIDAK ADA allowlist index di worker ini.
+   Mode tulis (r5=1) menulis command = index | (1<<29), data = value.
+4. **Setter 0x237B28** = baca-modifikasi-tulis bitfield lewat worker yang sama
+   (mask arg penuh di jalur 0xC7: r2=0xFFFF, shift 0).
+5. **Penulis gate untuk 0x80**: cmd dispatch **0xC7 (PWR_WRITE16, inline 0x208B86)**
+   membaca addr16+val16 dari host (echo16 keduanya) lalu memanggil setter 0x237B28.
+   Pembaca verifikasi: cmd **0xC6** (getter index via 0x237AE8, handler 0x209028).
+   Jadi rantai pre-auth yang lengkap dari enumerasi ini:
+   0xC7 tulis PMIC idx 0x0A88 bit0=1 (bila bit itu writable di silicon — TIDAK TAHU,
+   bisa efuse/OTP read-only) -> verifikasi baca via 0xC6 -> 0x80 picu reset leaf 0x2359C4.
+   Tidak satu pun dari ketiganya butuh DA, verifikasi tanda tangan, atau WRITE32.
+6. Fisik index 0x0A88: register PMIC 16-bit (famili MT6359, nama persis TIDAK TAHU tanpa
+   datasheet/regmap — TIDAK ditebak di sini). Nilai bit0 pada unit ini juga TIDAK TAHU
+   sampai dibaca dari perangkat.
+7. Jawaban upside BROM (dari STATUS proyek, bukan asumsi baru): linecode/kamakiri TERBUKTI hidup
+   di BROM Transsion MT6833 produksi (log Pova 5 Pro #1001; kegagalannya di anti-rollback,
+   bukan di eksploit). BROM P661N sendiri (stepping persis) belum pernah terenumerasi — TIDAK TAHU.
+   MT6833 BROM bukan MT6878 V6 yang menolak kamakiri2/carbonara/hashimoto (issue #461).
+   Jadi bila 0x80 berhasil memunculkan 0x0003, permukaan Kamakiri2 memang ada di keluarga ini;
+   gerbang berikutnya tetap DA2 SLA untuk 3b (pasangan ter-hash adalah desainnya, belum teruji).
+
+Koreksi ini MENGGANTIKAN bacaan poin (2) di badan dokumen: config word gate-mode
+0x249710 (**0x269D28) tetap boot-time, tetapi config untuk gerbang 0x80 adalah
+register PMIC 0x0A88 bit0 dengan permukaan tulis host (0xC7) yang terpetakan.
+Probe yang mungkin (belum ditembakkan, keputusan user): sesi tertahan ->
+baca 0xC6 idx 0x0A88 (info) -> tulis 0xC7 idx 0x0A88 val 1 -> baca ulang 0xC6 ->
+hanya bila bit terbaca 1, kirim 0x80 satu byte dan amati enumerasi.
+Risiko tulis PMIC tidak diketahui efek sampingnya (register tak dikenal) —
+itu sebabnya urutan baca-dulu wajib, dan tahap tulis butuh keputusan eksplisit user.
