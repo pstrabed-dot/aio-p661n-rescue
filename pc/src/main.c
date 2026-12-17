@@ -780,6 +780,37 @@ static void dump_preloader(void) {
         log_line("Dump Preloader: done. Send the .bin + SHA-256 + log for BOOT_MISC0 analysis.");
 }
 
+/* Baca satu register PMIC via cmd 0xC6 (handler preloader 0x209028):
+   kirim index u16 BE (echo), terima word ack, status getter, lalu nilai
+   bila status 0. Worker preloader 0x238F08 membaca lewat wrapper
+   0x10026880/94. READ-ONLY: tidak ada jalur tulis di fungsi ini.
+   Dipakai untuk observasi gerbang cmd 0x80: bit0 PMIC 0x0A88
+   (analisis gelombang 11b). */
+static int pmic_read16(uint16_t idx, uint16_t *out) {
+    uint8_t b[2], e[2];
+    int ack, st, v;
+    if (!send_cmd(0xC6)) { log_line("PMIC read 0x%04X: cmd 0xC6 not echoed.", idx); return 0; }
+    b[0] = (uint8_t)(idx >> 8); b[1] = (uint8_t)idx;
+    if (!io_write(b, 2, 1000)) { log_line("PMIC read 0x%04X: index write failed.", idx); return 0; }
+    if (!io_read(e, 2, 3000)) { log_line("PMIC read 0x%04X: index echo timeout.", idx); return 0; }
+    if (e[0] != b[0] || e[1] != b[1]) {
+        log_line("PMIC read 0x%04X: index echo mismatch (%02X %02X).", idx, e[0], e[1]);
+        return 0;
+    }
+    ack = read_word_be(3000);
+    st = read_word_be(3000);
+    if (ack < 0 || st < 0) { log_line("PMIC read 0x%04X: status words timeout.", idx); return 0; }
+    if (st != 0) {
+        log_line("PMIC read 0x%04X: getter rejected, status 0x%04X (ack 0x%04X).", idx, st, ack);
+        return 0;
+    }
+    v = read_word_be(3000);
+    if (v < 0) { log_line("PMIC read 0x%04X: value word timeout.", idx); return 0; }
+    *out = (uint16_t)v;
+    log_line("PMIC reg 0x%04X = 0x%04X (bit0 = %d).", idx, (uint16_t)v, v & 1);
+    return 1;
+}
+
 /* Probe register kandidat BROM. BACA-SAJA; tidak menulis register. */
 static void probe_brom_registers(void) {
     if (!g_handshake_ok) {
@@ -803,6 +834,12 @@ static void probe_brom_registers(void) {
         } else {
             log_line("  0x%08X = read failed/rejected", addrs[i]);
         }
+    }
+    {
+        uint16_t pmic_val = 0;
+        log_line("PMIC register probe (read-only, cmd 0xC6):");
+        if (pmic_read16(0x0A88u, &pmic_val))
+            log_line("  -> PMIC 0x0A88 bit0 = %d (this bit gates the internal usbdl reset path; value recorded for analysis, nothing was written).", pmic_val & 1);
     }
     log_line("Probe done. BOOT_MISC0=0x1001A080 is confirmed from the preloader dump; register writes happen only via 'Enter BROM (Test)'.");
 }

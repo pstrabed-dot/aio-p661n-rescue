@@ -2,8 +2,8 @@
 
 File: `AIO-BROM-PC.exe`  
 Unduh: https://github.com/pstrabed-dot/aio-p661n-rescue/releases/download/pc-simple-2026.12.14/AIO-BROM-PC.exe  
-Ukuran: 1.955.372 byte  
-SHA-256: `858811bc00c6c3baa3207e5007b8661fabc1682d31d85c6e40e819f2af7000e2`  
+Ukuran: 1.956.396 byte  
+SHA-256: `609326125c3fd12655cb03ed0c4ac9c99b32bec9f9e14030ada9ecd7d162ccbc`  
 Windows 10/11 64-bit. File belum ditandatangani: kalau muncul SmartScreen, klik **More info → Run anyway**.
 
 Tool ini cuma **7 tombol**. Tidak ada tombol erase, format, atau tulis partisi.
@@ -28,7 +28,7 @@ Tool ini cuma **7 tombol**. Tidak ada tombol erase, format, atau tulis partisi.
 | **Dump Preloader** | Baca RAM `0x00200000` dengan pola/panjang mtkclient, simpan `.bin` + SHA-256 | Tidak |
 | **Enter BROM (Test)** | Rantai sesi DA: DA1 stok ke SRAM + Stage 3a → BOOT_TO DA2 stok (tanpa patch; DA1 memeriksa digest-nya) → baca `0x1001A080/0x1001A100/0x1001A108` via DA2 → tulis 4 register volatil via perintah register DA2 (0xAD98 → misc_lock, bit 0 → rst_con, 0 → misc_lock, 0x444CFFFD → BOOT_MISC0), berhenti di penolakan pertama; satu percobaan | Tidak menulis flash |
 | **Run Kamakiri2** | Hanya dari BROM `0x0003` + HW `0x0989`: payload 612 B + DA1 pasangan ke SRAM, handshake, JUMP_DA | SRAM saja |
-| **Read BROM Registers** | Baca kandidat `0x1001A080`, `0x1001A100`, `0x1001A108`, `0x10000818`, `0x10007000/08` | Tidak |
+| **Read BROM Registers** | Baca kandidat `0x1001A080`, `0x1001A100`, `0x1001A108`, `0x10000818`, `0x10007000/08` via READ32, lalu register PMIC `0x0A88` via cmd `0xC6` (observasi bit gerbang usbdl — read-only) | Tidak |
 | **Disconnect** | Tutup sesi dan port | Tidak |
 | **Guide** | 7 metode masuk BROM + status bukti | Tidak |
 
